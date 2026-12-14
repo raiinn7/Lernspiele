@@ -1,11 +1,13 @@
 // Fragensätze für alle Lernspiele.
 // Jede Karte: t = Thema, q = Frage/Erklärung, a = Antwort/Begriff.
-// Optional: g = Gruppe für passende Ablenker, img/m = Bildfrage mit Markierung.
+// Optional: g = Gruppe für passende Ablenker, img = Bildfrage («Welches … ist markiert?»; Markierung = Linienende aus IMGS.pts oder m),
+// loc: true = «Wo ist …?»: die SuS tippen im Bild auf den richtigen Punkt (nur Quiz Live, nicht Memory).
 // Gleiche Antworten dürfen mehrmals vorkommen (z. B. Bild- und Textfrage zur Leber); pro Runde kommt jede Antwort nur einmal.
 // Bilder für Bildfragen: Karte mit img (Schlüssel) und m (Markierung in Bildpixeln)
 window.IMGS = {
-  organe: { src: 'img/organe.png', w: 890, h: 1100 },
-  haut: { src: 'img/haut.png', w: 802, h: 897 },
+  // pts: Punkt am äusseren Ende der Beschriftungslinie (Bildpixel)
+  organe: { src: 'img/organe.png', w: 890, h: 1100, pts: { Gehirn: [18, 82], Lunge: [18, 407], Herz: [18, 499], Leber: [18, 577], Nieren: [18, 652], Magen: [870, 577], Dickdarm: [870, 701], 'Dünndarm': [870, 785] } },
+  haut: { src: 'img/haut.png', w: 942, h: 897, pts: { Oberhaut: [14, 285], Lederhaut: [14, 440], Unterhaut: [14, 680] } },
 };
 
 window.SETS = [
@@ -75,17 +77,28 @@ window.SETS = [
     { t: 'org', q: 'Das Muster der Hautleisten an den Fingerspitzen – bei jedem Menschen anders.', a: 'Fingerabdruck' },
     { t: 'org', q: 'In diesem Organ werden die Speisen nach dem Schlucken verdaut, bevor sie in den Darm kommen.', a: 'Magen' },
     { t: 'org', q: 'Diese Steuerzentrale lenkt auch alle Bewegungen deines Körpers.', a: 'Gehirn' },
-    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Gehirn', g: 'organ', img: 'organe', m: [400, 110] },
-    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Lunge', g: 'organ', img: 'organe', m: [333, 407] },
-    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Herz', g: 'organ', img: 'organe', m: [413, 499] },
-    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Leber', g: 'organ', img: 'organe', m: [313, 577] },
-    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Nieren', g: 'organ', img: 'organe', m: [335, 645] },
-    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Magen', g: 'organ', img: 'organe', m: [470, 577] },
-    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Dickdarm', g: 'organ', img: 'organe', m: [505, 701] },
-    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Dünndarm', g: 'organ', img: 'organe', m: [450, 785] },
-    { t: 'org', q: 'Welche Hautschicht ist markiert?', a: 'Oberhaut', g: 'schicht', img: 'haut', m: [200, 270] },
-    { t: 'org', q: 'Welche Hautschicht ist markiert?', a: 'Lederhaut', g: 'schicht', img: 'haut', m: [480, 470] },
-    { t: 'org', q: 'Welche Hautschicht ist markiert?', a: 'Unterhaut', g: 'schicht', img: 'haut', m: [300, 660] },
+    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Gehirn', g: 'organ', img: 'organe' },
+    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Lunge', g: 'organ', img: 'organe' },
+    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Herz', g: 'organ', img: 'organe' },
+    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Leber', g: 'organ', img: 'organe' },
+    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Nieren', g: 'organ', img: 'organe' },
+    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Magen', g: 'organ', img: 'organe' },
+    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Dickdarm', g: 'organ', img: 'organe' },
+    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Dünndarm', g: 'organ', img: 'organe' },
+    { t: 'org', q: 'Welche Hautschicht ist markiert?', a: 'Oberhaut', g: 'schicht', img: 'haut' },
+    { t: 'org', q: 'Welche Hautschicht ist markiert?', a: 'Lederhaut', g: 'schicht', img: 'haut' },
+    { t: 'org', q: 'Welche Hautschicht ist markiert?', a: 'Unterhaut', g: 'schicht', img: 'haut' },
+    { t: 'org', q: 'Wo ist das Gehirn? Tippe auf den richtigen Punkt.', a: 'Gehirn', g: 'organ', img: 'organe', loc: true },
+    { t: 'org', q: 'Wo ist die Lunge? Tippe auf den richtigen Punkt.', a: 'Lunge', g: 'organ', img: 'organe', loc: true },
+    { t: 'org', q: 'Wo ist das Herz? Tippe auf den richtigen Punkt.', a: 'Herz', g: 'organ', img: 'organe', loc: true },
+    { t: 'org', q: 'Wo ist die Leber? Tippe auf den richtigen Punkt.', a: 'Leber', g: 'organ', img: 'organe', loc: true },
+    { t: 'org', q: 'Wo sind die Nieren? Tippe auf den richtigen Punkt.', a: 'Nieren', g: 'organ', img: 'organe', loc: true },
+    { t: 'org', q: 'Wo ist der Magen? Tippe auf den richtigen Punkt.', a: 'Magen', g: 'organ', img: 'organe', loc: true },
+    { t: 'org', q: 'Wo ist der Dickdarm? Tippe auf den richtigen Punkt.', a: 'Dickdarm', g: 'organ', img: 'organe', loc: true },
+    { t: 'org', q: 'Wo ist der Dünndarm? Tippe auf den richtigen Punkt.', a: 'Dünndarm', g: 'organ', img: 'organe', loc: true },
+    { t: 'org', q: 'Wo ist die Oberhaut? Tippe auf den richtigen Punkt.', a: 'Oberhaut', g: 'schicht', img: 'haut', loc: true },
+    { t: 'org', q: 'Wo ist die Lederhaut? Tippe auf den richtigen Punkt.', a: 'Lederhaut', g: 'schicht', img: 'haut', loc: true },
+    { t: 'org', q: 'Wo ist die Unterhaut? Tippe auf den richtigen Punkt.', a: 'Unterhaut', g: 'schicht', img: 'haut', loc: true },
     { t: 'bew', q: 'Sie stützen den Körper und geben ihm Stabilität.', a: 'Knochen' },
     { t: 'bew', q: 'Alle Knochen zusammen bilden dieses stabile Gerüst.', a: 'Skelett' },
     { t: 'bew', q: 'Eine bewegliche Verbindung zwischen zwei Knochen.', a: 'Gelenk' },
@@ -157,3 +170,6 @@ window.SETS = [
     ],
   },
 ];
+
+// Bildfragen: Markierung = Punkt am Linienende (aus IMGS[..].pts), falls nicht selbst gesetzt
+window.SETS.forEach(S => S.cards.forEach(c => { if (c.img && !c.m && !c.loc && window.IMGS[c.img] && window.IMGS[c.img].pts) c.m = window.IMGS[c.img].pts[c.a]; }));

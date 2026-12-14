@@ -10,7 +10,10 @@ Lernspiele für die Klasse. Die Spiele funktionieren mit jedem Fragensatz.
 ## Fragensätze
 
 Alle Fragensätze stehen in `sets.js`. Jede Karte hat ein Thema (`t`), eine Frage oder Erklärung (`q`) und eine Antwort oder einen Begriff (`a`).
-Optional: `g` (Gruppe für passende falsche Antworten) und `img` + `m` (Bildfrage mit markierter Stelle, Bilder im Ordner `img/`, registriert in `window.IMGS`).
+Optional: `g` (Gruppe für passende falsche Antworten) und `img` (Bildfrage, Bilder im Ordner `img/`, registriert in `window.IMGS`).
+In `window.IMGS` stehen bei `pts` die Punkte am Ende der Beschriftungslinien (Bildpixel).
+- «Welches … ist markiert?»: Karte mit `img`; die Markierung steht automatisch am Linienende der Antwort (oder selbst gesetzt mit `m`).
+- «Wo ist …?»: Karte mit `img` und `loc: true`; die SuS tippen im Bild auf den richtigen Punkt. Nur in Quiz Live, nicht im Memory.
 Gleiche Antworten dürfen mehrmals vorkommen, pro Runde kommt jede Antwort aber nur einmal.
 
 Aktuell: NaTech 7 Kapitel 1 (`nt-k1`) und Kapitel 2 – Den Körper analysieren (`natech7-k2`).

@@ -121,7 +121,13 @@ input.inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radiu
 #report .o.ok{font-weight:700}#report .o.ok .bk div{background:#2b8a3e}
 #report .who{margin-top:2mm;font-size:10pt;line-height:1.35}
 #report .who span{display:block}
-.withimg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}.pimg{position:relative;display:inline-block;margin:6px auto 0;line-height:0}.pimg img{display:block;height:min(300px,38vh);width:auto;max-width:100%;border-radius:8px}
+.withimg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}.pimg{position:relative;display:inline-block;margin:6px auto 0;line-height:0}.pimg img{display:block;height:auto;width:auto;max-height:min(460px,58vh);max-width:100%;border-radius:8px}
+.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:center;margin:12px 0 16px}.split>.prompt,.split>.kq{margin:0}
+.split .pimg img,.locq .pimg img{max-height:min(700px,max(320px,calc(100vh - 290px)))}.split .terms,.split .kgrid{grid-template-columns:1fr}.split .ktile{min-height:70px;padding:14px 18px}
+@media (max-width:860px){.split{display:block}.split>.prompt,.split>.kq{margin:0 0 14px}.split .kgrid{grid-template-columns:1fr 1fr}}
+.ppt{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.35);padding:0;font-size:15px;line-height:1;color:#fff;display:flex;align-items:center;justify-content:center}
+button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:disabled{cursor:default}
+.ppt.kc{width:40px;height:40px;margin:-20px 0 0 -20px;border-color:#fff;font-size:18px}.ppt.k0{background:var(--k0)}.ppt.k1{background:var(--k1)}.ppt.k2{background:var(--k2)}.ppt.k3{background:var(--k3)}.ppt.ok{background:#2f9e44!important;border-color:#fff;box-shadow:0 0 0 4px #2f9e44}.ppt.bad{background:#e03131!important;border-color:#fff}.ppt.dim{opacity:.3}
 .pmark{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#f2a900;border:3px solid #fff;box-shadow:0 0 0 3px #b77a00;animation:pm 1.2s infinite}
 @keyframes pm{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}@media (prefers-reduced-motion:reduce){.pmark{animation:none}}
 @media (max-width:600px){.kgrid{grid-template-columns:1fr}.ktile{font-size:20px;min-height:72px}.kq{font-size:22px}.prompt{font-size:20px}.huge{font-size:40px}}
@@ -134,7 +140,7 @@ input.inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radiu
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 'use strict';
-const VERSION = 'V8';
+const VERSION = 'V9';
 const PREFIX = 'lernspiele-quiz-';
 
 /* ---------- Fragensätze (aus sets.js) ---------- */
@@ -164,14 +170,16 @@ function h(tag, props, ...kids) {
     else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
     else if (v === true) e.setAttribute(k, ''); else e.setAttribute(k, v);
   }
-  for (const c of kids.flat()) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  for (const c of kids.flat(5)) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
   return e;
 }
-function show(...nodes) { app.replaceChildren(...nodes.flat().filter(n => n != null && n !== false)); window.scrollTo(0, 0); }
+function show(...nodes) { app.replaceChildren(...nodes.flat(5).filter(n => n != null && n !== false)); window.scrollTo(0, 0); }
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function idsFor(topics) { return CARDS.map((c, i) => i).filter(i => topics.has(CARDS[i].t)); }
 // pro Runde jede Antwort nur einmal (Bild- und Textfrage können dieselbe Antwort haben)
-function uniqA(ids) { const seen = new Set(); return ids.filter(i => !seen.has(CARDS[i].a) && seen.add(CARDS[i].a)); }
+function uniqA(ids) { const seen = new Set(), key = c => (c.loc ? 'wo:' : '') + c.a; return ids.filter(i => !seen.has(key(CARDS[i])) && seen.add(key(CARDS[i]))); }
+// «Wo ist …?»: Namen der Punkte im Bild (richtiger + andere), n = höchstens so viele
+function locNames(c, n) { const all = Object.keys(IMGS[c.img].pts); return shuffle([c.a, ...shuffle(all.filter(x => x !== c.a)).slice(0, (n || 99) - 1)]); }
 function optsFor(id) { // richtige Antwort + 3 verschiedene Ablenker: zuerst gleiche Gruppe, dann gleiches Thema, dann Rest
   const c = CARDS[id], all = CARDS.map((x, i) => i).filter(i => i !== id);
   const grp = c.g ? shuffle(all.filter(i => CARDS[i].g === c.g)) : [];
@@ -181,11 +189,17 @@ function optsFor(id) { // richtige Antwort + 3 verschiedene Ablenker: zuerst gle
   return shuffle([id, ...wrong.slice(0, 3)]);
 }
 // Frage mit Bild und markierter Stelle (falls vorhanden)
-function promptBox(cls, c) { const box = h('div', { class: cls + (c.img ? ' withimg' : '') }, h('span', null, c.q));
-  const I = c.img && window.IMGS && IMGS[c.img];
-  if (I) box.append(h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }), h('span', { class: 'pmark', style: `left:${100 * c.m[0] / I.w}%;top:${100 * c.m[1] / I.h}%` })));
+// pts (nur bei «Wo ist …?»): [{ n: Name, cls, txt, on }] – antippbare Punkte am Linienende
+function promptBox(cls, c, pts) { const box = h('div', { class: cls + (c.img ? ' withimg' : '') + (c.loc ? ' locq' : '') }, h('span', null, c.q));
+  const I = c.img && window.IMGS && IMGS[c.img], pos = p => `left:${100 * p[0] / I.w}%;top:${100 * p[1] / I.h}%`;
+  if (I) box.append(h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }),
+    ...(c.loc ? (pts || []).map(p => h(p.on ? 'button' : 'span', { class: 'ppt ' + (p.cls || ''), style: pos(I.pts[p.n]), 'aria-label': 'Punkt', onclick: p.on, 'data-n': p.n }, p.txt || ''))
+      : c.m ? [h('span', { class: 'pmark', style: pos(c.m) })] : [])));
   return box; }
-const cardMsg = c => ({ q: c.q, img: c.img, m: c.m });
+// Bildfragen: Bild links gross, Antworten rechts
+function qa(box, answers, c) { return c && c.img ? h('div', { class: 'split' }, box, answers) : [box, answers]; }
+const cardMsg = c => ({ q: c.q, img: c.img, m: c.m, loc: c.loc, names: c.loc ? locNames(c) : undefined });
+const optA = (q, j, C) => q.loc ? q.opts[j] : (C || CARDS)[q.opts[j]].a;
 function store(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 function local(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 function peerOpts() {
@@ -256,7 +270,20 @@ function soloRender() {
       h('p', { class: 'muted' }, 'Zurück auf 0 musstest du ' + S.misses + '-mal.'),
       h('div', { class: 'row', style: 'justify-content:center' }, h('button', { class: 'btn', onclick: soloStart }, 'Nochmals'), h('button', { class: 'btn ghost', onclick: soloSetup }, 'Themen wählen'))));
   }
-  const id = S.order[S.pos], opts = optsFor(id);
+  const id = S.order[S.pos], c = CARDS[id];
+  if (c.loc) {
+    const box = promptBox('prompt', c, locNames(c).map(n => ({ n, on: e => {
+      if (S.lock) return;
+      if (n === c.a) { S.pos++; flash(true, 'Richtig!', 600); return soloRender(); }
+      S.lock = true; S.misses++; box.querySelectorAll('.ppt').forEach(b => { b.disabled = true; if (b.dataset.n === c.a) b.classList.add('ok'); });
+      e.currentTarget.classList.add('bad');
+      flash(false, 'Falsch! Dieser Punkt gehört zu «' + n + '». Der grüne Punkt wäre richtig gewesen. Zurück auf 0!', 2600);
+      setTimeout(() => { S.lock = false; S.pos = 0; S.order = shuffle(S.pool); soloRender(); }, 2600);
+    } })));
+    return show(topbar(soloSetup, 'Alleine üben'),
+      h('div', { class: 'row', style: 'justify-content:space-between' }, h('div', { class: 'dots' }, S.order.map((x, i) => h('span', { class: 'dot' + (i < S.pos ? ' on' : '') }))), h('b', null, S.pos + ' / ' + S.total)), box);
+  }
+  const opts = optsFor(id);
   const btns = opts.map(o => h('button', { class: 'term', onclick: () => {
     if (S.lock) return;
     if (o === id) { S.pos++; flash(true, 'Richtig!', 600); soloRender(); }
@@ -265,7 +292,7 @@ function soloRender() {
   } }, CARDS[o].a));
   show(topbar(soloSetup, 'Alleine üben'),
     h('div', { class: 'row', style: 'justify-content:space-between' }, h('div', { class: 'dots' }, S.order.map((x, i) => h('span', { class: 'dot' + (i < S.pos ? ' on' : '') }))), h('b', null, S.pos + ' / ' + S.total)),
-    promptBox('prompt', CARDS[id]), h('div', { class: 'terms' }, btns));
+    qa(promptBox('prompt', c), h('div', { class: 'terms' }, btns), c));
 }
 
 /* =====================================================================
@@ -413,15 +440,16 @@ function startRace(ps, team) {
     const u = { i, name: team ? 'Team ' + tm[0] + (i >= TEAMS.length ? ' ' + (Math.floor(i / TEAMS.length) + 1) : '') : H.players.get(g[0]).name,
       emoji: team ? tm[1] : '🏃', color: team ? tm[2] : '#1f6f78', members: g, order: shuffle(pool), pos: 0, seq: 0, terms: new Map(), opts: null, lockUntil: 0, flash: null, done: false };
     g.forEach(c => H.players.get(c).unit = u);
-    if (team) rebalance(u); else u.opts = optsFor(u.order[0]);
+    if (team) rebalance(u); else u.opts = raceOpts(u.order[0]);
     return u;
   });
   H.phase = 'race'; broadcastAll(); hostRace();
 }
+function raceOpts(id) { return CARDS[id].loc ? [] : optsFor(id); }
 function rebalance(u) {
   const on = u.members.filter(c => { const p = H.players.get(c); return p && p.online; });
   if (!on.length) return;
-  const terms = shuffle(H.G.pool); u.terms = new Map(on.map(c => [c, []]));
+  const terms = shuffle(H.G.pool.filter(id => !CARDS[id].loc)); u.terms = new Map(on.map(c => [c, []]));
   terms.forEach((id, i) => u.terms.get(on[i % on.length]).push(id));
 }
 function ranking() {
@@ -447,20 +475,21 @@ function racePick(p, d) {
   const G = H.G, u = p.unit;
   if (H.phase !== 'race' || !G || !G.started || G.over || !u || u.done) return;
   if (d.seq !== u.seq || Date.now() < u.lockUntil) return;
-  const cur = u.order[u.pos], a = +d.a;
+  const cur = u.order[u.pos], a = CARDS[cur].loc ? (d.p === CARDS[cur].a ? cur : -1) : +d.a;
   if (a === cur) {
     u.pos++; u.seq++; u.flash = { id: Math.random(), ok: true, text: G.team ? p.name + ': richtig!' : 'Richtig!' };
     if (u.pos >= G.total) { u.done = true; G.finish.push(u); return endRace(); }
-    if (!G.team) u.opts = optsFor(u.order[u.pos]);
+    if (!G.team) u.opts = raceOpts(u.order[u.pos]);
     broadcastUnit(u);
   } else {
     let text;
-    if (G.team) {
+    if (CARDS[cur].loc) text = 'Falsch! ' + (d.p ? 'Dieser Punkt gehört zu «' + d.p + '». ' : '') + 'Gesucht war «' + CARDS[cur].a + '». Zurück auf 0!';
+    else if (G.team) {
       const holder = [...u.terms].find(([c, l]) => l.includes(cur));
       text = 'Falsch! Richtig war «' + CARDS[cur].a + '»' + (holder ? ' – das hatte ' + H.players.get(holder[0]).name : '') + '. Zurück auf 0!';
     } else text = 'Falsch! Richtig war «' + CARDS[cur].a + '». Zurück auf 0!';
     u.pos = 0; u.order = shuffle(G.pool); u.seq++; u.lockUntil = Date.now() + 2500; u.flash = { id: Math.random(), ok: false, text };
-    if (!G.team) u.opts = optsFor(u.order[0]);
+    if (!G.team) u.opts = raceOpts(u.order[0]);
     broadcastUnit(u);
     setTimeout(() => { if (H.G === G && !G.over) broadcastUnit(u); }, 2600);
   }
@@ -495,14 +524,14 @@ function hostRace() {
 function startKahoot() {
   const ids = uniqA(shuffle(idsFor(H.topics))).slice(0, H.nq);
   H.players.forEach(p => { p.kscore = 0; p.kres = null; });
-  H.K = { qs: ids.map(id => { const o = optsFor(id); return { id, opts: o, correct: o.indexOf(id) }; }), i: -1, phase: 'pre', dur: H.dur, start: 0, answers: new Map(), timer: null,
+  H.K = { qs: ids.map(id => { const c = CARDS[id]; if (c.loc) { const o = locNames(c, 4); return { id, loc: true, opts: o, correct: o.indexOf(c.a) }; } const o = optsFor(id); return { id, opts: o, correct: o.indexOf(id) }; }), i: -1, phase: 'pre', dur: H.dur, start: 0, answers: new Map(), timer: null,
     hist: [], date: new Date(), set: SET, cards: CARDS };
   H.phase = 'kahoot'; kNext();
 }
 function kPlayers() { return [...H.players.values()].filter(p => p.inGame); }
 function kqMsg() {
   const K = H.K, q = K.qs[K.i];
-  return { t: 'kq', i: K.i, n: K.qs.length, prompt: CARDS[q.id].q, img: CARDS[q.id].img, m: CARDS[q.id].m, opts: q.opts.map(id => CARDS[id].a), left: Math.max(0, K.dur * 1000 - (Date.now() - K.start)), dur: K.dur * 1000 };
+  return { t: 'kq', i: K.i, n: K.qs.length, prompt: CARDS[q.id].q, img: CARDS[q.id].img, m: CARDS[q.id].m, loc: q.loc, opts: q.loc ? q.opts.map(() => '') : q.opts.map(id => CARDS[id].a), names: q.loc ? q.opts : undefined, left: Math.max(0, K.dur * 1000 - (Date.now() - K.start)), dur: K.dur * 1000 };
 }
 function kNext() {
   const K = H.K; K.i++;
@@ -516,7 +545,7 @@ function kNext() {
 function kAnswer(p, d) {
   const K = H.K;
   if (H.phase !== 'kahoot' || !K || K.phase !== 'q' || !p.inGame || K.answers.has(p.cid) || d.i !== K.i) return;
-  const c = +d.c; if (!(c >= 0 && c < 4)) return;
+  const c = +d.c; if (!(c >= 0 && c < K.qs[K.i].opts.length)) return;
   const q = K.qs[K.i], ms = Date.now() - K.start, ok = c === q.correct;
   const pts = ok ? Math.round(1000 * (1 - 0.5 * Math.min(1, ms / (K.dur * 1000)))) : 0;
   p.kscore += pts; K.answers.set(p.cid, { c, ok, pts, name: p.name });
@@ -527,9 +556,9 @@ function kRanked() { return kPlayers().sort((a, b) => b.kscore - a.kscore); }
 function kReveal() {
   const K = H.K; if (K.phase !== 'q') return;
   clearInterval(K.timer); K.phase = 'reveal';
-  K.hist.push({ id: K.qs[K.i].id, opts: K.qs[K.i].opts.slice(), correct: K.qs[K.i].correct, ans: new Map(K.answers), roster: kPlayers().map(p => ({ cid: p.cid, name: p.name })) });
+  K.hist.push({ id: K.qs[K.i].id, loc: K.qs[K.i].loc, opts: K.qs[K.i].opts.slice(), correct: K.qs[K.i].correct, ans: new Map(K.answers), roster: kPlayers().map(p => ({ cid: p.cid, name: p.name })) });
   const r = kRanked(), q = K.qs[K.i];
-  r.forEach((p, i) => { const a = K.answers.get(p.cid); p.kres = { t: 'kres', ok: !!(a && a.ok), none: !a, pts: a ? a.pts : 0, total: p.kscore, rank: i + 1, n: r.length, correct: CARDS[q.id].a, last: K.i === K.qs.length - 1 }; send(p, p.kres); });
+  r.forEach((p, i) => { const a = K.answers.get(p.cid); p.kres = { t: 'kres', ok: !!(a && a.ok), none: !a, pts: a ? a.pts : 0, total: p.kscore, rank: i + 1, n: r.length, correct: q.loc ? SHAPES[q.correct] + ' (' + CARDS[q.id].a + ')' : CARDS[q.id].a, last: K.i === K.qs.length - 1 }; send(p, p.kres); });
   hostKahoot();
 }
 function kEndMsg(p) { const r = kRanked(); return { t: 'kend', rank: r.indexOf(p) + 1, n: r.length, total: p.kscore }; }
@@ -566,9 +595,9 @@ function hostKahoot() {
       rev ? h('span', null, K.answers.size + ' Antworten') : h('span', { id: 'kans' }, ''),
       rev ? h('button', { class: 'btn', onclick: () => { K.phase = 'board'; hostKahoot(); } }, 'Weiter') : h('div', { class: 'timer', id: 'ktime' }, K.dur)),
     rev ? null : h('div', { class: 'tbar' }, h('div', { id: 'kbar', style: 'width:100%' })),
-    promptBox('kq', CARDS[q.id]),
+    qa(promptBox('kq', CARDS[q.id], q.loc ? q.opts.map((n, i) => ({ n, cls: 'kc k' + i + (rev ? (i === q.correct ? ' ok' : ' dim') : ''), txt: SHAPES[i] })) : null),
     h('div', { class: 'kgrid' }, q.opts.map((id, i) => h('div', { class: 'ktile k' + i + (rev ? (i === q.correct ? ' right' : ' dim') : '') },
-      h('span', { class: 'sh' }, SHAPES[i]), h('span', null, CARDS[id].a), rev ? h('span', { class: 'cnt' }, counts[i]) : null))),
+      h('span', { class: 'sh' }, SHAPES[i]), h('span', null, q.loc ? (rev ? id : 'Punkt ' + SHAPES[i]) : CARDS[id].a), rev ? h('span', { class: 'cnt' }, counts[i]) : null))), CARDS[q.id]),
     rev && H.showWho ? h('div', { style: 'margin-top:14px' }, whoPanel(q)) : null,
     rev ? null : h('div', { class: 'row', style: 'justify-content:flex-end;margin-top:12px' }, h('button', { class: 'btn ghost', onclick: kReveal }, 'Zeit stoppen')));
   if (!rev) kTick();
@@ -582,7 +611,7 @@ function whoPanel(q) {
   by.forEach(l => l.sort((a, b) => a.localeCompare(b, 'de'))); none.sort((a, b) => a.localeCompare(b, 'de'));
   return h('div', { class: 'who' },
     h('div', { class: 'kgrid' }, q.opts.map((id, i) => h('div', { class: 'wbox', style: 'border-left-color:var(--k' + i + ')' },
-      h('div', { class: 'whd' }, SHAPES[i] + ' ' + CARDS[id].a + (i === q.correct ? ' ✓' : '')),
+      h('div', { class: 'whd' }, SHAPES[i] + ' ' + optA(q, i) + (i === q.correct ? ' ✓' : '')),
       by[i].length ? h('div', { class: 'chips' }, by[i].map(n => h('span', { class: 'chip' }, n))) : h('span', { class: 'muted' }, 'niemand')))),
     none.length ? h('div', { class: 'wbox', style: 'border-left-color:#9aa5a3;margin-top:12px' }, h('div', { class: 'whd' }, 'Keine Antwort'), h('div', { class: 'chips' }, none.map(n => h('span', { class: 'chip off' }, n)))) : null);
 }
@@ -613,12 +642,12 @@ function buildReport(K) {
     q.roster.forEach(r => { const a = q.ans.get(r.cid); if (a) { cnt[a.c]++; by[a.c].push(r.name); } else none.push(r.name); });
     const srt = l => l.sort((a, b) => a.localeCompare(b, 'de')).join(', ');
     return h('div', { class: 'q' },
-      h('b', { class: 't' }, 'Frage ' + (i + 1) + ': ' + C2[q.id].q + (C2[q.id].img ? ' (Bildfrage)' : '')),
-      q.opts.map((id, j) => h('div', { class: 'o' + (j === q.correct ? ' ok' : '') }, h('span', null, SHAPES[j]), h('span', null, C2[id].a + (j === q.correct ? '  ✓' : '')),
+      h('b', { class: 't' }, 'Frage ' + (i + 1) + ': ' + C2[q.id].q + (q.loc ? ' (Bildfrage: Punkt antippen)' : C2[q.id].img ? ' (Bildfrage)' : '')),
+      q.opts.map((id, j) => h('div', { class: 'o' + (j === q.correct ? ' ok' : '') }, h('span', null, SHAPES[j]), h('span', null, optA(q, j, C2) + (j === q.correct ? '  ✓' : '')),
         h('div', { class: 'bk' }, h('div', { style: 'width:' + (tot ? 100 * cnt[j] / tot : 0) + '%' })), h('span', null, cnt[j] + ' · ' + pct(cnt[j], tot)))),
       h('div', { class: 'who' },
         h('span', null, h('b', null, 'Richtig: '), srt(by[q.correct]) || 'niemand'),
-        by.map((l, j) => j !== q.correct && l.length ? h('span', null, h('b', null, 'Falsch («' + C2[q.opts[j]].a + '»): '), srt(l)) : null),
+        by.map((l, j) => j !== q.correct && l.length ? h('span', null, h('b', null, 'Falsch («' + optA(q, j, C2) + '»): '), srt(l)) : null),
         none.length ? h('span', null, h('b', null, 'Keine Antwort: '), srt(none)) : null));
   });
   const rep = document.getElementById('report');
@@ -735,24 +764,36 @@ function clientRace(d) {
     setTimeout(() => { if (C.last === d) btns.forEach(b => b.disabled = false); }, 3000); // falls keine Antwort kommt
   } }, t.a));
   C.last = d;
+  const pc = d.pc || { q: d.prompt }, loc = pc.loc;
+  const box = promptBox('prompt', pc, loc ? (pc.names || []).map(n => ({ n, on: () => {
+    box.querySelectorAll('.ppt').forEach(b => b.disabled = true);
+    if (C.conn && C.conn.open) C.conn.send({ t: 'pick', p: n, seq: d.seq });
+    setTimeout(() => { if (C.last === d) box.querySelectorAll('.ppt').forEach(b => b.disabled = false); }, 3000);
+  } })) : null);
+  if (loc && locked) box.querySelectorAll('.ppt').forEach(b => b.disabled = true);
+  const hint = d.team ? h('p', { class: 'muted', style: 'margin:0 0 10px' }, loc ? 'Bildfrage: Alle sehen das Bild. Besprecht euch – wer sicher ist, tippt auf den Punkt.' : 'Hast du die richtige Antwort? Dann tippe sie an. Sonst sag es deinem Team: ' + d.mates.join(', ')) : null;
   show(topbar(() => { clientLeave(); home(); }, C.name),
     h('div', { class: 'row', style: 'justify-content:space-between' }, chip, h('b', { style: 'font-size:20px' }, d.pos + ' / ' + d.total)),
     h('div', { class: 'dots', style: 'margin-top:10px' }, Array.from({ length: d.total }, (x, i) => h('span', { class: 'dot' + (i < d.pos ? ' on' : '') }))),
-    promptBox('prompt', d.pc || { q: d.prompt }),
-    d.team ? h('p', { class: 'muted', style: 'margin:0 0 10px' }, 'Hast du die richtige Antwort? Dann tippe sie an. Sonst sag es deinem Team: ' + d.mates.join(', ')) : null,
-    h('div', { class: 'terms' }, btns));
+    loc ? [box, hint] : qa(box, h('div', null, hint, h('div', { class: 'terms' }, btns)), pc));
 }
 function clientKq(d) {
   const end = Date.now() + d.left;
   const bar = h('div', { style: 'width:' + (100 * d.left / d.dur) + '%' });
-  const tiles = d.opts.map((o, i) => h('button', { class: 'ktile k' + i, onclick: () => {
+  let box = null;
+  const pick = i => {
+    if (tiles[i].disabled) return;
     if (C.conn && C.conn.open) C.conn.send({ t: 'kans', i: d.i, c: i });
     tiles.forEach((b, j) => { b.disabled = true; if (j !== i) b.classList.add('dim'); });
-  } }, h('span', { class: 'sh' }, SHAPES[i]), h('span', null, o)));
+    box.querySelectorAll('.ppt').forEach((b, j) => { b.disabled = true; if (j !== i) b.classList.add('dim'); });
+  };
+  const tiles = d.opts.map((o, i) => h('button', { class: 'ktile k' + i, onclick: () => pick(i) }, h('span', { class: 'sh' }, SHAPES[i]), h('span', null, d.loc ? 'Punkt ' + SHAPES[i] : o)));
+  const pc = { q: d.prompt, img: d.img, m: d.m, loc: d.loc };
+  box = promptBox('kq', pc, d.loc ? d.names.map((n, i) => ({ n, cls: 'kc k' + i, txt: SHAPES[i], on: () => pick(i) })) : null);
   show(topbar(() => { clientLeave(); home(); }, C.name),
     h('div', { class: 'kmeta' }, h('span', null, 'Frage ' + (d.i + 1) + ' / ' + d.n)),
-    h('div', { class: 'tbar' }, bar), promptBox('kq', { q: d.prompt, img: d.img, m: d.m }), h('div', { class: 'kgrid' }, tiles));
-  C.kTimer = setInterval(() => { const l = Math.max(0, end - Date.now()); bar.style.width = (100 * l / d.dur) + '%'; if (!l) { clearInterval(C.kTimer); tiles.forEach(b => b.disabled = true); } }, 100);
+    h('div', { class: 'tbar' }, bar), qa(box, h('div', { class: 'kgrid' }, tiles), pc));
+  C.kTimer = setInterval(() => { const l = Math.max(0, end - Date.now()); bar.style.width = (100 * l / d.dur) + '%'; if (!l) { clearInterval(C.kTimer); tiles.forEach(b => b.disabled = true); box.querySelectorAll('.ppt').forEach(b => b.disabled = true); } }, 100);
 }
 function clientKres(d) {
   show(topbar(() => { clientLeave(); home(); }, C.name),

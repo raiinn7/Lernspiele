@@ -46,7 +46,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .mc.done{cursor:default;color:#fff;border:0}
 .mc.done.q{font-size:15px}.mc.done.a{font-size:21px;font-weight:800}
 .mc.gone{visibility:hidden}
-.mpic{position:relative;display:inline-block;line-height:0;max-width:100%}.mpic img{display:block;height:110px;width:auto;max-width:100%;border-radius:6px;background:#fff}.board.big .mpic img{height:140px}
+.mpic{position:relative;display:inline-block;line-height:0;max-width:100%}.mpic img{display:block;height:auto;width:auto;max-height:160px;max-width:100%;border-radius:6px;background:#fff}.board.big .mpic img{max-height:210px}
 .mmark{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#f2a900;border:2px solid #fff;box-shadow:0 0 0 2px #b77a00}
 .tag{font-size:11px;font-weight:700;color:var(--muted)}
 .board.big .mc{min-height:150px}.board.big .mc.up.q,.board.big .mc.done.q{font-size:19px}.board.big .mc.up.a,.board.big .mc.done.a{font-size:26px}.board.big .tag{font-size:13px}
@@ -65,7 +65,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script>
 'use strict';
 {
-const VERSION = 'V2';
+const VERSION = 'V3';
 const TEAMS = [['Fuchs', '🦊', '#d9661f'], ['Eule', '🦉', '#7048b8'], ['Frosch', '🐸', '#2b8a3e'], ['Delfin', '🐬', '#1c6fc4'], ['Biene', '🐝', '#a37900'], ['Igel', '🦔', '#8d5e43']];
 const app = document.getElementById('app');
 function h(tag, props, ...kids) {
@@ -90,7 +90,7 @@ function useSet(id) {
   O.set = (window.SETS || []).find(x => x.id === id) || window.SETS[0];
   O.topics = new Set(Object.keys(O.set.topics)); local('lernspiele-set', O.set.id);
 }
-function ids() { return O.set.cards.map((c, i) => i).filter(i => O.topics.has(O.set.cards[i].t)); }
+function ids() { return O.set.cards.map((c, i) => i).filter(i => O.topics.has(O.set.cards[i].t) && !O.set.cards[i].loc); }
 function bestKey() { return 'memory-best-' + O.set.id + ':' + [...O.topics].sort().join(',') + ':' + O.pairs; }
 
 function setup() {
