@@ -9,26 +9,29 @@ a.back{color:var(--acc);text-decoration:none;font-size:14px}
 .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;color:inherit;text-decoration:none}
 a.card:hover{border-color:var(--acc)}
 .card b{display:block;font-size:18px}.card span{color:var(--muted);font-size:14px}
-.card.off{opacity:.55}</style></head>
+.card.off{opacity:.55}
+.big{display:flex;align-items:center;gap:16px;padding:20px 22px}.big .ic{font-size:40px;line-height:1}.big b{font-size:21px}
+.card.main{border:2px solid var(--acc);background:#e3f0f0}
+h2{font-size:18px;margin:28px 0 10px}
+.foot{margin-top:32px;font-size:14px;color:var(--muted)}.foot a{color:var(--acc)}
+.tag{display:inline-block;font-size:12px;background:#fff3bf;border-radius:6px;padding:1px 7px;margin-left:6px;color:#5c4400}</style></head>
 <body><main>
 <h1>Lernspiele</h1>
-<p class="sub">Spiele für die ganze Klasse oder zum Üben alleine. Den Fragensatz wählst du im Spiel.</p>
+<p class="sub">Tritt einem Spiel deiner Klasse bei oder übe alleine.</p>
 <div class="grid">
-<a class="card" href="quiz-live.html"><b>🎯 Quiz Live</b><span>Team-Rennen, Einzel-Rennen und Blitz-Quiz mit der ganzen Klasse – oder alleine üben</span></a>
-<a class="card" href="memory.html"><b>🧠 Memory</b><span>Begriffe und Erklärungen finden – alleine oder im Klassenmodus am Beamer</span></a>
+<a class="card big main" href="quiz-live.html?join=1"><span class="ic">🎮</span><div><b>Spiel beitreten</b><span>Gib den Code vom Beamer und deinen Vornamen ein.</span></div></a>
 </div>
-<h2 style="margin-top:28px;font-size:20px">Fragensätze</h2>
-<div class="grid" id="sets"></div>
-<p style="margin-top:28px"><a href="verbindungstest.html">🔧 Verbindungstest</a> – falls Quiz Live auf einem Gerät nicht verbinden kann</p>
+<h2>Alleine üben</h2>
+<div class="grid">
+<a class="card big" href="quiz-live.html?solo=1"><span class="ic">🏃</span><div><b>Quiz alleine</b><span>Schaffst du 12 richtige Antworten hintereinander?</span></div></a>
+<a class="card big" href="memory.html"><span class="ic">🧠</span><div><b>Memory alleine</b><span>Finde alle Paare mit möglichst wenigen Zügen.</span></div></a>
+</div>
+<p class="foot"><a href="verbindungstest.html">🔧 Verbindungstest</a> – falls «Spiel beitreten» auf deinem Gerät nicht klappt<br>
+<a href="/lehrer/">Für Lehrpersonen →</a></p>
 </main>
-<script src="sets.js"></script>
 <script>
-if (location.search) document.querySelectorAll('a.card[href$=".html"]').forEach(a => a.href += location.search);
-document.getElementById('sets').append(...(window.SETS || []).map(s => {
-  const d = document.createElement('div'); d.className = 'card';
-  const b = document.createElement('b'); b.textContent = s.title;
-  const sp = document.createElement('span'); sp.textContent = s.fach + ' · ' + s.cards.length + ' Karten · ' + Object.values(s.topics).join(', ');
-  d.append(b, sp); return d;
-}));
+// ?set=… (z. B. von den NT-Tools) an die Spiele weitergeben
+const q = new URLSearchParams(location.search);
+if (q.get('set')) document.querySelectorAll('a.card').forEach(a => { const u = new URL(a.href); u.searchParams.set('set', q.get('set')); a.href = u.pathname + u.search; });
 </script>
 </body></html>

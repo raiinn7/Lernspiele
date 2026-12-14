@@ -142,7 +142,10 @@ button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:di
 <script>window.Peer || document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script>
 'use strict';
-const VERSION = 'V12';
+const VERSION = 'V13';
+// Lehrperson = Seite unter /lehrer/ geöffnet (passwortgeschützt). Nur dann gibt es «Spiel leiten».
+const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
+const HOME = TEACHER ? '/lehrer/' : '/';
 const PREFIX = 'lernspiele-quiz-';
 
 /* ---------- Fragensätze (aus sets.js) ---------- */
@@ -225,13 +228,13 @@ function fmtTime(ms) { const s = Math.round(ms / 1000); return Math.floor(s / 60
 /* ---------- Startseite ---------- */
 function home() {
   show(
-    h('div', { class: 'top' }, h('a', { class: 'back', href: './', style: 'color:var(--acc);text-decoration:none;font-size:15px' }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, SET.title)),
+    h('div', { class: 'top' }, h('a', { class: 'back', href: HOME, style: 'color:var(--acc);text-decoration:none;font-size:15px' }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, SET.title)),
     h('h1', null, 'Quiz Live'),
-    h('p', { class: 'sub' }, 'Spielt zusammen in der Klasse oder übe alleine.'),
+    h('p', { class: 'sub' }, TEACHER ? 'Starte ein Spiel am Beamer oder probiere es alleine aus.' : 'Spielt zusammen in der Klasse oder übe alleine.'),
     h('div', { class: 'grid3' },
-      h('button', { class: 'big', onclick: joinScreen }, h('b', null, '🎮 Spiel beitreten'), h('span', null, 'Gib den Code vom Beamer und deinen Vornamen ein.')),
-      h('button', { class: 'big', onclick: soloSetup }, h('b', null, '🏃 Alleine üben'), h('span', null, 'Schaffst du 12 richtige Antworten hintereinander? Ein Fehler und du beginnst von vorne.')),
-      h('button', { class: 'big', onclick: hostSetup }, h('b', null, '🖥️ Spiel leiten'), h('span', null, 'Für die Lehrperson: Spiel am Beamer starten.'))),
+      TEACHER ? h('button', { class: 'big', onclick: hostSetup }, h('b', null, '🖥️ Spiel leiten'), h('span', null, 'Spiel am Beamer starten. Die SuS treten mit dem Code bei.')) : null,
+      TEACHER ? null : h('button', { class: 'big', onclick: joinScreen }, h('b', null, '🎮 Spiel beitreten'), h('span', null, 'Gib den Code vom Beamer und deinen Vornamen ein.')),
+      h('button', { class: 'big', onclick: soloSetup }, h('b', null, '🏃 Alleine üben'), h('span', null, 'Schaffst du 12 richtige Antworten hintereinander? Ein Fehler und du beginnst von vorne.'))),
     h('p', { class: 'foot' }, 'Quiz Live ' + VERSION));
 }
 
@@ -301,6 +304,7 @@ function online() { return [...H.players.values()].filter(p => p.online); }
 function joinUrl() { return location.href.split('?')[0].split('#')[0]; }
 
 function hostSetup() {
+  if (!TEACHER) return home(); // nur auf der Lehrpersonen-Seite
   if (!H.peer) hostConnect();
   H.phase = 'lobby'; hostLobby();
 }
@@ -831,12 +835,13 @@ function clientKend(d) {
 }
 
 /* ---------- Start ---------- */
-netCheck().then(function init() {
+Promise.all([netCheck(), window.SETS_READY]).then(function init() {
   const q = new URLSearchParams(location.search), saved = store('ntquiz-join');
   useSet(q.get('set') || local('lernspiele-set'));
-  if (q.get('host') === '1') return hostSetup();
+  if (TEACHER) { if (q.get('host') === '1') return hostSetup(); if (q.get('solo') === '1') return soloSetup(); return home(); }
   if (saved && saved.code && saved.name) { C.code = saved.code; C.name = saved.name; return clientConnect(); }
-  if (q.get('code')) return joinScreen();
+  if (q.get('code') || q.get('join') === '1') return joinScreen();
+  if (q.get('solo') === '1') return soloSetup();
   home();
 });
 </script>

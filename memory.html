@@ -69,7 +69,8 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script>
 'use strict';
 {
-const VERSION = 'V7';
+const VERSION = 'V8';
+const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname); // Klassenmodus nur auf der Lehrpersonen-Seite
 const TEAMS = [['Fuchs', '🦊', '#d9661f'], ['Eule', '🦉', '#7048b8'], ['Frosch', '🐸', '#2b8a3e'], ['Delfin', '🐬', '#1c6fc4'], ['Biene', '🐝', '#a37900'], ['Igel', '🦔', '#8d5e43']];
 const app = document.getElementById('app');
 function h(tag, props, ...kids) {
@@ -89,7 +90,7 @@ function local(k, v) { try { if (v === undefined) return JSON.parse(localStorage
 function fmt(ms) { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 
 /* ---------- Einstellungen ---------- */
-const O = { set: null, topics: new Set(), pairs: 8, mode: 'solo', teams: 2 };
+const O = { set: null, topics: new Set(), pairs: 8, mode: TEACHER ? 'class' : 'solo', teams: 2 };
 function useSet(id) {
   O.set = (window.SETS || []).find(x => x.id === id) || window.SETS[0];
   O.topics = new Set(Object.keys(O.set.topics)); local('lernspiele-set', O.set.id);
@@ -117,7 +118,7 @@ function setup() {
   const teamSel = h('select', { class: 'sel' }, [2, 3, 4, 5, 6].map(v => h('option', { value: v, selected: v === O.teams }, v + ' Teams')));
   teamSel.addEventListener('change', () => { O.teams = +teamSel.value; });
   const best = local(bestKey());
-  show(h('div', { class: 'top' }, h('a', { class: 'back', href: './' }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, 'Memory')),
+  show(h('div', { class: 'top' }, h('a', { class: 'back', href: TEACHER ? '/lehrer/' : '/' }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, 'Memory')),
     h('h1', null, 'Memory'),
     h('p', { class: 'sub' }, 'Finde die Paare: Zu jedem Begriff gehört die passende Erklärung.'),
     h('div', { class: 'card' },
@@ -126,10 +127,10 @@ function setup() {
       n < O.pairs && n >= 3 ? h('p', { class: 'muted' }, 'Mit diesen Themen gibt es nur ' + n + ' Paare.') : null,
       n < 3 ? h('p', { class: 'err' }, 'Wähle mehr Themen aus.') : null,
       h('div', { class: 'row', style: 'margin:6px 0 14px' }, h('b', null, 'Grösse: '), pairSel),
-      h('h2', null, 'Spielart'),
-      h('div', { class: 'modes' },
+      TEACHER ? h('h2', null, 'Spielart') : null,
+      TEACHER ? h('div', { class: 'modes' },
         mode('solo', '🧠 Alleine spielen', 'Finde alle Paare mit möglichst wenigen Zügen.'),
-        mode('class', '🖥️ Klassenmodus am Beamer', 'Teams sind abwechselnd dran. Wer ein Paar findet, bekommt einen Punkt und darf nochmals.')),
+        mode('class', '🖥️ Klassenmodus am Beamer', 'Teams sind abwechselnd dran. Wer ein Paar findet, bekommt einen Punkt und darf nochmals.')) : null,
       O.mode === 'class' ? h('div', { class: 'row', style: 'margin-top:12px' }, h('b', null, 'Anzahl Teams: '), teamSel) : null,
       O.mode === 'solo' && best ? h('p', { class: 'muted' }, 'Dein Rekord bei dieser Grösse: ' + best.moves + ' Züge in ' + fmt(best.ms)) : null,
       h('div', { class: 'row', style: 'margin-top:16px' }, go)),
@@ -216,8 +217,7 @@ function finish() {
 }
 window.addEventListener('resize', () => { if (G && G.found < G.total && document.querySelector('.board')) render(); });
 
-useSet(new URLSearchParams(location.search).get('set') || local('lernspiele-set'));
-setup();
+window.SETS_READY.then(() => { useSet(new URLSearchParams(location.search).get('set') || local('lernspiele-set')); setup(); });
 }
 </script>
 </body>

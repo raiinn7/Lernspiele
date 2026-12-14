@@ -172,4 +172,25 @@ window.SETS = [
 ];
 
 // Bildfragen: Markierung = Punkt am Linienende (aus IMGS[..].pts), falls nicht selbst gesetzt
-window.SETS.forEach(S => S.cards.forEach(c => { if (c.img && !c.m && !c.loc && window.IMGS[c.img] && window.IMGS[c.img].pts) c.m = window.IMGS[c.img].pts[c.a]; }));
+window.normalizeSets = function () {
+  window.SETS.forEach(S => S.cards.forEach(c => { if (c.img && !c.m && !c.loc && window.IMGS[c.img] && window.IMGS[c.img].pts) c.m = window.IMGS[c.img].pts[c.a]; }));
+};
+window.normalizeSets();
+window.SETS_ORIG = JSON.parse(JSON.stringify(window.SETS)); // Originalfassung (für den Editor)
+
+// Änderungen aus dem Fragen-Editor der Lehrperson: liegen auf dem Server (api/sets) und ersetzen die Karten hier.
+// Die Spiele warten mit «SETS_READY» darauf (höchstens 2.5 Sekunden, sonst gelten die Karten aus dieser Datei).
+window.SETS_EDITED = {};
+window.applySetEdits = function (sets) {
+  Object.entries(sets || {}).forEach(([id, e]) => {
+    const S = window.SETS.find(x => x.id === id);
+    if (!S || !e || !Array.isArray(e.cards)) return;
+    S.cards = e.cards; window.SETS_EDITED[id] = e.savedAt || true;
+  });
+  window.normalizeSets();
+};
+window.SETS_READY = (/^https?:$/.test(location.protocol)
+  ? Promise.race([
+    fetch('/api/sets', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
+    new Promise(r => setTimeout(() => r(null), 2500)),
+  ]) : Promise.resolve(null)).then(j => { if (j && j.sets) window.applySetEdits(j.sets); });

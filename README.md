@@ -38,3 +38,10 @@ Die Geräte verbinden sich über PeerJS direkt und verschlüsselt miteinander.
 - Reserve: Läuft die Seite ohne Server (lokal, GitHub Pages), nimmt Quiz Live automatisch PeerJS (direkte Verbindung über 0.peerjs.com).
 - `verbindungstest.html` prüft auf einem Gerät jeden Schritt einzeln.
 - Lokal testen: `npm install`, dann `QL_PORT=3001 node api/ws.js` und die Seite mit `?wsurl=ws://127.0.0.1:3001/api/ws` öffnen.
+
+## Seiten für SuS und Lehrpersonen
+
+- `/` – Seite für SuS: Spiel beitreten, Quiz alleine, Memory alleine.
+- `/lehrer/` – Seite für Lehrpersonen, mit Passwort geschützt (`middleware.js`, Passwort in der Vercel-Umgebungsvariable `LEHRER_PASSWORD`).
+  - `/lehrer/quiz-live.html`, `/lehrer/memory.html`: die gleichen Dateien wie für SuS; unter `/lehrer/` zeigen sie zusätzlich «Spiel leiten» und den Klassenmodus.
+  - `/lehrer/fragen.html`: Fragen-Editor. Änderungen werden über `api/sets.js` in Redis gespeichert und ersetzen die Karten aus `sets.js` (für alle). «Original wiederherstellen» löscht die Änderungen wieder.
