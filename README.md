@@ -45,3 +45,8 @@ Die Geräte verbinden sich über PeerJS direkt und verschlüsselt miteinander.
 - `/lehrer/` – Seite für Lehrpersonen, mit Passwort geschützt (`middleware.js`, Passwort in der Vercel-Umgebungsvariable `LEHRER_PASSWORD`).
   - `/lehrer/quiz-live.html`, `/lehrer/memory.html`: die gleichen Dateien wie für SuS; unter `/lehrer/` zeigen sie zusätzlich «Spiel leiten» und den Klassenmodus.
   - `/lehrer/fragen.html`: Fragen-Editor. Änderungen werden über `api/sets.js` in Redis gespeichert und ersetzen die Karten aus `sets.js` (für alle). «Original wiederherstellen» löscht die Änderungen wieder.
+
+## Weitere Spiele
+
+- `tauziehen.html` – Tauziehen: Die Lehrperson leitet unter `/lehrer/tauziehen.html` (Fragensatz oder Mathe-Kopfrechnen, Spielzeit, Figuren). Die SuS treten wie bei Quiz Live über «Spiel beitreten» bei und werden automatisch auf die Tauziehen-Seite weitergeleitet. Jede richtige Antwort zieht das Seil (Schritt geteilt durch die Teamgrösse, damit ungleich grosse Teams fair sind).
+- `domino.html` – Lerndomino: Stein = links Antwort, rechts nächste Frage. Alleine (SuS) oder Klassenmodus mit Teams (nur Lehrperson).

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Domino</title>
+<style>
+
+:root{--bg:#f3f6f4;--card:#fff;--ink:#1d2b2a;--muted:#5d6f6c;--line:#d5dfdc;--acc:#1f6f78;--acc2:#e3f0f0;--ok:#2b8a3e;--okbg:#e6f4ea;--back:#1f6f78}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:18px 16px 40px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px;min-height:32px}
+.top .back{background:none;border:0;color:var(--acc);padding:4px 0;font-size:15px;text-decoration:none}
+.top .ttl{font-weight:700;margin-left:auto;color:var(--muted);font-size:15px;text-align:right}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 20px;font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:var(--card);color:var(--acc);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.sel{padding:8px;border-radius:8px;border:1px solid var(--line);font:inherit;max-width:100%}
+.tops label{display:inline-flex;gap:6px;align-items:center;margin:0 14px 8px 0}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:6px}
+.mode{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff;cursor:pointer}
+.mode.on{border-color:var(--acc);background:var(--acc2)}
+.mode b{display:block}.mode span{color:var(--muted);font-size:14px}
+.err{color:#c92a2a;min-height:1.4em;margin-top:8px}
+/* Spielfeld */
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.stat{font-weight:700;font-size:20px}
+.teams{display:flex;gap:8px;flex-wrap:wrap}
+.tm{display:flex;align-items:center;gap:8px;border-radius:12px;padding:8px 14px;background:#fff;border:2px solid var(--line);font-weight:700;font-size:19px}
+.tm .pts{font-size:24px}.tm.on{color:#fff}
+.open{background:#fff;border:3px solid var(--acc);border-radius:16px;padding:14px 18px;margin:10px 0 14px;display:flex;gap:16px;align-items:center}
+.open .lbl{font-size:14px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.open .q{font-size:24px;font-weight:600}
+.big .open .q{font-size:30px}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.chain .tile{width:280px;flex:none;min-height:80px;opacity:.92}.chain .tile .ha{font-size:16px}.chain .tile .hq{font-size:12.5px}.chain .tile:last-child{opacity:1;border-color:var(--acc)}
+.chain .arrow{color:var(--muted);font-size:20px}
+h3{font-size:17px;margin:14px 0 8px;color:var(--muted)}
+.pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.big .pool{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+.tile{display:grid;grid-template-columns:1fr 6px 1.35fr;align-items:stretch;background:#fffdf7;border:3px solid #2b2f3a;border-radius:14px;min-height:96px;padding:0;text-align:left;box-shadow:0 3px 0 #2b2f3a;overflow:hidden}
+button.tile:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 0 #2b2f3a;border-color:var(--acc)}
+.tile .ha{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:19px;padding:10px;overflow-wrap:anywhere;hyphens:auto}
+.tile .mid{background:#2b2f3a;position:relative}.tile .mid::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:#fffdf7;border:2px solid #2b2f3a}
+.tile .hq{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.3;padding:8px 10px;background:#f4efe2;overflow-wrap:anywhere;hyphens:auto}
+.big .tile .ha{font-size:23px}.big .tile .hq{font-size:17px}
+.tile .start{color:var(--acc);font-size:16px;letter-spacing:.05em}.tile .goal{color:#b35c00;font-size:16px;letter-spacing:.05em}
+.tile.shake{animation:shake .4s;border-color:#c92a2a;box-shadow:0 3px 0 #c92a2a}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.tile.pop{animation:pop .35s}@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.mpic{position:relative;display:inline-block;line-height:0;max-width:100%;cursor:zoom-in}.mpic img{display:block;height:auto;width:auto;max-height:90px;max-width:100%;border-radius:6px;background:#fff}
+.open .mpic img{max-height:220px}.big .open .mpic img{max-height:300px}
+.mmark{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#f2a900;border:2px solid #fff;box-shadow:0 0 0 2px #b77a00}
+.zov{position:fixed;inset:0;background:rgba(10,20,20,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;cursor:zoom-out;padding:16px}
+.zbox{position:relative;background:#fff;border-radius:12px;padding:10px;line-height:0}.zbox img{display:block;max-height:calc(100vh - 90px);max-width:calc(100vw - 52px);height:auto;width:auto}
+.zbox .mmark{width:30px;height:30px;margin:-15px 0 0 -15px}.zhint{color:#fff;margin-top:10px;font-size:15px}
+.flash{position:fixed;left:50%;top:16px;transform:translateX(-50%);padding:12px 20px;border-radius:12px;font-weight:700;font-size:19px;z-index:9;box-shadow:0 6px 24px rgba(0,0,0,.15)}
+.flash.ok{background:#e6f4ea;color:#2b8a3e;border:2px solid #2b8a3e}.flash.bad{background:#fdecec;color:#c92a2a;border:2px solid #c92a2a}
+.win{text-align:center;padding:24px}.huge{font-size:52px;font-weight:800;line-height:1.1}
+.rank{max-width:520px;margin:16px auto}
+.rk{display:flex;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin-bottom:8px;font-size:21px;font-weight:700}
+.foot{margin-top:24px;color:var(--muted);font-size:13px;text-align:center}
+@media (max-width:640px){.pool{grid-template-columns:1fr}.open .q{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="sets.js"></script>
+<script>
+'use strict';
+{
+const VERSION = 'V1';
+const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname); // Klassenmodus nur auf der Lehrpersonen-Seite
+const app = document.getElementById('app');
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, ''); else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat(5)) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return e;
+}
+function show(...nodes) { app.replaceChildren(...nodes.flat(5).filter(n => n != null && n !== false)); }
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function local(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+const fmt = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+let flashT = null;
+function flash(ok, text, ms) { document.querySelectorAll('.flash').forEach(e => e.remove()); const f = h('div', { class: 'flash ' + (ok ? 'ok' : 'bad') }, text); document.body.append(f); clearTimeout(flashT); flashT = setTimeout(() => f.remove(), ms || 1200); }
+const TEAMS = [['Fuchs', '🦊', '#d9661f'], ['Eule', '🦉', '#7048b8'], ['Frosch', '🐸', '#2b8a3e'], ['Delfin', '🐬', '#1c6fc4'], ['Biene', '🐝', '#b98900'], ['Igel', '🦔', '#8d5e43']];
+
+/* ---------- Einstellungen ---------- */
+const O = { set: null, topics: new Set(), n: 12, mode: TEACHER ? 'class' : 'solo', teams: 2 };
+function useSet(id) { O.set = (window.SETS || []).find(x => x.id === id) || window.SETS[0]; O.topics = new Set(Object.keys(O.set.topics)); local('lernspiele-set', O.set.id); }
+// jede Antwort nur einmal, sonst passen zwei Steine
+function ids() { const seen = new Set(); return O.set.cards.map((c, i) => i).filter(i => { const c = O.set.cards[i]; return O.topics.has(c.t) && !c.loc && !seen.has(c.a) && seen.add(c.a); }); }
+const bestKey = () => 'domino-best-' + O.set.id + ':' + [...O.topics].sort().join(',') + ':' + O.n;
+
+function setup() {
+  const n = ids().length;
+  const setSel = h('select', { class: 'sel' }, window.SETS.map(x => h('option', { value: x.id, selected: x === O.set }, x.title)));
+  setSel.addEventListener('change', () => { useSet(setSel.value); setup(); });
+  const tops = h('div', { class: 'tops' }, Object.entries(O.set.topics).map(([k, v]) => {
+    const cb = h('input', { type: 'checkbox', checked: O.topics.has(k) });
+    cb.addEventListener('change', () => { cb.checked ? O.topics.add(k) : O.topics.delete(k); setup(); });
+    return h('label', null, cb, v);
+  }));
+  const nSel = h('select', { class: 'sel' }, [8, 12, 16, 20].map(v => h('option', { value: v, selected: v === O.n }, v + ' Steine')));
+  nSel.addEventListener('change', () => { O.n = +nSel.value; setup(); });
+  const mode = (k, t, s) => { const r = h('input', { type: 'radio', name: 'm', checked: O.mode === k }); r.addEventListener('change', () => { O.mode = k; setup(); });
+    return h('label', { class: 'mode' + (O.mode === k ? ' on' : '') }, r, h('div', null, h('b', null, t), h('span', null, s))); };
+  const teamSel = h('select', { class: 'sel' }, [2, 3, 4, 5, 6].map(v => h('option', { value: v, selected: v === O.teams }, v + ' Teams')));
+  teamSel.addEventListener('change', () => { O.teams = +teamSel.value; });
+  const best = local(bestKey());
+  show(h('div', { class: 'top' }, h('a', { class: 'back', href: TEACHER ? '/lehrer/' : '/' }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, 'Domino')),
+    h('h1', null, '🁫 Domino'),
+    h('p', { class: 'sub' }, 'Baue die Domino-Schlange: Lies die offene Frage und lege den Stein an, der links die passende Antwort hat. Auf seiner rechten Seite steht dann die nächste Frage – bis zum Ziel.'),
+    h('div', { class: 'card' },
+      h('label', { style: 'display:block;margin-bottom:12px' }, h('b', null, 'Fragensatz: '), setSel),
+      h('h2', null, 'Themen'), tops,
+      n < O.n && n >= 4 ? h('p', { class: 'muted' }, 'Mit diesen Themen gibt es nur ' + n + ' Steine.') : null,
+      n < 4 ? h('p', { class: 'err' }, 'Wähle mehr Themen aus.') : null,
+      h('div', { class: 'row', style: 'margin:6px 0 14px' }, h('b', null, 'Länge: '), nSel),
+      TEACHER ? [h('h2', null, 'Spielart'), h('div', { class: 'modes' },
+        mode('solo', '🁫 Alleine spielen', 'Baue die Schlange mit möglichst wenigen Fehlern.'),
+        mode('class', '🖥️ Klassenmodus am Beamer', 'Teams sind abwechselnd dran. Richtiger Stein = 1 Punkt, dann ist das nächste Team dran.'))] : null,
+      O.mode === 'class' ? h('div', { class: 'row', style: 'margin-top:12px' }, h('b', null, 'Anzahl Teams: '), teamSel) : null,
+      O.mode === 'solo' && best ? h('p', { class: 'muted' }, 'Dein Rekord bei dieser Länge: ' + best.err + ' Fehler in ' + fmt(best.ms)) : null,
+      h('div', { class: 'row', style: 'margin-top:16px' }, h('button', { class: 'btn', style: 'font-size:20px;padding:14px 30px', disabled: n < 4, onclick: start }, 'Spiel starten'))),
+    h('p', { class: 'foot' }, 'Domino ' + VERSION));
+}
+
+/* ---------- Spiel ---------- */
+let G = null;
+function start() {
+  const pick = shuffle(ids()).slice(0, O.n), C = O.set.cards;
+  // Stein i: links Antwort von Frage i-1, rechts Frage i  (Stein 0 = START, letzter = ZIEL)
+  const tiles = pick.map((id, i) => ({ k: i, a: i ? C[pick[i - 1]] : null, q: C[id] }));
+  tiles.push({ k: pick.length, a: C[pick[pick.length - 1]], q: null });
+  G = { tiles, chain: [tiles[0]], pool: shuffle(tiles.slice(1)), err: 0, t0: Date.now(),
+    teams: O.mode === 'class' ? TEAMS.slice(0, O.teams).map(([n, e, c]) => ({ n, e, c, pts: 0 })) : null, turn: 0 };
+  render();
+}
+function zoom(card) {
+  const I = IMGS[card.img];
+  const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
+  const esc = e => { if (e.key === 'Escape') close(); };
+  const ov = h('div', { class: 'zov', onclick: close }, h('div', { class: 'zbox' }, h('img', { src: I.src, alt: card.q }), card.m ? h('span', { class: 'mmark', style: `left:${100 * card.m[0] / I.w}%;top:${100 * card.m[1] / I.h}%` }) : null), h('div', { class: 'zhint' }, 'Antippen zum Schliessen'));
+  document.addEventListener('keydown', esc); document.body.append(ov);
+}
+function qView(card) {
+  const I = card.img && window.IMGS && IMGS[card.img];
+  return [h('span', null, card.q), I ? h('span', { class: 'mpic', title: 'Antippen: Bild gross', onclick: e => { e.stopPropagation(); zoom(card); } }, h('img', { src: I.src, alt: '' }), card.m ? h('span', { class: 'mmark', style: `left:${100 * card.m[0] / I.w}%;top:${100 * card.m[1] / I.h}%` }) : null) : null];
+}
+function tileEl(t, onclick) {
+  return h(onclick ? 'button' : 'div', { class: 'tile', onclick, 'data-k': t.k },
+    h('div', { class: 'ha' }, t.a ? t.a.a : h('span', { class: 'start' }, '▶ START')),
+    h('div', { class: 'mid' }),
+    h('div', { class: 'hq' }, t.q ? qView(t.q) : h('b', { class: 'goal' }, '🏁 ZIEL')));
+}
+function place(t, el) {
+  const need = G.chain.length; // Stein mit dieser Nummer passt als nächstes
+  if (t.k === need) {
+    G.chain.push(t); G.pool = G.pool.filter(x => x !== t);
+    if (G.teams) { G.teams[G.turn].pts++; G.turn = (G.turn + 1) % G.teams.length; }
+    flash(true, 'Passt! ✅', 700);
+    return G.pool.length ? render(true) : finish();
+  }
+  G.err++; if (G.teams) G.turn = (G.turn + 1) % G.teams.length;
+  el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+  flash(false, 'Passt nicht: «' + t.a.a + '» ist nicht die Antwort.', 1500);
+  if (G.teams) setTimeout(render, 900); else render(false, true);
+}
+function render(placed, keep) {
+  const big = !!G.teams, open = G.chain[G.chain.length - 1].q;
+  const tm = G.teams;
+  const info = tm ? h('div', { class: 'teams' }, tm.map((t, i) => h('div', { class: 'tm' + (i === G.turn ? ' on' : ''), style: i === G.turn ? 'background:' + t.c + ';border-color:' + t.c : 'border-color:' + t.c }, t.e + ' ' + t.n, h('span', { class: 'pts' }, t.pts))))
+    : h('div', { class: 'stat' }, (G.chain.length - 1) + ' / ' + (G.tiles.length - 1) + ' Steine · ' + G.err + ' Fehler');
+  const chain = h('div', { class: 'chain' }, G.chain.slice(-3).map((t, i, a) => { const e = tileEl(t); if (placed && i === a.length - 1) e.classList.add('pop'); return e; }));
+  if (keep && document.querySelector('.pool')) { // nach Fehler nur Zähler aktualisieren, Steine nicht neu mischen
+    document.querySelector('.bar').firstChild.replaceWith(info); return;
+  }
+  show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: setup }, '← Einstellungen'), h('span', { class: 'ttl' }, 'Domino · ' + O.set.title)),
+    h('div', { class: big ? 'big' : '' },
+      h('div', { class: 'bar' }, info, tm ? h('div', { class: 'stat', style: 'color:' + tm[G.turn].c }, tm[G.turn].e + ' ' + tm[G.turn].n + ' ist dran') : null),
+      G.chain.length > 1 ? [h('h3', null, (G.teams ? 'Schlange' : 'Deine Schlange') + (G.chain.length > 3 ? ' (die letzten 3 Steine)' : '')), chain] : null,
+      h('div', { class: 'open' }, h('div', null, h('div', { class: 'lbl' }, 'Offene Frage – welcher Stein passt?'), h('div', { class: 'q' }, qView(open)))),
+      h('h3', null, 'Steine (' + G.pool.length + ') – tippe den Stein mit der passenden Antwort links an'),
+      h('div', { class: 'pool' }, G.pool.map(t => { const el = tileEl(t, () => place(t, el)); return el; }))),
+    h('p', { class: 'foot' }, 'Domino ' + VERSION));
+}
+function finish() {
+  const ms = Date.now() - G.t0, again = h('div', { class: 'row', style: 'justify-content:center;margin-top:18px' }, h('button', { class: 'btn', onclick: start }, 'Nochmals'), h('button', { class: 'btn ghost', onclick: setup }, 'Einstellungen'));
+  if (G.teams) {
+    const r = G.teams.slice().sort((a, b) => b.pts - a.pts), top = r[0].pts, winners = r.filter(t => t.pts === top);
+    return show(h('div', { class: 'win' }, h('div', { style: 'font-size:64px' }, '🏆'),
+      h('div', { class: 'huge' }, winners.length > 1 ? 'Unentschieden!' : winners[0].e + ' ' + winners[0].n + ' gewinnt!'),
+      h('div', { class: 'rank' }, r.map((t, i) => h('div', { class: 'rk', style: 'border-left:8px solid ' + t.c }, h('span', null, (i + 1) + '. ' + t.e + ' ' + t.n), h('span', null, t.pts + ' Punkte')))), again));
+  }
+  const best = local(bestKey()), rec = !best || G.err < best.err || (G.err === best.err && ms < best.ms);
+  if (rec) local(bestKey(), { err: G.err, ms });
+  show(h('div', { class: 'win' }, h('div', { style: 'font-size:64px' }, '🏁'), h('div', { class: 'huge' }, 'Schlange fertig!'),
+    h('p', { style: 'font-size:22px' }, G.err + (G.err === 1 ? ' Fehler' : ' Fehler') + ' in ' + fmt(ms) + (rec ? ' – neuer Rekord!' : '')),
+    !rec ? h('p', { class: 'muted' }, 'Dein Rekord: ' + best.err + ' Fehler in ' + fmt(best.ms)) : null, again));
+}
+
+window.SETS_READY.then(() => { useSet(new URLSearchParams(location.search).get('set') || local('lernspiele-set')); setup(); });
+}
+</script>
+</body>
+</html>

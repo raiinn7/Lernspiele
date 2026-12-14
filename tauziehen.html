@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tauziehen</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#1d2b2a;--muted:#5d6f6c;--line:#d5dfdc;--acc:#1f6f78;--acc2:#e3f0f0;--ok:#2b8a3e;--okbg:#e6f4ea;--bad:#c92a2a;--badbg:#fdecec;--L:#1c6fc4;--R:#d9480f}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;color:inherit}input,select{font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 48px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px;min-height:32px}
+.top .back{background:none;border:0;color:var(--acc);padding:4px 0;font-size:15px;text-decoration:none}
+.top .ttl{font-weight:700;margin-left:auto;color:var(--muted);font-size:15px}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 20px;font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}.btn.ghost{background:#fff;color:var(--acc);border:1px solid var(--line)}
+.btn.big{font-size:22px;padding:16px 34px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sel{padding:8px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.muted{color:var(--muted)}.err{color:var(--bad);min-height:1.4em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:820px){.grid2{grid-template-columns:1fr}}
+.tops label,.ops label{display:inline-flex;gap:6px;align-items:center;margin:0 14px 8px 0}
+.src{display:flex;gap:10px;margin-bottom:12px}.src label{flex:1;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff}
+.src label.on{border-color:var(--acc);background:var(--acc2)}.src input{margin-right:6px}
+.figs{display:flex;gap:8px;flex-wrap:wrap}
+.figbtn{border:2px solid var(--line);background:#fff;border-radius:12px;padding:4px;width:84px;text-align:center;font-size:13px}
+.figbtn.on{border-color:var(--acc);background:var(--acc2)}.figbtn svg{width:72px;height:64px;display:block;margin:0 auto}
+.code{font-size:64px;font-weight:800;letter-spacing:6px;color:var(--acc);line-height:1.1}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.team{border-radius:14px;padding:14px;border:3px solid}.team.L{border-color:var(--L);background:#eaf2fc}.team.R{border-color:var(--R);background:#fdf0e8}
+.team h3{margin:0 0 8px;display:flex;align-items:center;gap:8px;font-size:22px}.team h3 svg{width:56px;height:50px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:5px 12px;font-weight:600;margin:0 6px 6px 0;border:1px solid var(--line);cursor:pointer}
+.chip.off{opacity:.45}
+/* Arena */
+.arena{background:linear-gradient(#cfe8ff 0,#eaf6ff 58%,#9fd36f 58%,#86c35a 100%);border-radius:18px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.arena svg.scene{display:block;width:100%;height:auto}
+.hud{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin-bottom:10px}
+.hud .tn{font-size:26px;font-weight:800}.hud .tn.R{text-align:right}.hud .tn small{display:block;font-size:15px;font-weight:600;color:var(--muted)}
+.clock{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;background:#fff;border-radius:12px;padding:4px 18px;border:1px solid var(--line)}
+.mover{transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.fig .lean{transition:transform .25s;transform-box:fill-box;transform-origin:60% 100%}.fig.tug .lean{transform:rotate(-7deg)}
+.fig .legs{animation:none}.fig.tug .legs{animation:scrape .25s ease-in-out 2}
+@keyframes scrape{50%{transform:translateX(-6px)}}
+.fig .sweat{opacity:0;transition:opacity .3s}.fig.worried .sweat{opacity:1;animation:drip 1s infinite}
+@keyframes drip{0%{transform:translateY(0);opacity:1}100%{transform:translateY(14px);opacity:0}}
+.fig .m-happy,.fig .m-sad{display:none}.fig.win .m-strain,.fig.lose .m-strain{display:none}.fig.win .m-happy{display:inline}.fig.lose .m-sad{display:inline}
+.fig.win .jump{animation:jump .6s ease-in-out infinite}@keyframes jump{50%{transform:translateY(-22px)}}
+.fig{transition:transform .9s ease-in;transform-box:fill-box;transform-origin:50% 100%}.fig.lose{transform:translate(70px,14px) rotate(14deg)} /* Verlierer rutscht in den Schlamm */
+.fig .mud{opacity:0;transition:opacity .6s .5s}.fig.lose .mud{opacity:1}
+.rope{animation:none}.rope.shake{animation:ropeShake .3s}@keyframes ropeShake{25%{transform:translateY(-3px)}75%{transform:translateY(3px)}}
+.countdown{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:180px;font-weight:900;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.35)}
+.banner{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:#fff;border-radius:14px;padding:10px 26px;font-size:34px;font-weight:900;box-shadow:0 8px 30px rgba(0,0,0,.18);white-space:nowrap}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.stats ol{margin:6px 0 0;padding-left:22px}
+.feed{display:flex;justify-content:space-between;margin-top:8px;font-size:15px;color:var(--muted);min-height:22px}
+/* SuS */
+.shead{display:flex;align-items:center;gap:10px;border-radius:14px;padding:8px 14px;color:#fff;font-weight:800;font-size:20px}
+.shead svg{width:54px;height:48px;background:#fff;border-radius:10px}
+.shead.L{background:var(--L)}.shead.R{background:var(--R)}
+.mini{height:16px;background:#e1e8e5;border-radius:8px;position:relative;margin:12px 0 4px;overflow:hidden}
+.mini .mk{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#c92a2a;border-radius:3px;transition:left .4s}
+.mini .half{position:absolute;top:0;bottom:0;width:50%}.mini .half.L{left:0;background:#d2e4f8}.mini .half.R{right:0;background:#f9dcca}
+.prompt{background:#fff;border:2px solid var(--line);border-radius:16px;padding:20px;font-size:24px;font-weight:600;text-align:center;margin:12px 0 14px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.prompt.math{font-size:44px;font-variant-numeric:tabular-nums}
+.pimg{position:relative;display:inline-block;line-height:0}.pimg img{max-height:min(380px,45vh);max-width:100%;border-radius:8px}
+.pmark{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#ffd43b;border:3px solid #c92a2a;box-shadow:0 0 0 4px rgba(255,212,59,.5);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(255,212,59,.15)}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{background:#fff;border:2px solid var(--line);border-radius:12px;padding:16px;font-size:21px;font-weight:700;min-height:70px}
+.opts button:hover:not(:disabled){border-color:var(--acc)}
+.opts button.ok{background:var(--okbg);border-color:var(--ok)}.opts button.bad{background:var(--badbg);border-color:var(--bad)}
+.splash{max-width:640px;margin:40px auto;text-align:center}.splash .emo{font-size:64px}
+.foot{margin-top:22px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="sets.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="net.js"></script>
+<script>
+'use strict';
+const VERSION = 'V1';
+const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
+const HOME = TEACHER ? '/lehrer/' : '/';
+const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
+const MAXPOS = 1;                 // Fahne bei ±1 = gewonnen
+
+/* ---------- Hilfen ---------- */
+const app = document.getElementById('app');
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'html') e.innerHTML = v;
+    else if (v === true) e.setAttribute(k, ''); else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat(5)) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return e;
+}
+function show(...nodes) { app.replaceChildren(...nodes.flat(5).filter(n => n != null && n !== false)); }
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+function local(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+function sess(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.max(0, s) % 60).padStart(2, '0');
+const svgEl = str => { const t = document.createElement('template'); t.innerHTML = str.trim(); return t.content.firstChild; };
+
+/* ---------- Figuren (eigene Zeichnungen) ----------
+   Nullpunkt = Hände am Seil, Figur schaut nach rechts (+x). Rechte Seite wird gespiegelt. */
+const FIGS = {
+  baer: { name: 'Bär', emo: '🐻', body: '#8b5a3c', dark: '#5e3a24', belly: '#d9a77c' },
+  pinguin: { name: 'Pinguin', emo: '🐧', body: '#2b2f3a', dark: '#15181f', belly: '#ffffff' },
+  frosch: { name: 'Frosch', emo: '🐸', body: '#4caf50', dark: '#2e7d32', belly: '#d7efb5' },
+  fuchs: { name: 'Fuchs', emo: '🦊', body: '#e8742a', dark: '#b4511a', belly: '#fff3e6' },
+  roboter: { name: 'Roboter', emo: '🤖', body: '#8fa3b5', dark: '#5c6f80', belly: '#dbe4ec' },
+};
+function figure(kind) {
+  const F = FIGS[kind] || FIGS.baer, c = F.body, d = F.dark, b = F.belly;
+  const hx = -92, hy = -64; // Kopf
+  let ears = '', face = '', extra = '', head = `<circle cx="${hx}" cy="${hy}" r="40" fill="${c}" stroke="${d}" stroke-width="3"/>`;
+  if (kind === 'baer') ears = `<circle cx="${hx - 26}" cy="${hy - 32}" r="14" fill="${c}" stroke="${d}" stroke-width="3"/><circle cx="${hx + 22}" cy="${hy - 34}" r="14" fill="${c}" stroke="${d}" stroke-width="3"/><circle cx="${hx + 22}" cy="${hy - 34}" r="6" fill="${b}"/>`,
+    face = `<ellipse cx="${hx + 22}" cy="${hy + 12}" rx="20" ry="14" fill="${b}"/><ellipse cx="${hx + 34}" cy="${hy + 6}" rx="7" ry="5" fill="#2a1a10"/>`;
+  if (kind === 'fuchs') ears = `<path d="M${hx - 30} ${hy - 22} L${hx - 22} ${hy - 66} L${hx - 2} ${hy - 34}Z" fill="${c}" stroke="${d}" stroke-width="3"/><path d="M${hx + 6} ${hy - 36} L${hx + 30} ${hy - 68} L${hx + 34} ${hy - 22}Z" fill="${c}" stroke="${d}" stroke-width="3"/>`,
+    face = `<path d="M${hx + 4} ${hy + 4} Q${hx + 30} ${hy - 2} ${hx + 52} ${hy + 10} Q${hx + 30} ${hy + 30} ${hx + 4} ${hy + 22}Z" fill="${b}"/><circle cx="${hx + 50}" cy="${hy + 10}" r="6" fill="#222"/>`,
+    extra = `<path d="M-140 40 Q-200 10 -205 -40 Q-170 -10 -128 18Z" fill="${c}" stroke="${d}" stroke-width="3"/><path d="M-196 -28 Q-205 -40 -205 -40 Q-188 -36 -182 -22Z" fill="#fff"/>`;
+  if (kind === 'pinguin') face = `<ellipse cx="${hx + 10}" cy="${hy + 8}" rx="26" ry="28" fill="${b}"/><path d="M${hx + 30} ${hy + 2} L${hx + 56} ${hy + 10} L${hx + 30} ${hy + 18}Z" fill="#f59f00" stroke="#c77700" stroke-width="2"/>`;
+  if (kind === 'frosch') { head = `<ellipse cx="${hx}" cy="${hy + 6}" rx="44" ry="32" fill="${c}" stroke="${d}" stroke-width="3"/>`; ears = `<circle cx="${hx - 12}" cy="${hy - 26}" r="16" fill="${c}" stroke="${d}" stroke-width="3"/><circle cx="${hx + 20}" cy="${hy - 26}" r="16" fill="${c}" stroke="${d}" stroke-width="3"/>`; }
+  if (kind === 'roboter') { head = `<rect x="${hx - 38}" y="${hy - 36}" width="76" height="70" rx="12" fill="${c}" stroke="${d}" stroke-width="3"/>`; ears = `<line x1="${hx}" y1="${hy - 36}" x2="${hx}" y2="${hy - 58}" stroke="${d}" stroke-width="4"/><circle cx="${hx}" cy="${hy - 62}" r="7" fill="#ff6b6b"/>`; }
+  // Augen (schauen zum Seil), Mund je nach Stimmung
+  const ey = kind === 'frosch' ? hy - 26 : hy - 10, e1 = kind === 'frosch' ? hx - 12 : hx + 4, e2 = kind === 'frosch' ? hx + 20 : hx + 24;
+  const eye = x => kind === 'roboter' ? `<rect x="${x - 7}" y="${ey - 6}" width="14" height="12" rx="3" fill="#e9fbff" stroke="${d}" stroke-width="2"/><rect x="${x}" y="${ey - 3}" width="5" height="6" fill="#1971c2"/>`
+    : `<circle cx="${x}" cy="${ey}" r="9" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="${x + 3}" cy="${ey}" r="4.5" fill="#222"/>`;
+  const my = kind === 'frosch' ? hy + 14 : hy + 22, mx = kind === 'pinguin' ? hx + 14 : hx + 16;
+  const mouth = `<g class="m-strain"><rect x="${mx - 12}" y="${my - 5}" width="24" height="10" rx="3" fill="#fff" stroke="#222" stroke-width="2"/><line x1="${mx - 4}" y1="${my - 5}" x2="${mx - 4}" y2="${my + 5}" stroke="#222" stroke-width="1.5"/><line x1="${mx + 4}" y1="${my - 5}" x2="${mx + 4}" y2="${my + 5}" stroke="#222" stroke-width="1.5"/></g>
+    <path class="m-happy" d="M${mx - 14} ${my - 4} Q${mx} ${my + 14} ${mx + 14} ${my - 4}Z" fill="#7a1f1f" stroke="#222" stroke-width="2"/>
+    <path class="m-sad" d="M${mx - 12} ${my + 6} Q${mx} ${my - 6} ${mx + 12} ${my + 6}" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>`;
+  const feet = kind === 'pinguin' ? '#f59f00' : d;
+  return `<g class="fig-inner">
+  <g class="legs"><path d="M-70 70 L-38 128" stroke="${d}" stroke-width="16" stroke-linecap="round"/><path d="M-96 74 L-78 130" stroke="${d}" stroke-width="16" stroke-linecap="round"/>
+    <ellipse cx="-30" cy="132" rx="18" ry="8" fill="${feet}"/><ellipse cx="-72" cy="134" rx="18" ry="8" fill="${feet}"/></g>
+  <g class="lean">${extra}
+    <ellipse cx="-86" cy="22" rx="46" ry="60" fill="${c}" stroke="${d}" stroke-width="3" transform="rotate(-18 -86 22)"/>
+    <ellipse cx="-80" cy="30" rx="28" ry="40" fill="${b}" transform="rotate(-18 -80 30)"/>
+    <path d="M-62 -8 Q-30 -14 -4 -2" stroke="${d}" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <path d="M-70 8 Q-34 10 -4 4" stroke="${c}" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <circle cx="0" cy="0" r="10" fill="${feet === d ? c : d}" stroke="${d}" stroke-width="2"/>
+    <g class="headg">${ears}${head}${face}${eye(e1)}${eye(e2)}${mouth}
+      <path class="sweat" d="M${hx - 34} ${hy - 20} q6 10 0 14 q-6 -4 0 -14Z" fill="#74c0fc"/></g>
+    <g class="mud"><ellipse cx="-80" cy="60" rx="30" ry="12" fill="#6b4423" opacity=".85"/><circle cx="-104" cy="-40" r="8" fill="#6b4423"/><circle cx="-70" cy="-90" r="6" fill="#6b4423"/><circle cx="-50" cy="20" r="7" fill="#6b4423"/></g>
+  </g></g>`;
+}
+function figIcon(kind, flip) { return svgEl(`<svg viewBox="-215 -140 240 290" xmlns="http://www.w3.org/2000/svg"><g ${flip ? 'transform="translate(-190,0) scale(-1,1)"' : ''}>${figure(kind)}</g></svg>`); }
+
+/* ---------- Fragen: Fragensatz oder Mathe-Kopfrechnen ---------- */
+let SET = null, CARDS = [];
+function useSet(id) { SET = (window.SETS || []).find(x => x.id === id) || window.SETS[0]; CARDS = SET.cards; local('lernspiele-set', SET.id); }
+function optsFor(id) {
+  const c = CARDS[id], all = CARDS.map((x, i) => i).filter(i => i !== id && !CARDS[i].loc);
+  const grp = c.g ? shuffle(all.filter(i => CARDS[i].g === c.g)) : [];
+  const same = shuffle(all.filter(i => CARDS[i].t === c.t && !(c.g && CARDS[i].g === c.g)));
+  const other = shuffle(all.filter(i => CARDS[i].t !== c.t));
+  const seen = new Set([c.a]); const wrong = [...grp, ...same, ...other].filter(i => !seen.has(CARDS[i].a) && seen.add(CARDS[i].a)).map(i => CARDS[i].a);
+  return shuffle([c.a, ...wrong.slice(0, 3)]);
+}
+const MATH_LV = { 1: 'Leicht (bis 20, Einmaleins)', 2: 'Mittel (bis 100, Einmaleins bis 12)', 3: 'Schwer (bis 1000, grosses Einmaleins)' };
+function mathTask(ops, lv) {
+  const op = ops[rnd(0, ops.length - 1)]; let a, b, r;
+  if (op === '+') { const M = [20, 100, 1000][lv - 1]; r = rnd(lv === 1 ? 5 : 20, M); a = rnd(1, r - 1); b = r - a; }
+  if (op === '−') { const M = [20, 100, 1000][lv - 1]; a = rnd(lv === 1 ? 5 : 20, M); b = rnd(1, a - 1); r = a - b; }
+  if (op === '·') { if (lv === 1) { a = rnd(1, 10); b = rnd(1, 10); } else if (lv === 2) { a = rnd(2, 12); b = rnd(2, 12); } else { a = rnd(11, 25); b = rnd(3, 9); } r = a * b; }
+  if (op === ':') { let x, y; if (lv === 1) { x = rnd(1, 10); y = rnd(1, 10); } else if (lv === 2) { x = rnd(2, 12); y = rnd(2, 12); } else { x = rnd(11, 25); y = rnd(3, 9); } a = x * y; b = y; r = x; }
+  const set = new Set([r]), cand = shuffle([r + 1, r - 1, r + 2, r - 2, r + 10, r - 10, r + (op === '·' || op === ':' ? b : 3), r * 1 + 5]);
+  if (r > 9) cand.unshift(+String(r).split('').reverse().join(''));
+  for (const x of cand) { if (set.size >= 4) break; if (x >= 0 && x !== r) set.add(x); }
+  return { q: a + ' ' + op + ' ' + b, a: String(r), opts: shuffle([...set].map(String)), math: true };
+}
+
+/* ======================= LEHRPERSON ======================= */
+const H = { peer: null, code: '', players: new Map(), phase: 'setup', cfg: null, game: null, kicked: new Set() };
+const CFG0 = { src: 'set', topics: null, ops: ['+', '−', '·', ':'], lv: 1, mins: 3, figL: 'baer', figR: 'pinguin' };
+function teamName(side) { return 'Team ' + FIGS[H.cfg['fig' + side]].name; }
+
+function setup() {
+  H.cfg = Object.assign({}, CFG0, local('tauziehen-cfg') || {});
+  if (!H.cfg.topics || !H.cfg.topics.every(t => SET.topics[t])) H.cfg.topics = Object.keys(SET.topics);
+  const C = H.cfg, save = () => local('tauziehen-cfg', C), re = () => { save(); setup(); };
+  const setSel = h('select', { class: 'sel' }, window.SETS.map(x => h('option', { value: x.id, selected: x === SET }, x.title)));
+  setSel.onchange = () => { useSet(setSel.value); C.topics = Object.keys(SET.topics); re(); };
+  const src = (k, t) => h('label', { class: C.src === k ? 'on' : '' }, h('input', { type: 'radio', name: 'src', checked: C.src === k, onchange: () => { C.src = k; re(); } }), h('b', null, t));
+  const nCards = CARDS.filter(c => C.topics.includes(c.t) && !c.loc).length;
+  const figPick = side => h('div', { class: 'figs' }, Object.keys(FIGS).map(k => h('button', {
+    class: 'figbtn' + (C['fig' + side] === k ? ' on' : ''), disabled: C[side === 'L' ? 'figR' : 'figL'] === k, title: FIGS[k].name,
+    onclick: () => { C['fig' + side] = k; re(); }
+  }, figIcon(k, side === 'R'), FIGS[k].name)));
+  const ok = C.src === 'set' ? nCards >= 4 : C.ops.length > 0;
+  show(h('div', { class: 'top' }, h('a', { class: 'back', href: HOME }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, 'Tauziehen')),
+    h('h1', null, '🪢 Tauziehen'),
+    h('p', { class: 'sub' }, 'Zwei Teams ziehen am Seil: Jede richtige Antwort zieht das Seil ein Stück zum eigenen Team. Wer die Fahne über die Linie zieht oder bei Zeitende vorne liegt, gewinnt.'),
+    h('div', { class: 'grid2' },
+      h('div', { class: 'card' }, h('h2', null, 'Fragen'),
+        h('div', { class: 'src' }, src('set', '📚 Fragensatz'), src('math', '🧮 Mathe: Kopfrechnen')),
+        C.src === 'set' ? [h('label', { style: 'display:block;margin-bottom:10px' }, setSel),
+          h('div', { class: 'tops' }, Object.entries(SET.topics).map(([k, v]) => h('label', null, h('input', { type: 'checkbox', checked: C.topics.includes(k), onchange: e => { C.topics = e.target.checked ? [...C.topics, k] : C.topics.filter(x => x !== k); re(); } }), v))),
+          h('p', { class: nCards >= 4 ? 'muted' : 'err' }, nCards + ' Fragen' + (nCards < 4 ? ' – wähle mehr Themen.' : ''))]
+          : [h('div', { class: 'ops' }, [['+', 'Plus'], ['−', 'Minus'], ['·', 'Mal'], [':', 'Geteilt']].map(([o, t]) => h('label', null, h('input', { type: 'checkbox', checked: C.ops.includes(o), onchange: e => { C.ops = e.target.checked ? [...C.ops, o] : C.ops.filter(x => x !== o); re(); } }), o + ' ' + t))),
+            h('div', { class: 'row', style: 'margin-top:6px' }, h('b', null, 'Stufe:'), (() => { const s = h('select', { class: 'sel' }, Object.entries(MATH_LV).map(([k, v]) => h('option', { value: k, selected: +k === C.lv }, v))); s.onchange = () => { C.lv = +s.value; save(); }; return s; })()),
+            !ok ? h('p', { class: 'err' }, 'Wähle mindestens eine Rechenart.') : null],
+        h('div', { class: 'row', style: 'margin-top:14px' }, h('b', null, 'Spielzeit:'), (() => { const s = h('select', { class: 'sel' }, [1, 2, 3, 4, 5].map(m => h('option', { value: m, selected: m === C.mins }, m + (m === 1 ? ' Minute' : ' Minuten')))); s.onchange = () => { C.mins = +s.value; save(); }; return s; })())),
+      h('div', { class: 'card' }, h('h2', null, 'Figuren'),
+        h('p', { class: 'muted', style: 'margin:0 0 6px' }, 'Linkes Team (blau)'), figPick('L'),
+        h('p', { class: 'muted', style: 'margin:14px 0 6px' }, 'Rechtes Team (orange)'), figPick('R'))),
+    h('div', { class: 'row', style: 'margin-top:18px' }, h('button', { class: 'btn big', disabled: !ok, onclick: () => { save(); openRoom(); } }, 'Spiel eröffnen')),
+    h('p', { class: 'foot' }, 'Tauziehen ' + VERSION));
+}
+
+function openRoom() {
+  if (!netReady()) return show(h('p', { class: 'err' }, 'Die Verbindung konnte nicht geladen werden.'));
+  if (H.peer && !H.peer.destroyed) { H.phase = 'lobby'; return lobby(); }
+  H.code = String(rnd(10000, 99999));
+  const peer = makePeer(PREFIX + H.code); H.peer = peer;
+  show(h('div', { class: 'splash' }, h('div', { class: 'emo' }, '⏳'), h('h2', null, 'Spiel wird eröffnet …')));
+  peer.on('open', () => { H.phase = 'lobby'; lobby(); });
+  peer.on('connection', conn => { conn.on('data', d => hostData(conn, d)); conn.on('close', () => { const p = H.players.get(conn._cid); if (p && p.conn === conn) { p.online = false; H.render && H.render(); } }); });
+  peer.on('error', e => { if (e.type === 'unavailable-id') { try { peer.destroy(); } catch (x) { } H.peer = null; return openRoom(); } });
+}
+function send(p, m) { try { if (p.conn && p.conn.open) p.conn.send(m); } catch (e) { } }
+function players(side) { return [...H.players.values()].filter(p => p.online && (!side || p.side === side)); }
+function cleanName(n) { return String(n || '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Gast'; }
+function uniqueName(n, cid) {
+  const taken = new Set([...H.players.values()].filter(p => p.cid !== cid).map(p => p.name.toLowerCase()));
+  if (!taken.has(n.toLowerCase())) return n;
+  for (let i = 2; ; i++) if (!taken.has((n + ' ' + i).toLowerCase())) return n + ' ' + i;
+}
+function smallerSide() { return players('L').length <= players('R').length ? 'L' : 'R'; }
+function hostData(conn, d) {
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'join') {
+    // Beitritt über «Spiel beitreten» (Quiz Live): weiterleiten auf die Tauziehen-Seite
+    if (d.app !== 'tz') { try { conn.send({ t: 'go', url: 'tauziehen.html?code=' + H.code + '&name=' + encodeURIComponent(cleanName(d.name)) }); } catch (e) { } return; }
+    const cid = String(d.cid || '').slice(0, 40); if (!cid) return;
+    if (H.kicked.has(cid)) return send({ conn }, { t: 'kicked' });
+    let p = H.players.get(cid);
+    if (!p) { p = { cid, name: uniqueName(cleanName(d.name), cid), side: smallerSide(), right: 0, wrong: 0, q: null, deck: [] }; H.players.set(cid, p); }
+    else if (p.conn && p.conn !== conn) { try { p.conn.close(); } catch (e) { } }
+    p.conn = conn; p.online = true; conn._cid = cid;
+    send(p, { t: 'hello', name: p.name });
+    sync(p); H.render && H.render(); return;
+  }
+  const p = H.players.get(conn._cid); if (!p || p.conn !== conn) return;
+  if (d.t === 'ans') answer(p, d);
+}
+function teamInfo(p) { return { side: p.side, team: teamName(p.side), fig: H.cfg['fig' + p.side] }; }
+function sync(p) {
+  if (H.phase === 'lobby' || H.phase === 'setup') return send(p, { t: 'lobby', ...teamInfo(p) });
+  if (H.phase === 'game') { if (!p.q) nextQ(p); return send(p, qMsg(p)); }
+  if (H.phase === 'end') return send(p, endMsg(p));
+}
+
+function lobby() {
+  H.phase = 'lobby'; if (H.game) { clearInterval(H.game.timer); H.game = null; }
+  H.players.forEach(p => { p.right = 0; p.wrong = 0; p.q = null; p.deck = []; });
+  [...H.players.values()].forEach(p => { if (!p.online) H.players.delete(p.cid); });
+  H.players.forEach(p => send(p, { t: 'lobby', ...teamInfo(p) }));
+  H.render = () => {
+    const col = side => h('div', { class: 'team ' + side }, h('h3', null, figIcon(H.cfg['fig' + side], side === 'R'), teamName(side), h('span', { class: 'muted', style: 'font-size:16px;margin-left:auto' }, players(side).length)),
+      players(side).length ? players(side).map(p => h('span', { class: 'chip', title: 'Antippen: ins andere Team', onclick: () => { p.side = side === 'L' ? 'R' : 'L'; send(p, { t: 'lobby', ...teamInfo(p) }); H.render(); } }, p.name, ' ⇄'))
+        : h('p', { class: 'muted' }, 'Noch niemand.'));
+    const n = players().length, ok = players('L').length > 0 && players('R').length > 0;
+    show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { H.phase = 'setup'; H.render = null; setup(); } }, '← Einstellungen'), h('span', { class: 'ttl' }, 'Tauziehen')),
+      h('div', { class: 'row', style: 'justify-content:space-between;align-items:flex-end;margin-bottom:14px' },
+        h('div', null, h('div', { class: 'muted' }, 'SuS: Lernspiele-Seite → «Spiel beitreten» → Code:'), h('div', { class: 'code' }, H.code)),
+        h('div', { class: 'row' },
+          h('button', { class: 'btn ghost', disabled: n < 2, onclick: () => { shuffle(players()).forEach((p, i) => { p.side = i % 2 ? 'R' : 'L'; send(p, { t: 'lobby', ...teamInfo(p) }); }); H.render(); } }, '🔀 Teams mischen'),
+          h('button', { class: 'btn big', disabled: !ok, onclick: startGame }, 'Start!'))),
+      h('div', { class: 'teams' }, col('L'), col('R')),
+      h('p', { class: 'muted' }, n + ' SuS dabei. Name antippen, um jemanden ins andere Team zu schieben.' + (!ok ? ' In jedem Team muss mindestens 1 Person sein.' : '')),
+      h('p', { class: 'foot' }, 'Lass dieses Fenster offen, solange gespielt wird. Tauziehen ' + VERSION + ' · Verbindung: ' + (NET.kind === 'ws' ? 'Vercel-Server' : 'PeerJS')));
+  };
+  H.render();
+}
+
+function nextQ(p) {
+  const C = H.cfg;
+  if (C.src === 'math') { p.q = mathTask(C.ops, C.lv); return; }
+  if (!p.deck.length) p.deck = shuffle(CARDS.map((c, i) => i).filter(i => C.topics.includes(CARDS[i].t) && !CARDS[i].loc));
+  const id = p.deck.pop(), c = CARDS[id];
+  p.q = { q: c.q, a: c.a, opts: optsFor(id), img: c.img, m: c.m };
+}
+function qMsg(p) { const G = H.game; return { t: 'q', q: p.q.q, opts: p.q.opts, img: p.q.img, m: p.q.m, math: !!p.q.math, seq: (p.seq = (p.seq || 0) + 1), pos: G ? G.pos : 0, ...teamInfo(p) }; }
+function answer(p, d) {
+  const G = H.game; if (H.phase !== 'game' || !G || !G.running || !p.q || d.seq !== p.seq) return;
+  const ok = p.q.opts[d.i] === p.q.a, right = p.q.a;
+  if (ok) {
+    p.right++; const n = Math.max(1, players(p.side).length);
+    G.pos += (p.side === 'L' ? -1 : 1) * G.step / n; // Schritt geteilt durch Teamgrösse: ungleich grosse Teams sind fair
+    G.pos = Math.max(-MAXPOS, Math.min(MAXPOS, G.pos)); G.pulls[p.side]++;
+    G.feed[p.side] = p.name + ' zieht! 💪'; tug(p.side);
+  } else p.wrong++;
+  send(p, { t: 'res', ok, right, pos: G.pos });
+  nextQ(p);
+  setTimeout(() => { if (H.phase === 'game' && H.game === G && G.running) send(p, qMsg(p)); }, ok ? 500 : 1500);
+  drawArena();
+  if (Math.abs(G.pos) >= MAXPOS) endGame(G.pos < 0 ? 'L' : 'R');
+}
+
+/* ---------- Arena (Beamer) ---------- */
+const VW = 1300, CX = 650, ROPE_Y = 230, DIST = 270, TRAVEL = 200;
+function arenaSVG() {
+  const L = H.cfg.figL, R = H.cfg.figR;
+  return `<svg class="scene" viewBox="0 0 ${VW} 430" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="${CX}" cy="376" rx="150" ry="26" fill="#7a5230"/><ellipse cx="${CX - 30}" cy="370" rx="90" ry="12" fill="#946640"/><ellipse cx="${CX + 60}" cy="380" rx="40" ry="6" fill="#5e3d22"/>
+  <text x="${CX}" y="420" text-anchor="middle" font-size="20" font-weight="700" fill="#4a3420">Schlamm</text>
+  <line x1="${CX - TRAVEL}" y1="300" x2="${CX - TRAVEL}" y2="420" stroke="#fff" stroke-width="6" stroke-dasharray="14 10"/>
+  <line x1="${CX + TRAVEL}" y1="300" x2="${CX + TRAVEL}" y2="420" stroke="#fff" stroke-width="6" stroke-dasharray="14 10"/>
+  <line x1="${CX}" y1="290" x2="${CX}" y2="350" stroke="#fff" stroke-width="3" opacity=".7"/>
+  <g class="mover" id="mover">
+    <g class="rope" id="rope"><line x1="${CX - DIST}" y1="${ROPE_Y}" x2="${CX + DIST}" y2="${ROPE_Y}" stroke="#b08850" stroke-width="12" stroke-linecap="round"/>
+      <line x1="${CX - DIST}" y1="${ROPE_Y}" x2="${CX + DIST}" y2="${ROPE_Y}" stroke="#7d5a2c" stroke-width="12" stroke-dasharray="6 10"/>
+      <path d="M${CX - 4} ${ROPE_Y + 4} L${CX - 4} ${ROPE_Y + 60} L${CX + 34} ${ROPE_Y + 46} L${CX - 4} ${ROPE_Y + 30}" fill="#e03131" stroke="#a51111" stroke-width="2"/><circle cx="${CX}" cy="${ROPE_Y}" r="10" fill="#e03131"/></g>
+    <g transform="translate(${CX - DIST} ${ROPE_Y})"><g class="fig" id="figL"><g class="jump">${figure(L)}</g></g></g>
+    <g transform="translate(${CX + DIST} ${ROPE_Y}) scale(-1 1)"><g class="fig" id="figR"><g class="jump">${figure(R)}</g></g></g>
+  </g></svg>`;
+}
+function tug(side) {
+  const f = document.getElementById('fig' + side), r = document.getElementById('rope');
+  if (f) { f.classList.remove('tug'); void f.getBBox(); f.classList.add('tug'); setTimeout(() => f.classList.remove('tug'), 500); }
+  if (r) { r.classList.remove('shake'); void r.getBBox(); r.classList.add('shake'); }
+}
+function drawArena() {
+  const G = H.game; if (!G) return;
+  const m = document.getElementById('mover'); if (m) m.style.transform = `translateX(${G.pos * TRAVEL}px)`;
+  ['L', 'R'].forEach(s => { const f = document.getElementById('fig' + s); if (f) f.classList.toggle('worried', (s === 'L' ? G.pos : -G.pos) > 0.45 && G.running); });
+  const c = document.getElementById('clock'); if (c) c.textContent = fmt(G.left);
+  ['L', 'R'].forEach(s => { const e = document.getElementById('feed' + s); if (e) e.textContent = G.feed[s] || ''; const n = document.getElementById('cnt' + s); if (n) n.textContent = G.pulls[s] + ' richtige'; });
+}
+function startGame() {
+  if (!(players('L').length && players('R').length)) return;
+  H.phase = 'game'; H.render = null;
+  H.players.forEach(p => { p.right = 0; p.wrong = 0; p.q = null; p.deck = []; });
+  // Schrittgrösse: Wenn ein Team alles richtig hat (ca. 1 Antwort / 4 s pro Person), dauert ein Sieg rund 40 Sekunden
+  const G = H.game = { pos: 0, step: 0.1, left: H.cfg.mins * 60, running: false, pulls: { L: 0, R: 0 }, feed: {}, timer: null };
+  const hud = h('div', { class: 'hud' },
+    h('div', { class: 'tn L', style: 'color:var(--L)' }, teamName('L'), h('small', { id: 'cntL' }, '0 richtige')),
+    h('div', { class: 'clock', id: 'clock' }, fmt(G.left)),
+    h('div', { class: 'tn R', style: 'color:var(--R)' }, teamName('R'), h('small', { id: 'cntR' }, '0 richtige')));
+  const arena = h('div', { class: 'arena', html: arenaSVG() });
+  const cd = h('div', { class: 'countdown' }, '3'); arena.append(cd);
+  show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { if (G.running) endGame(null); } }, '⏹ Spiel beenden'), h('span', { class: 'ttl' }, 'Tauziehen · Code ' + H.code)),
+    hud, arena, h('div', { class: 'feed' }, h('span', { id: 'feedL', style: 'color:var(--L);font-weight:700' }), h('span', { id: 'feedR', style: 'color:var(--R);font-weight:700' })));
+  H.players.forEach(p => p.online && send(p, { t: 'ready', ...teamInfo(p) }));
+  let n = 3; const t = setInterval(() => {
+    n--; if (n > 0) { cd.textContent = n; return; }
+    clearInterval(t); cd.textContent = 'Los!'; setTimeout(() => cd.remove(), 700);
+    G.running = true; G.end = Date.now() + G.left * 1000;
+    players().forEach(p => { nextQ(p); send(p, qMsg(p)); });
+    G.timer = setInterval(() => {
+      G.left = Math.max(0, Math.round((G.end - Date.now()) / 1000));
+      if (Date.now() - (G.lastPush || 0) > 1500) { G.lastPush = Date.now(); players().forEach(p => send(p, { t: 'pos', pos: G.pos })); }
+      drawArena(); if (G.left <= 0) endGame(G.pos === 0 ? 'draw' : G.pos < 0 ? 'L' : 'R');
+    }, 250);
+  }, 900);
+}
+function endMsg(p) { const G = H.game; return { t: 'end', win: G.winner, mine: p.side, ...teamInfo(p), right: p.right, wrong: p.wrong, winTeam: G.winner === 'L' || G.winner === 'R' ? teamName(G.winner) : '' }; }
+function endGame(winner) {
+  const G = H.game; if (!G || H.phase !== 'game') return;
+  clearInterval(G.timer); G.running = false;
+  if (winner === null) winner = G.pos === 0 ? 'draw' : G.pos < 0 ? 'L' : 'R';
+  G.winner = winner; H.phase = 'end';
+  if (winner === 'L' || winner === 'R') {
+    const lose = winner === 'L' ? 'R' : 'L';
+    document.getElementById('fig' + winner)?.classList.add('win'); document.getElementById('fig' + lose)?.classList.add('lose');
+    document.getElementById('fig' + lose)?.classList.remove('worried');
+  }
+  drawArena();
+  const arena = document.querySelector('.arena');
+  if (arena) arena.append(h('div', { class: 'banner', style: 'color:' + (winner === 'L' ? 'var(--L)' : winner === 'R' ? 'var(--R)' : 'var(--ink)') }, winner === 'draw' ? '🤝 Unentschieden!' : '🏆 ' + teamName(winner) + ' gewinnt!'));
+  const top = side => players(side).slice().sort((a, b) => b.right - a.right).slice(0, 3).filter(p => p.right > 0);
+  const box = side => h('div', { class: 'card' }, h('b', { style: 'color:var(--' + side + ')' }, teamName(side) + ': ' + G.pulls[side] + ' richtige Antworten'),
+    top(side).length ? h('ol', null, top(side).map(p => h('li', null, p.name + ' – ' + p.right))) : null);
+  app.append(h('div', { class: 'stats' }, box('L'), box('R')),
+    h('div', { class: 'row', style: 'margin-top:16px' }, h('button', { class: 'btn big', onclick: () => { lobby(); } }, 'Nochmals spielen'), h('button', { class: 'btn ghost', onclick: () => { lobby(); H.phase = 'setup'; H.render = null; setup(); } }, 'Einstellungen ändern')));
+  H.players.forEach(p => p.online && send(p, endMsg(p)));
+}
+
+/* ======================= SuS ======================= */
+const S = { peer: null, conn: null, code: '', name: '', cid: '', joined: false, side: null, fig: null, team: '', seq: 0, pos: 0, gone: false, retry: null };
+function sStatus(emo, title, sub) {
+  show(h('div', { class: 'top' }, h('a', { class: 'back', href: '/' }, '← Lernspiele'), h('span', { class: 'ttl' }, S.name)),
+    S.side ? h('div', { class: 'shead ' + S.side }, figIcon(S.fig, S.side === 'R'), S.team) : null,
+    h('div', { class: 'splash' }, h('div', { class: 'emo' }, emo), h('h2', null, title), sub ? h('p', { class: 'muted' }, sub) : null));
+}
+function sConnect() {
+  if (!netReady()) return sStatus('⚠️', 'Keine Verbindung möglich', 'Mach den Verbindungstest auf der Startseite.');
+  if (!S.joined) sStatus('⏳', 'Verbinde …');
+  if (!S.peer || S.peer.destroyed) {
+    S.peer = makePeer();
+    S.peer.on('open', sOpen);
+    S.peer.on('error', e => { if (e.type === 'peer-unavailable' && !S.joined) { S.gone = true; return sStatus('🤷', 'Kein Spiel mit diesem Code gefunden.', 'Geh zurück und gib den Code nochmals ein.'); } sRetry(); });
+  } else if (S.peer.open) sOpen();
+}
+function sOpen() {
+  const c = S.peer.connect(PREFIX + S.code, { reliable: true }); S.conn = c;
+  c.on('open', () => c.send({ t: 'join', app: 'tz', cid: S.cid, name: S.name }));
+  c.on('data', d => { if (c === S.conn) sData(d); });
+  c.on('close', () => { if (c === S.conn) sRetry(); });
+}
+function sRetry() {
+  if (S.gone || S.retry) return;
+  S.retry = setTimeout(() => { S.retry = null; if (S.peer && (S.peer.destroyed || S.peer.disconnected)) { try { S.peer.destroy(); } catch (e) { } S.peer = null; } sConnect(); }, 2000);
+  if (S.joined) sStatus('🔌', 'Verbindung unterbrochen …', 'Ich verbinde dich neu. Lass diese Seite offen.');
+}
+function sTeam(d) { if (d.side) { S.side = d.side; S.fig = d.fig; S.team = d.team; } }
+function mini() { return h('div', { class: 'mini' }, h('div', { class: 'half L' }), h('div', { class: 'half R' }), h('div', { class: 'mk', id: 'mk', style: 'left:' + (50 + S.pos * 50) + '%' })); }
+function sData(d) {
+  if (!d || typeof d !== 'object') return;
+  switch (d.t) {
+    case 'hello': S.joined = true; S.name = d.name; break;
+    case 'kicked': S.gone = true; return sStatus('🚫', 'Du bist nicht mehr im Spiel.');
+    case 'lobby': sTeam(d); return sStatus('✅', 'Du bist dabei, ' + S.name + '!', 'Du ziehst für ' + d.team + '. Warte, bis die Lehrperson startet.');
+    case 'ready': sTeam(d); return sStatus('💪', 'Gleich geht’s los!', 'Beantworte so schnell wie möglich – jede richtige Antwort zieht das Seil zu deinem Team.');
+    case 'pos': { S.pos = d.pos; const m = document.getElementById('mk'); if (m) m.style.left = (50 + S.pos * 50) + '%'; return; }
+    case 'q': return sQuestion(d);
+    case 'res': {
+      S.pos = d.pos; const m = document.getElementById('mk'); if (m) m.style.left = (50 + S.pos * 50) + '%';
+      document.querySelectorAll('.opts button').forEach(b => { b.disabled = true; if (b.textContent === d.right) b.classList.add('ok'); else if (b.dataset.picked) b.classList.add('bad'); });
+      const fb = document.getElementById('fb'); if (fb) { fb.textContent = d.ok ? '✅ Richtig – ihr zieht!' : '❌ Falsch – richtig war «' + d.right + '»'; fb.style.color = d.ok ? 'var(--ok)' : 'var(--bad)'; }
+      return;
+    }
+    case 'end': {
+      sTeam(d); const won = d.win === d.mine;
+      return sStatus(d.win === 'draw' ? '🤝' : won ? '🏆' : '🟫', d.win === 'draw' ? 'Unentschieden!' : won ? 'Gewonnen! ' + d.team + ' ist stärker!' : d.winTeam + ' hat gewonnen – ab in den Schlamm!',
+        'Du hattest ' + d.right + ' richtige Antworten' + (d.wrong ? ' und ' + d.wrong + ' falsche.' : '.') + ' Warte auf die nächste Runde.');
+    }
+  }
+}
+function sQuestion(d) {
+  sTeam(d); S.pos = d.pos;
+  const I = d.img && window.IMGS && IMGS[d.img];
+  const opts = h('div', { class: 'opts' }, d.opts.map((o, i) => h('button', {
+    onclick: e => { e.currentTarget.dataset.picked = '1'; document.querySelectorAll('.opts button').forEach(b => b.disabled = true); S.conn && S.conn.open && S.conn.send({ t: 'ans', i, seq: d.seq }); }
+  }, o)));
+  show(h('div', { class: 'shead ' + S.side }, figIcon(S.fig, S.side === 'R'), S.team, h('span', { style: 'margin-left:auto;font-size:15px;font-weight:600' }, S.name)),
+    mini(),
+    h('div', { class: 'prompt' + (d.math ? ' math' : '') }, h('span', null, d.q + (d.math ? ' = ?' : '')),
+      I && d.m ? h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }), h('span', { class: 'pmark', style: `left:${100 * d.m[0] / I.w}%;top:${100 * d.m[1] / I.h}%` })) : null),
+    opts, h('p', { id: 'fb', style: 'text-align:center;font-weight:700;font-size:20px;min-height:30px' }));
+}
+
+/* ---------- Start ---------- */
+Promise.all([netCheck(), window.SETS_READY]).then(() => {
+  const q = new URLSearchParams(location.search);
+  useSet(q.get('set') || local('lernspiele-set'));
+  if (q.get('code')) {
+    S.code = q.get('code').replace(/\D/g, '').slice(0, 5); S.name = q.get('name') || 'Gast';
+    S.cid = sess('tz-cid-' + S.code) || ('t' + Math.random().toString(36).slice(2, 12)); sess('tz-cid-' + S.code, S.cid);
+    return sConnect();
+  }
+  if (!TEACHER) { location.replace('/quiz-live.html?join=1'); return; }
+  setup();
+});
+</script>
+</body>
+</html>

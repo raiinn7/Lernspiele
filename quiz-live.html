@@ -142,7 +142,7 @@ button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:di
 <script>window.Peer || document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script>
 'use strict';
-const VERSION = 'V13';
+const VERSION = 'V14';
 // Lehrperson = Seite unter /lehrer/ geöffnet (passwortgeschützt). Nur dann gibt es «Spiel leiten».
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
@@ -759,6 +759,8 @@ function clientData(d) {
   switch (d.t) {
     case 'hello': clearTimeout(C.wd); C.joined = true; C.name = d.name; store('ntquiz-join', { code: C.code, name: C.name }); break;
     case 'kicked': C.kicked = true; clientLeave(); return joinScreen('Du wurdest von der Lehrperson aus dem Spiel genommen.');
+    case 'go': // anderes Spiel mit diesem Code (z. B. Tauziehen): dorthin wechseln
+      if (typeof d.url === 'string' && /^[a-z-]+\.html\?/.test(d.url)) { clientLeave(); location.href = d.url; } return;
     case 'lobby': return status('Du bist dabei, ' + C.name + '!', 'Warte, bis die Lehrperson das Spiel startet.');
     case 'wait': return status('Das Spiel läuft schon.', 'Du bist bei der nächsten Runde dabei.');
     case 'race': return clientRace(d);
