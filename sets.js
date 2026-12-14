@@ -6,8 +6,7 @@
 // Bilder für Bildfragen: Karte mit img (Schlüssel) und m (Markierung in Bildpixeln)
 window.IMGS = {
   // pts: Punkt am äusseren Ende der Beschriftungslinie (Bildpixel)
-  // ins: Punkt auf dem Organ selbst (inneres Linienende) – fürs Heranzoomen im Memory
-  organe: { src: 'img/organe.png', w: 890, h: 1100, ins: { Gehirn: [400, 110], Lunge: [333, 407], Herz: [413, 499], Leber: [313, 577], Nieren: [335, 645], Magen: [470, 577], Dickdarm: [505, 701], 'Dünndarm': [450, 785] }, pts: { Gehirn: [18, 82], Lunge: [18, 407], Herz: [18, 499], Leber: [18, 577], Nieren: [18, 652], Magen: [870, 577], Dickdarm: [870, 701], 'Dünndarm': [870, 785] } },
+  organe: { src: 'img/organe.png', w: 890, h: 1100, pts: { Gehirn: [18, 82], Lunge: [18, 407], Herz: [18, 499], Leber: [18, 577], Nieren: [18, 652], Magen: [870, 577], Dickdarm: [870, 701], 'Dünndarm': [870, 785] } },
   haut: { src: 'img/haut.png', w: 942, h: 897, pts: { Oberhaut: [14, 285], Lederhaut: [14, 440], Unterhaut: [14, 680] } },
 };
 

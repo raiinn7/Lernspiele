@@ -47,8 +47,10 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .mc.done.q{font-size:15px}.mc.done.a{font-size:21px;font-weight:800}
 .mc.gone{visibility:hidden}
 .mpic{position:relative;display:inline-block;line-height:0;max-width:100%}.mpic img{display:block;height:auto;width:auto;max-height:160px;max-width:100%;border-radius:6px;background:#fff}.board.big .mpic img{max-height:210px}
-.mzoom{position:relative;width:min(100%,250px);aspect-ratio:4/3;background-color:#fff;background-repeat:no-repeat;border-radius:6px;margin:0 auto}.board.big .mzoom{width:min(100%,330px)}
-.mzoom .mmark{width:20px;height:20px;margin:-10px 0 0 -10px}
+.mc.zoomable{cursor:zoom-in}
+.zov{position:fixed;inset:0;background:rgba(10,20,20,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;cursor:zoom-out;padding:16px}
+.zbox{position:relative;background:#fff;border-radius:12px;padding:10px;line-height:0}.zbox img{display:block;max-height:calc(100vh - 90px);max-width:calc(100vw - 52px);height:auto;width:auto}
+.zbox .mmark{width:30px;height:30px;margin:-15px 0 0 -15px}.zhint{color:#fff;margin-top:10px;font-size:15px}
 .mmark{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#f2a900;border:2px solid #fff;box-shadow:0 0 0 2px #b77a00}
 .tag{font-size:11px;font-weight:700;color:var(--muted)}
 .board.big .mc{min-height:150px}.board.big .mc.up.q,.board.big .mc.done.q{font-size:19px}.board.big .mc.up.a,.board.big .mc.done.a{font-size:26px}.board.big .tag{font-size:13px}
@@ -67,7 +69,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script>
 'use strict';
 {
-const VERSION = 'V5';
+const VERSION = 'V6';
 const TEAMS = [['Fuchs', '🦊', '#d9661f'], ['Eule', '🦉', '#7048b8'], ['Frosch', '🐸', '#2b8a3e'], ['Delfin', '🐬', '#1c6fc4'], ['Biene', '🐝', '#a37900'], ['Igel', '🦔', '#8d5e43']];
 const app = document.getElementById('app');
 function h(tag, props, ...kids) {
@@ -136,20 +138,18 @@ function setup() {
 
 /* ---------- Spiel ---------- */
 // Kartenseite: Begriff, Erklärung oder Bild mit Markierung
-// Bildkarte: auf den Bereich zwischen Markierung (Linienende) und Organ heranzoomen (Ausschnitt 4:3)
-function crop(I, q, p) {
-  const pad = 35, deep = 150, dir = p[0] >= q[0] ? 1 : -1, pe = p[0] + dir * deep; // über das Organ hinaus mehr zeigen
-  const x0 = Math.min(q[0], pe) - pad, x1 = Math.max(q[0], pe) + pad, y0 = Math.min(q[1], p[1]) - 90, y1 = Math.max(q[1], p[1]) + 90;
-  let w = Math.max(x1 - x0, (y1 - y0) * 4 / 3, 380) * 1.25; w = Math.min(w, I.w, I.h * 4 / 3); const hh = w * 3 / 4; // * 1.25: etwas weniger stark heranzoomen
-  const cl = (v, max) => Math.max(0, Math.min(v, max));
-  return { x: cl((x0 + x1) / 2 - w / 2, I.w - w), y: cl((y0 + y1) / 2 - hh / 2, I.h - hh), w, h: hh };
-}
 function face(card, k) { if (k === 'a') return card.a; const I = card.img && window.IMGS && IMGS[card.img]; if (!I) return card.q;
-  const p = I.ins && I.ins[card.a];
-  if (!p) return h('div', { class: 'mpic' }, h('img', { src: I.src, alt: card.q }), h('span', { class: 'mmark', style: `left:${100 * card.m[0] / I.w}%;top:${100 * card.m[1] / I.h}%` }));
-  const c = crop(I, card.m, p), pct = (v, full, part) => full === part ? 0 : 100 * v / (full - part);
-  return h('div', { class: 'mzoom', role: 'img', 'aria-label': card.q, style: `background-image:url('${I.src}');background-size:${100 * I.w / c.w}% auto;background-position:${pct(c.x, I.w, c.w)}% ${pct(c.y, I.h, c.h)}%` },
-    h('span', { class: 'mmark', style: `left:${100 * (card.m[0] - c.x) / c.w}%;top:${100 * (card.m[1] - c.y) / c.h}%` })); }
+  return h('div', { class: 'mpic' }, h('img', { src: I.src, alt: card.q }), h('span', { class: 'mmark', style: `left:${100 * card.m[0] / I.w}%;top:${100 * card.m[1] / I.h}%` })); }
+// Aufgedeckte Bildkarte nochmals antippen: Bild gross anzeigen. Solange es offen ist, werden Karten nicht zugedeckt.
+function zoom(card) {
+  const I = IMGS[card.img]; G.zoom = true;
+  const close = () => { ov.remove(); document.removeEventListener('keydown', esc); G.zoom = false; if (G.pending) { const f = G.pending; G.pending = null; setTimeout(f, 400); } };
+  const esc = e => { if (e.key === 'Escape') close(); };
+  const ov = h('div', { class: 'zov', onclick: close },
+    h('div', { class: 'zbox' }, h('img', { src: I.src, alt: card.q }), h('span', { class: 'mmark', style: `left:${100 * card.m[0] / I.w}%;top:${100 * card.m[1] / I.h}%` })),
+    h('div', { class: 'zhint' }, 'Antippen zum Schliessen'));
+  document.addEventListener('keydown', esc); document.body.append(ov);
+}
 let G = null;
 function start() {
   const seenA = new Set(); const pick = shuffle(ids()).filter(i => !seenA.has(O.set.cards[i].a) && seenA.add(O.set.cards[i].a)).slice(0, O.pairs);
@@ -173,7 +173,8 @@ function flip(c) {
       if (G.found === G.total) { render(); return setTimeout(finish, 900); }
     } else {
       G.busy = true;
-      setTimeout(() => { a.up = b.up = false; G.open = []; G.busy = false; if (G.teams) G.turn = (G.turn + 1) % G.teams.length; render(); }, G.teams ? 2600 : 1400);
+      const back = () => { a.up = b.up = false; G.open = []; G.busy = false; if (G.teams) G.turn = (G.turn + 1) % G.teams.length; render(); };
+      setTimeout(() => { if (G.zoom) G.pending = back; else back(); }, G.teams ? 2600 : 1400);
     }
   }
   render();
@@ -187,8 +188,9 @@ function render() {
   const turnTxt = G.teams ? h('div', { class: 'stat', style: 'color:' + G.teams[G.turn].color }, G.teams[G.turn].emoji + ' ' + G.teams[G.turn].name + ' ist dran') : null;
   const board = h('div', { class: 'board' + (G.teams ? ' big' : ''), style: 'grid-template-columns:repeat(' + cols(n) + ',minmax(0,1fr))' }, G.deck.map(c => {
     const card = S.cards[c.id];
-    if (c.done) return h('div', { class: 'mc done ' + c.k, style: 'background:' + c.by }, face(card, c.k));
-    if (c.up) return h('div', { class: 'mc up ' + c.k }, h('span', { class: 'tag' }, c.k === 'a' ? 'Begriff' : card.img ? 'Bild' : 'Erklärung'), face(card, c.k));
+    const pic = c.k === 'q' && card.img, zo = pic ? { onclick: () => zoom(card), title: 'Antippen: Bild gross anzeigen' } : {};
+    if (c.done) return h('div', { class: 'mc done ' + c.k + (pic ? ' zoomable' : ''), style: 'background:' + c.by, ...zo }, face(card, c.k));
+    if (c.up) return h('div', { class: 'mc up ' + c.k + (pic ? ' zoomable' : ''), ...zo }, h('span', { class: 'tag' }, c.k === 'a' ? 'Begriff' : pic ? 'Bild · 🔍 antippen' : 'Erklärung'), face(card, c.k));
     return h('button', { class: 'mc down', 'aria-label': 'Karte aufdecken', onclick: () => flip(c) }, '?');
   }));
   show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { clearInterval(G.timer); setup(); } }, '← Einstellungen'), h('span', { class: 'ttl' }, S.title)),
