@@ -96,16 +96,42 @@ input.inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radiu
 .whd{font-weight:700;font-size:19px;margin-bottom:8px}
 .foot{margin-top:28px;color:var(--muted);font-size:13px;text-align:center}
 .banner{background:#fff4d6;border:1px solid #e8c766;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+/* Auswertung (nur beim Drucken / PDF) */
+#report{display:none}
+@media print{
+  @page{size:A4;margin:14mm 12mm}
+  body{background:#fff;font-size:11pt}
+  #app,.flash{display:none!important}
+  #report{display:block;color:#000}
+  #report *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+#report h1{font-size:20pt;margin:0 0 2mm}#report h2{font-size:14pt;margin:6mm 0 3mm}
+#report .meta{color:#444;margin-bottom:4mm}
+#report table{border-collapse:collapse;width:100%;font-size:9pt}
+#report th,#report td{border:1px solid #999;padding:1.2mm 1mm;text-align:center}
+#report td.nm,#report th.nm{text-align:left;white-space:nowrap}
+#report td.r{background:#d3f0da}#report td.f{background:#f8d7d7}#report td.x{background:#eee;color:#777}
+#report tfoot td{font-weight:700;background:#f2f2f2}
+#report .pb{break-before:page}
+#report .q{break-inside:avoid;border:1px solid #bbb;border-radius:3mm;padding:3mm 4mm;margin-bottom:4mm}
+#report .q b.t{display:block;font-size:12pt;margin-bottom:2mm}
+#report .o{display:grid;grid-template-columns:6mm minmax(0,1fr) 34mm 16mm;gap:2mm;align-items:center;margin:1mm 0}
+#report .o .bk{height:4mm;background:#e6e6e6;border-radius:1mm;overflow:hidden}
+#report .o .bk div{height:100%;background:#8a8a8a}
+#report .o.ok{font-weight:700}#report .o.ok .bk div{background:#2b8a3e}
+#report .who{margin-top:2mm;font-size:10pt;line-height:1.35}
+#report .who span{display:block}
 @media (max-width:600px){.kgrid{grid-template-columns:1fr}.ktile{font-size:20px;min-height:72px}.kq{font-size:22px}.prompt{font-size:20px}.huge{font-size:40px}}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<div id="report"></div>
 <script src="sets.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 'use strict';
-const VERSION = 'V4';
+const VERSION = 'V5';
 const PREFIX = 'lernspiele-quiz-';
 
 /* ---------- Fragensätze (aus sets.js) ---------- */
@@ -336,7 +362,8 @@ function hostLobby() {
         h('h2', null, 'Spielart'), modeBox, kopts,
         h('h2', { style: 'margin-top:14px' }, 'Fragen'), setPicker(hostLobby), topicPicker(H.topics, hostLobby),
         ids.length < 4 ? h('p', { class: 'err' }, 'Wähle mindestens ein Thema.') : null,
-        h('div', { class: 'row', style: 'margin-top:14px' }, start))),
+        h('div', { class: 'row', style: 'margin-top:14px' }, start,
+          H.lastK ? h('button', { class: 'btn ghost', onclick: () => printReport(H.lastK) }, '📄 Auswertung letztes Blitz-Quiz (PDF)') : null))),
     h('p', { class: 'foot' }, 'Lass dieses Fenster offen, solange gespielt wird. Quiz Live ' + VERSION));
 }
 function sel(vals, cur, on, suf) {
@@ -344,6 +371,7 @@ function sel(vals, cur, on, suf) {
   s.addEventListener('change', () => on(+s.value)); return s;
 }
 function toLobby() {
+  if (H.K && H.K.hist && H.K.hist.length) H.lastK = H.K;
   if (H.K && H.K.timer) clearInterval(H.K.timer);
   H.phase = 'lobby'; H.G = null; H.K = null;
   H.players.forEach(p => { p.inGame = false; p.unit = null; p.kres = null; });
@@ -453,7 +481,8 @@ function hostRace() {
 function startKahoot() {
   const ids = shuffle(idsFor(H.topics)).slice(0, H.nq);
   H.players.forEach(p => { p.kscore = 0; p.kres = null; });
-  H.K = { qs: ids.map(id => { const o = optsFor(id); return { id, opts: o, correct: o.indexOf(id) }; }), i: -1, phase: 'pre', dur: H.dur, start: 0, answers: new Map(), timer: null };
+  H.K = { qs: ids.map(id => { const o = optsFor(id); return { id, opts: o, correct: o.indexOf(id) }; }), i: -1, phase: 'pre', dur: H.dur, start: 0, answers: new Map(), timer: null,
+    hist: [], date: new Date(), set: SET, cards: CARDS };
   H.phase = 'kahoot'; kNext();
 }
 function kPlayers() { return [...H.players.values()].filter(p => p.inGame); }
@@ -476,7 +505,7 @@ function kAnswer(p, d) {
   const c = +d.c; if (!(c >= 0 && c < 4)) return;
   const q = K.qs[K.i], ms = Date.now() - K.start, ok = c === q.correct;
   const pts = ok ? Math.round(1000 * (1 - 0.5 * Math.min(1, ms / (K.dur * 1000)))) : 0;
-  p.kscore += pts; K.answers.set(p.cid, { c, ok, pts });
+  p.kscore += pts; K.answers.set(p.cid, { c, ok, pts, name: p.name });
   send(p, { t: 'kwait' }); kTick(); kMaybeReveal();
 }
 function kMaybeReveal() { const K = H.K, on = kPlayers().filter(p => p.online); if (on.length && on.every(p => K.answers.has(p.cid))) kReveal(); }
@@ -484,12 +513,13 @@ function kRanked() { return kPlayers().sort((a, b) => b.kscore - a.kscore); }
 function kReveal() {
   const K = H.K; if (K.phase !== 'q') return;
   clearInterval(K.timer); K.phase = 'reveal';
+  K.hist.push({ id: K.qs[K.i].id, opts: K.qs[K.i].opts.slice(), correct: K.qs[K.i].correct, ans: new Map(K.answers), roster: kPlayers().map(p => ({ cid: p.cid, name: p.name })) });
   const r = kRanked(), q = K.qs[K.i];
   r.forEach((p, i) => { const a = K.answers.get(p.cid); p.kres = { t: 'kres', ok: !!(a && a.ok), none: !a, pts: a ? a.pts : 0, total: p.kscore, rank: i + 1, n: r.length, correct: CARDS[q.id].a, last: K.i === K.qs.length - 1 }; send(p, p.kres); });
   hostKahoot();
 }
 function kEndMsg(p) { const r = kRanked(); return { t: 'kend', rank: r.indexOf(p) + 1, n: r.length, total: p.kscore }; }
-function kEnd() { const K = H.K; clearInterval(K.timer); K.phase = 'end'; kPlayers().forEach(p => send(p, kEndMsg(p))); hostKahoot(); }
+function kEnd() { const K = H.K; clearInterval(K.timer); K.phase = 'end'; H.lastK = K; kPlayers().forEach(p => send(p, kEndMsg(p))); hostKahoot(); }
 function kTick() {
   const K = H.K, t = document.getElementById('ktime'), a = document.getElementById('kans'), b = document.getElementById('kbar');
   if (!t) return; const left = Math.max(0, K.dur * 1000 - (Date.now() - K.start));
@@ -507,7 +537,7 @@ function hostKahoot() {
       h('div', { class: 'podium' }, ord.filter(i => r[i]).map(i => h('div', { class: 'pod' }, h('div', { class: 'who' }, r[i].name), h('div', { class: 'muted' }, r[i].kscore + ' P'),
         h('div', { class: 'blk', style: 'height:' + hts[i] + 'px;background:' + cols[i] }, (i + 1) + '.')))),
       h('div', { class: 'board' }, r.slice(3, 10).map((p, i) => h('div', { class: 'brow' }, h('span', null, (i + 4) + '. ' + p.name), h('span', null, p.kscore + ' P')))),
-      h('div', { class: 'row', style: 'justify-content:center;margin-top:16px' }, h('button', { class: 'btn', onclick: startGame }, 'Nochmals spielen'), h('button', { class: 'btn ghost', onclick: toLobby }, 'Zur Lobby')));
+      h('div', { class: 'row', style: 'justify-content:center;margin-top:16px' }, h('button', { class: 'btn', onclick: () => printReport(K) }, '📄 Auswertung als PDF'), h('button', { class: 'btn ghost', onclick: startGame }, 'Nochmals spielen'), h('button', { class: 'btn ghost', onclick: toLobby }, 'Zur Lobby')));
   }
   if (K.phase === 'board') {
     const r = kRanked();
@@ -542,6 +572,46 @@ function whoPanel(q) {
       by[i].length ? h('div', { class: 'chips' }, by[i].map(n => h('span', { class: 'chip' }, n))) : h('span', { class: 'muted' }, 'niemand')))),
     none.length ? h('div', { class: 'wbox', style: 'border-left-color:#9aa5a3;margin-top:12px' }, h('div', { class: 'whd' }, 'Keine Antwort'), h('div', { class: 'chips' }, none.map(n => h('span', { class: 'chip off' }, n)))) : null);
 }
+
+/* ----- Auswertung als PDF (über den Druckdialog: «Als PDF speichern») ----- */
+function buildReport(K) {
+  const C2 = K.cards, H2 = K.hist, n = H2.length;
+  const roster = new Map(); H2.forEach(q => q.roster.forEach(r => roster.set(r.cid, r.name)));
+  const kids = [...roster].sort((a, b) => a[1].localeCompare(b[1], 'de'));
+  const pct = (a, b) => b ? Math.round(100 * a / b) + ' %' : '–';
+  const d = K.date, date = d.toLocaleDateString('de-CH') + ', ' + d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
+  // 1) Übersicht: wer hatte welche Frage richtig
+  const head = h('tr', null, h('th', { class: 'nm' }, 'Name'), H2.map((q, i) => h('th', null, 'F' + (i + 1))), h('th', null, 'Richtig'), h('th', null, 'Punkte'));
+  const rows = kids.map(([cid, name]) => {
+    let ok = 0, pts = 0;
+    const cells = H2.map(q => { const a = q.ans.get(cid); if (!q.roster.some(r => r.cid === cid)) return h('td', { class: 'x' }, ''); if (!a) return h('td', { class: 'x' }, '–'); pts += a.pts; if (a.ok) { ok++; return h('td', { class: 'r' }, '✓'); } return h('td', { class: 'f' }, '✗'); });
+    return h('tr', null, h('td', { class: 'nm' }, name), cells, h('td', null, ok + '/' + n), h('td', null, pts));
+  });
+  const foot = h('tr', null, h('td', { class: 'nm' }, 'Richtig'), H2.map(q => h('td', null, pct([...q.ans.values()].filter(a => a.ok).length, q.roster.length))), h('td', null, ''), h('td', null, ''));
+  // 2) Pro Frage: Statistik und Namen
+  const qs = H2.map((q, i) => {
+    const cnt = [0, 0, 0, 0], by = [[], [], [], []], none = [], tot = q.roster.length;
+    q.roster.forEach(r => { const a = q.ans.get(r.cid); if (a) { cnt[a.c]++; by[a.c].push(r.name); } else none.push(r.name); });
+    const srt = l => l.sort((a, b) => a.localeCompare(b, 'de')).join(', ');
+    return h('div', { class: 'q' },
+      h('b', { class: 't' }, 'Frage ' + (i + 1) + ': ' + C2[q.id].q),
+      q.opts.map((id, j) => h('div', { class: 'o' + (j === q.correct ? ' ok' : '') }, h('span', null, SHAPES[j]), h('span', null, C2[id].a + (j === q.correct ? '  ✓' : '')),
+        h('div', { class: 'bk' }, h('div', { style: 'width:' + (tot ? 100 * cnt[j] / tot : 0) + '%' })), h('span', null, cnt[j] + ' · ' + pct(cnt[j], tot)))),
+      h('div', { class: 'who' },
+        h('span', null, h('b', null, 'Richtig: '), srt(by[q.correct]) || 'niemand'),
+        by.map((l, j) => j !== q.correct && l.length ? h('span', null, h('b', null, 'Falsch («' + C2[q.opts[j]].a + '»): '), srt(l)) : null),
+        none.length ? h('span', null, h('b', null, 'Keine Antwort: '), srt(none)) : null));
+  });
+  const rep = document.getElementById('report');
+  rep.replaceChildren(
+    h('h1', null, 'Auswertung Blitz-Quiz'),
+    h('div', { class: 'meta' }, K.set.title + ' · ' + date + ' · ' + kids.length + ' Teilnehmende · ' + n + ' Fragen'),
+    h('h2', null, 'Übersicht: Wer hatte welche Frage richtig?'),
+    h('table', null, h('thead', null, head), h('tbody', null, rows), h('tfoot', null, foot)),
+    h('p', { style: 'font-size:9pt;color:#555' }, '✓ richtig · ✗ falsch · – keine Antwort · leer: noch nicht dabei'),
+    h('h2', { class: 'pb' }, 'Fragen im Detail'), ...qs);
+}
+function printReport(K) { buildReport(K); setTimeout(() => window.print(), 50); }
 
 /* =====================================================================
    SCHÜLER:IN (Client)

@@ -16,6 +16,11 @@ Aktuell: NT Kapitel 1 – Naturwissenschaften erkunden.
 
 Ein Link mit `?set=nt-k1` öffnet ein Spiel direkt mit diesem Fragensatz.
 
+## Auswertung
+
+Nach dem Blitz-Quiz erstellt «📄 Auswertung als PDF» eine Übersicht: zuerst eine Tabelle, wer welche Frage richtig hatte, danach pro Frage die Statistik und die Namen.
+Die Auswertung entsteht im Browser über den Druckdialog («Als PDF speichern») und wird nirgends hochgeladen.
+
 ## Daten
 
 Es gibt keine Datenbank und kein Login. Namen und Antworten im Quiz Live existieren nur während des Spiels im Browser der Lehrperson.
