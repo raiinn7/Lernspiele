@@ -69,7 +69,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script>
 'use strict';
 {
-const VERSION = 'V6';
+const VERSION = 'V7';
 const TEAMS = [['Fuchs', '🦊', '#d9661f'], ['Eule', '🦉', '#7048b8'], ['Frosch', '🐸', '#2b8a3e'], ['Delfin', '🐬', '#1c6fc4'], ['Biene', '🐝', '#a37900'], ['Igel', '🦔', '#8d5e43']];
 const app = document.getElementById('app');
 function h(tag, props, ...kids) {
@@ -140,10 +140,10 @@ function setup() {
 // Kartenseite: Begriff, Erklärung oder Bild mit Markierung
 function face(card, k) { if (k === 'a') return card.a; const I = card.img && window.IMGS && IMGS[card.img]; if (!I) return card.q;
   return h('div', { class: 'mpic' }, h('img', { src: I.src, alt: card.q }), h('span', { class: 'mmark', style: `left:${100 * card.m[0] / I.w}%;top:${100 * card.m[1] / I.h}%` })); }
-// Aufgedeckte Bildkarte nochmals antippen: Bild gross anzeigen. Solange es offen ist, werden Karten nicht zugedeckt.
+// Aufgedeckte Bildkarte nochmals antippen: Bild gross anzeigen
 function zoom(card) {
-  const I = IMGS[card.img]; G.zoom = true;
-  const close = () => { ov.remove(); document.removeEventListener('keydown', esc); G.zoom = false; if (G.pending) { const f = G.pending; G.pending = null; setTimeout(f, 400); } };
+  const I = IMGS[card.img];
+  const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
   const esc = e => { if (e.key === 'Escape') close(); };
   const ov = h('div', { class: 'zov', onclick: close },
     h('div', { class: 'zbox' }, h('img', { src: I.src, alt: card.q }), h('span', { class: 'mmark', style: `left:${100 * card.m[0] / I.w}%;top:${100 * card.m[1] / I.h}%` })),
@@ -163,6 +163,7 @@ function start() {
 function cols(n) { const w = app.clientWidth; if (w < 560) return n <= 12 ? 3 : 4; return n <= 12 ? 4 : n <= 16 ? 4 : n <= 20 ? 5 : 6; }
 function flip(c) {
   if (G.busy || c.up || c.done) return;
+  if (G.wrong) { G.wrong.forEach(x => x.up = false); G.wrong = null; G.open = []; } // falsches Paar erst beim nächsten Klick zudecken
   c.up = true; G.open.push(c);
   if (G.open.length === 2) {
     G.moves++; const [a, b] = G.open;
@@ -172,9 +173,7 @@ function flip(c) {
       G.open = [];
       if (G.found === G.total) { render(); return setTimeout(finish, 900); }
     } else {
-      G.busy = true;
-      const back = () => { a.up = b.up = false; G.open = []; G.busy = false; if (G.teams) G.turn = (G.turn + 1) % G.teams.length; render(); };
-      setTimeout(() => { if (G.zoom) G.pending = back; else back(); }, G.teams ? 2600 : 1400);
+      G.wrong = [a, b]; if (G.teams) G.turn = (G.turn + 1) % G.teams.length;
     }
   }
   render();
@@ -194,7 +193,8 @@ function render() {
     return h('button', { class: 'mc down', 'aria-label': 'Karte aufdecken', onclick: () => flip(c) }, '?');
   }));
   show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { clearInterval(G.timer); setup(); } }, '← Einstellungen'), h('span', { class: 'ttl' }, S.title)),
-    h('div', { class: 'bar' }, info, turnTxt), board);
+    h('div', { class: 'bar' }, info, turnTxt), board,
+    G.wrong ? h('p', { style: 'text-align:center;color:var(--muted);margin:12px 0 0' }, 'Kein Paar. Die Karten werden zugedeckt, sobald ' + (G.teams ? 'das nächste Team' : 'du') + ' eine neue Karte ' + (G.teams ? 'aufdeckt.' : 'aufdeckst.')) : null);
 }
 function finish() {
   clearInterval(G.timer);
