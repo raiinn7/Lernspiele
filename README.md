@@ -12,7 +12,7 @@ Lernspiele für die Klasse. Die Spiele funktionieren mit jedem Fragensatz.
 Alle Fragensätze stehen in `sets.js`. Jede Karte hat ein Thema (`t`), eine Frage oder Erklärung (`q`) und eine Antwort oder einen Begriff (`a`).
 Die Antworten müssen innerhalb eines Satzes eindeutig sein.
 
-Aktuell: NT Kapitel 1 – Naturwissenschaften erkunden.
+Aktuell: NaTech 7 Kapitel 1 (`nt-k1`) und Kapitel 2 – Den Körper analysieren (`natech7-k2`).
 
 Ein Link mit `?set=nt-k1` öffnet ein Spiel direkt mit diesem Fragensatz.
 
