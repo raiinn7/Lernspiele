@@ -142,7 +142,7 @@ button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:di
 <script>window.Peer || document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script>
 'use strict';
-const VERSION = 'V11';
+const VERSION = 'V12';
 const PREFIX = 'lernspiele-quiz-';
 
 /* ---------- Fragensätze (aus sets.js) ---------- */
@@ -295,7 +295,7 @@ function soloRender() {
 /* =====================================================================
    LEHRPERSON (Host)
    ===================================================================== */
-const H = { showWho: !!local('ntquiz-showwho'), peer: null, code: null, ready: false, err: null, players: new Map(), kicked: new Set(), mode: 'team', topics: new Set(Object.keys(TOPICS)), nq: 10, dur: 20, phase: 'lobby', G: null, K: null, render: null };
+const H = { tsize: +(local('ntquiz-tsize') || 0), showWho: !!local('ntquiz-showwho'), peer: null, code: null, ready: false, err: null, players: new Map(), kicked: new Set(), mode: 'team', topics: new Set(Object.keys(TOPICS)), nq: 10, dur: 20, phase: 'lobby', G: null, K: null, render: null };
 function send(p, msg) { if (p && p.conn && p.conn.open) { try { p.conn.send(msg); } catch (e) { } } }
 function online() { return [...H.players.values()].filter(p => p.online); }
 function joinUrl() { return location.href.split('?')[0].split('#')[0]; }
@@ -384,7 +384,10 @@ function hostLobby() {
   const kopts = H.mode === 'kahoot' ? h('div', { class: 'row', style: 'margin-top:6px' },
     h('label', null, 'Fragen: ', sel([5, 10, 15, 20], H.nq, v => { H.nq = v; })),
     h('label', null, 'Zeit pro Frage: ', sel([10, 20, 30], H.dur, v => { H.dur = v; }, ' s')),
-    h('label', null, whoBox(), ' Bei der Auflösung zeigen, wer was gewählt hat')) : null;
+    h('label', null, whoBox(), ' Bei der Auflösung zeigen, wer was gewählt hat')) : H.mode === 'team' ? h('div', { style: 'margin-top:6px' },
+    h('label', null, 'Teamgrösse: ', (() => { const s = h('select', { class: 'sel' }, [[0, 'automatisch (3–4)'], [2, '2er-Teams'], [3, '3er-Teams'], [4, '4er-Teams'], [5, '5er-Teams'], [6, '6er-Teams']].map(([v, t]) => h('option', { value: v, selected: v === H.tsize }, t)));
+      s.addEventListener('change', () => { H.tsize = +s.value; local('ntquiz-tsize', H.tsize); hostLobby(); }); return s; })()),
+    h('div', { class: 'muted', style: 'font-size:14px;margin-top:4px' }, sizesText(list.length, H.tsize) + (list.length && H.tsize && list.length % H.tsize ? ' – geht nicht ganz auf, darum sind einige Teams 1 grösser oder kleiner.' : ''))) : null;
   show(topbar(() => { H.render = null; home(); }, 'Spiel leiten'),
     H.err ? h('div', { class: 'banner' }, H.err) : null,
     h('div', { class: 'lobby' },
@@ -423,8 +426,17 @@ function startGame() {
 }
 
 /* ----- Rennen (Team / Einzel) ----- */
+// Teamgrösse: 0 = automatisch (3–4). Anzahl Teams so, dass die Teams möglichst genau die gewünschte Grösse haben;
+// die Grössen unterscheiden sich höchstens um 1.
+function teamCount(n, size) { let k = Math.max(1, Math.min(n, Math.round(n / (size || 3.5)))); if (n > 1 && Math.floor(n / k) < 2) k = Math.floor(n / 2); return k; } // nie allein im Team
+function teamSizes(n, size) { const k = teamCount(n, size), b = Math.floor(n / k), r = n % k; return Array.from({ length: k }, (x, i) => b + (i < r ? 1 : 0)); }
+function sizesText(n, size) {
+  if (!n) return 'Noch niemand dabei.';
+  const sz = teamSizes(n, size), c = {}; sz.forEach(x => c[x] = (c[x] || 0) + 1);
+  return n + ' SuS → ' + sz.length + (sz.length === 1 ? ' Team' : ' Teams') + ' (' + Object.keys(c).sort((a, b) => b - a).map(x => c[x] + '× ' + x + 'er').join(', ') + ')';
+}
 function makeGroups(cids) {
-  const n = cids.length, k = Math.max(1, Math.round(n / 3.5)), g = Array.from({ length: k }, () => []);
+  const g = teamSizes(cids.length, H.tsize).map(() => []), k = g.length;
   cids.forEach((c, i) => g[i % k].push(c)); return g;
 }
 function startRace(ps, team) {
