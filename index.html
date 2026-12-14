@@ -14,18 +14,24 @@ a.card:hover{border-color:var(--acc)}
 .card.main{border:2px solid var(--acc);background:#e3f0f0}
 h2{font-size:18px;margin:28px 0 10px}
 .foot{margin-top:32px;font-size:14px;color:var(--muted)}.foot a{color:var(--acc)}
-.tag{display:inline-block;font-size:12px;background:#fff3bf;border-radius:6px;padding:1px 7px;margin-left:6px;color:#5c4400}</style></head>
+.tag{display:inline-block;font-size:12px;background:#fff3bf;border-radius:6px;padding:1px 7px;margin-left:6px;color:#5c4400}
+.card.locked{opacity:.6;filter:grayscale(.5);cursor:not-allowed;border-style:dashed}.wip{display:inline-block;font-size:13px;background:#fff3bf;color:#5c4400;border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:middle}</style></head>
 <body><main>
 <h1>Lernspiele</h1>
 <p class="sub">Tritt einem Spiel deiner Klasse bei oder übe alleine.</p>
 <div class="grid">
-<a class="card big main" href="quiz-live.html?join=1"><span class="ic">🎮</span><div><b>Spiel beitreten</b><span>Quiz Live oder Tauziehen: Gib den Code vom Beamer und deinen Vornamen ein.</span></div></a>
+<a class="card big main" href="quiz-live.html?join=1"><span class="ic">🎮</span><div><b>Spiel beitreten</b><span>Quiz Live, Tauziehen oder Angelfieber: Gib den Code vom Beamer und deinen Vornamen ein.</span></div></a>
 </div>
 <h2>Alleine üben</h2>
 <div class="grid">
 <a class="card big" href="quiz-live.html?solo=1"><span class="ic">🏃</span><div><b>Quiz alleine</b><span>Schaffst du 12 richtige Antworten hintereinander?</span></div></a>
 <a class="card big" href="memory.html"><span class="ic">🧠</span><div><b>Memory alleine</b><span>Finde alle Paare mit möglichst wenigen Zügen.</span></div></a>
+<a class="card big" href="angeln.html"><span class="ic">🎣</span><div><b>Angelfieber alleine</b><span>Auswerfen, Frage beantworten, Fisch fangen: Wie viele Kilo schaffst du?</span></div></a>
 <a class="card big" href="domino.html"><span class="ic">🁫</span><div><b>Domino alleine</b><span>Baue die Domino-Schlange: Frage und passende Antwort aneinanderlegen.</span></div></a>
+</div>
+<h2>Bald</h2>
+<div class="grid">
+<div class="card big locked" aria-disabled="true" title="Kommt bald"><span class="ic"><svg viewBox="0 0 64 64" width="44" height="44" xmlns="http://www.w3.org/2000/svg"><rect x="18" y="22" width="28" height="36" rx="2" fill="#868e96"/><path d="M14 14h8v8h6v-8h8v8h6v-8h8v12H14z" fill="#495057"/><rect x="27" y="40" width="10" height="18" rx="5" fill="#343a40"/><rect x="24" y="28" width="5" height="7" fill="#343a40"/><rect x="35" y="28" width="5" height="7" fill="#343a40"/><path d="M32 4v10" stroke="#495057" stroke-width="2"/><path d="M32 4l10 3-10 3z" fill="#e03131"/><circle cx="8" cy="56" r="4" fill="#40c057"/><circle cx="56" cy="54" r="5" fill="#40c057"/></svg></span><div><b>Tower Defense <span class="wip">🔒 In Arbeit</span></b><span>Verteidige deine Burg mit richtigen Antworten. Kommt bald!</span></div></div>
 </div>
 <p class="foot"><a href="verbindungstest.html">🔧 Verbindungstest</a> – falls «Spiel beitreten» auf deinem Gerät nicht klappt<br>
 <a href="/lehrer/">Für Lehrpersonen →</a></p>

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Angelfieber</title>
+<style>
+
+:root{--bg:#f3f6f4;--card:#fff;--ink:#1d2b2a;--muted:#5d6f6c;--line:#d5dfdc;--acc:#1f6f78;--acc2:#e3f0f0;--ok:#2b8a3e;--okbg:#e6f4ea;--bad:#c92a2a;--badbg:#fdecec;--L:#1c6fc4;--R:#d9480f}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;color:inherit}input,select{font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 48px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px;min-height:32px}
+.top .back{background:none;border:0;color:var(--acc);padding:4px 0;font-size:15px;text-decoration:none}
+.top .ttl{font-weight:700;margin-left:auto;color:var(--muted);font-size:15px}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 20px;font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}.btn.ghost{background:#fff;color:var(--acc);border:1px solid var(--line)}
+.btn.big{font-size:22px;padding:16px 34px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sel{padding:8px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.muted{color:var(--muted)}.err{color:var(--bad);min-height:1.4em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:820px){.grid2{grid-template-columns:1fr}}
+.tops label,.ops label{display:inline-flex;gap:6px;align-items:center;margin:0 14px 8px 0}
+.src{display:flex;gap:10px;margin-bottom:12px}.src label{flex:1;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff}
+.src label.on{border-color:var(--acc);background:var(--acc2)}.src input{margin-right:6px}
+.figs{display:flex;gap:8px;flex-wrap:wrap}
+.figbtn{border:2px solid var(--line);background:#fff;border-radius:12px;padding:4px;width:84px;text-align:center;font-size:13px}
+.figbtn.on{border-color:var(--acc);background:var(--acc2)}.figbtn svg{width:72px;height:64px;display:block;margin:0 auto}
+.code{font-size:64px;font-weight:800;letter-spacing:6px;color:var(--acc);line-height:1.1}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.team{border-radius:14px;padding:14px;border:3px solid}.team.L{border-color:var(--L);background:#eaf2fc}.team.R{border-color:var(--R);background:#fdf0e8}
+.team h3{margin:0 0 8px;display:flex;align-items:center;gap:8px;font-size:22px}.team h3 svg{width:56px;height:50px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:5px 12px;font-weight:600;margin:0 6px 6px 0;border:1px solid var(--line);cursor:pointer}
+.chip.off{opacity:.45}
+
+.lake{background:linear-gradient(#bfe3ff 0,#e2f3ff 38%,#3a8fc9 38%,#1f6f9e 100%);border-radius:18px;overflow:hidden;position:relative;border:1px solid var(--line)}
+.lake svg{display:block;width:100%;height:auto}
+.bob{transform-box:fill-box;transform-origin:50% 50%}
+.bob.cast{animation:cast .9s cubic-bezier(.3,.7,.4,1)}@keyframes cast{0%{transform:translate(-300px,-120px) scale(.6)}60%{transform:translate(0,-40px)}100%{transform:translate(0,0)}}
+.bob.idle{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(5px)}}
+.bob.bite{animation:bite .25s ease-in-out infinite}@keyframes bite{50%{transform:translateY(12px)}}
+.wave{animation:wave 3s ease-in-out infinite}@keyframes wave{50%{transform:translateX(-30px)}}
+.hdr{display:flex;align-items:center;gap:14px;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap}
+.kg{font-size:30px;font-weight:900;color:#0b5e8a}.kg small{font-size:16px;color:var(--muted);font-weight:600}
+.clock{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;background:#fff;border-radius:12px;padding:2px 16px;border:1px solid var(--line)}
+.castbtn{font-size:28px;padding:18px 40px;border-radius:16px;background:#0b7285;color:#fff;border:0;font-weight:800;box-shadow:0 5px 0 #075564}
+.castbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #075564}
+.center{text-align:center;margin:16px 0}
+.catch{background:#fff;border-radius:18px;border:3px solid var(--line);padding:18px;text-align:center;max-width:560px;margin:14px auto}
+.catch svg{width:min(320px,80%);height:auto}
+.catch .nm{font-size:28px;font-weight:900}.catch .w{font-size:40px;font-weight:900;color:#0b5e8a}
+.rar{display:inline-block;border-radius:8px;padding:3px 12px;font-size:16px;font-weight:900;color:#fff;letter-spacing:.03em}
+.catch.tA{border-color:#f76707}.catch.tS{border-color:#f59f00;box-shadow:0 0 0 6px rgba(245,159,0,.25);animation:glow 1s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 0 12px rgba(245,159,0,.1)}}
+.board{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}@media (max-width:900px){.board{grid-template-columns:1fr}}
+.rk{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin-bottom:6px;font-size:21px;font-weight:700}
+.rk .pl{font-size:24px;text-align:center}.rk .v{color:#0b5e8a;font-variant-numeric:tabular-nums}.rk small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.rk .bar{grid-column:2/4;height:8px;background:#e1ecf2;border-radius:4px;overflow:hidden}.rk .bar i{display:block;height:100%;background:#1c7ed6;border-radius:4px;transition:width .5s}
+.feeditem{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-bottom:6px;font-size:17px;animation:fin .4s}
+.feeditem svg{width:64px;height:32px;flex:none}.feeditem.tA{border-color:#f76707}.feeditem.tS{border-color:#f59f00;background:#fff8e6;font-weight:700}
+@keyframes fin{from{opacity:0;transform:translateY(-8px)}}
+.podium{display:flex;gap:14px;justify-content:center;align-items:flex-end;margin:18px 0}
+.pod{background:#fff;border:2px solid var(--line);border-radius:14px 14px 0 0;width:200px;text-align:center;padding:10px}
+.pod .m{font-size:46px}.pod b{display:block;font-size:22px}.pod .v{font-size:24px;font-weight:900;color:#0b5e8a}
+.pod.p1{height:250px;border-color:#f59f00}.pod.p2{height:210px}.pod.p3{height:180px}
+.fishbag{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.fishbag span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:14px}
+.code{font-size:64px;font-weight:800;letter-spacing:6px;color:var(--acc);line-height:1.1}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:5px 12px;font-weight:600;margin:0 6px 6px 0;border:1px solid var(--line)}
+/* Lexikon */
+.lex summary{cursor:pointer;font-size:17px}.lexgrid{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.lexrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tier{width:38px;height:38px;border-radius:8px;color:#fff;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;flex:none}
+.lexfish{display:inline-flex;align-items:center;gap:6px;background:#f8fafb;border:1px solid var(--line);border-radius:10px;padding:2px 10px 2px 4px;font-weight:600}.lexfish svg{width:60px;height:30px}.lexfish small{color:var(--muted);font-weight:400}
+/* Fragen */
+.shead{display:flex;align-items:center;gap:10px;border-radius:14px;padding:8px 14px;color:#fff;font-weight:800;font-size:20px}
+.shead svg{width:54px;height:48px;background:#fff;border-radius:10px}
+.shead.L{background:var(--L)}.shead.R{background:var(--R)}
+.mini{height:16px;background:#e1e8e5;border-radius:8px;position:relative;margin:12px 0 4px;overflow:hidden}
+.mini .mk{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#c92a2a;border-radius:3px;transition:left .4s}
+.mini .half{position:absolute;top:0;bottom:0;width:50%}.mini .half.L{left:0;background:#d2e4f8}.mini .half.R{right:0;background:#f9dcca}
+.prompt{background:#fff;border:2px solid var(--line);border-radius:16px;padding:20px;font-size:24px;font-weight:600;text-align:center;margin:12px 0 14px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.prompt.math{font-size:44px;font-variant-numeric:tabular-nums}
+.pimg{position:relative;display:inline-block;line-height:0}.pimg img{max-height:min(380px,45vh);max-width:100%;border-radius:8px}
+.pmark{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#ffd43b;border:3px solid #c92a2a;box-shadow:0 0 0 4px rgba(255,212,59,.5);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(255,212,59,.15)}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{background:#fff;border:2px solid var(--line);border-radius:12px;padding:16px;font-size:21px;font-weight:700;min-height:70px}
+.opts button:hover:not(:disabled){border-color:var(--acc)}
+.opts button.ok{background:var(--okbg);border-color:var(--ok)}.opts button.bad{background:var(--badbg);border-color:var(--bad)}
+.splash{max-width:640px;margin:40px auto;text-align:center}.splash .emo{font-size:64px}
+.foot{margin-top:22px;font-size:13px;color:var(--muted)}
+
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="sets.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="net.js"></script>
+<script>
+'use strict';
+const VERSION = 'V1';
+const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
+const HOME = TEACHER ? '/lehrer/' : '/';
+const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
+/* ---------- Hilfen ---------- */
+const app = document.getElementById('app');
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'html') e.innerHTML = v;
+    else if (v === true) e.setAttribute(k, ''); else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat(5)) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return e;
+}
+function show(...nodes) { app.replaceChildren(...nodes.flat(5).filter(n => n != null && n !== false)); }
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+function local(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+function sess(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+const fmt = s => Math.floor(s / 60) + ':' + String(Math.max(0, s) % 60).padStart(2, '0');
+const svgEl = str => { const t = document.createElement('template'); t.innerHTML = str.trim(); return t.content.firstChild; };
+const fmtKg = kg => kg < 1 ? kg.toFixed(2).replace('.', ',') + ' kg' : kg.toFixed(1).replace('.', ',') + ' kg';
+
+/* ---------- Fische (Glück!) ----------
+   Stufen F (häufig) bis S (sehr selten). p = Wahrscheinlichkeit in %, min/max = Gewicht in kg (leichte Fische häufiger) */
+const TIERS = ['F', 'E', 'D', 'C', 'B', 'A', 'S'];
+const TIER_COL = ['#868e96', '#7048e8', '#1c7ed6', '#37b24d', '#f59f00', '#f76707', '#e03131'];
+const FISH = [
+  { k: 'laube', acc: 'eine Laube', n: 'Laube', p: 14, min: 0.02, max: 0.1, rar: 0, col: '#d0d8df', fin: '#a9b6c1', small: true },
+  { k: 'rotauge', acc: 'ein Rotauge', n: 'Rotauge', p: 16, min: 0.1, max: 0.4, rar: 0, col: '#a5b4c2', fin: '#e8590c' },
+  { k: 'egli', acc: 'ein Egli', n: 'Egli', p: 13, min: 0.15, max: 0.8, rar: 1, col: '#9bb35f', fin: '#f76707', stripes: true },
+  { k: 'rotfeder', acc: 'eine Rotfeder', n: 'Rotfeder', p: 11, min: 0.2, max: 0.9, rar: 1, col: '#c9b27a', fin: '#e03131' },
+  { k: 'felchen', acc: 'einen Felchen', n: 'Felchen', p: 10, min: 0.3, max: 1.2, rar: 2, col: '#c3ced8', fin: '#8aa0b4' },
+  { k: 'schleie', acc: 'eine Schleie', n: 'Schleie', p: 7, min: 0.5, max: 2, rar: 2, col: '#7d8f3c', fin: '#5c6b28' },
+  { k: 'forelle', acc: 'eine Forelle', n: 'Forelle', p: 8, min: 0.5, max: 3, rar: 3, col: '#8f9f7d', fin: '#7d8b6a', spots: true, belly: '#f4b9a4' },
+  { k: 'zander', acc: 'einen Zander', n: 'Zander', p: 5, min: 1, max: 6, rar: 3, col: '#8a9670', fin: '#6b7553', stripes: true },
+  { k: 'karpfen', acc: 'einen Karpfen', n: 'Karpfen', p: 6, min: 2, max: 14, rar: 4, col: '#cfa52a', fin: '#a07d12', scales: true },
+  { k: 'aal', acc: 'einen Aal', n: 'Aal', p: 3, min: 1, max: 5, rar: 4, col: '#5c5a3c', fin: '#3f3d28', eel: true },
+  { k: 'hecht', acc: 'einen Hecht', n: 'Hecht', p: 3.5, min: 3, max: 18, rar: 5, col: '#5f8540', fin: '#476430', long: true, spots: true },
+  { k: 'seeforelle', acc: 'eine Seeforelle', n: 'Seeforelle', p: 1.5, min: 5, max: 20, rar: 5, col: '#9aa7b3', fin: '#6c7a87', long: true, spots: true, belly: '#e9d3c6' },
+  { k: 'wels', acc: 'einen Riesenwels', n: 'Riesenwels', p: 1.4, min: 20, max: 70, rar: 6, col: '#4b505a', fin: '#33373f', long: true, whisk: true },
+  { k: 'gold', acc: 'den Goldenen Fisch', n: 'Goldener Fisch', p: 0.6, min: 25, max: 40, rar: 6, col: '#ffc929', fin: '#f59f00', gold: true },
+];
+const tierBadge = r => h('span', { class: 'rar', style: 'background:' + TIER_COL[r] }, TIERS[r] + '-Tier');
+// Fischlexikon: alle Arten nach Stufe (S oben)
+function lexikon() {
+  return h('details', { class: 'card lex', style: 'margin-top:14px' }, h('summary', null, h('b', null, '🐟 Fischlexikon: ' + FISH.length + ' Arten, Stufen F bis S')),
+    h('div', { class: 'lexgrid' }, [6, 5, 4, 3, 2, 1, 0].map(t => h('div', { class: 'lexrow' }, h('span', { class: 'tier', style: 'background:' + TIER_COL[t] }, TIERS[t]),
+      FISH.filter(f => f.rar === t).map(f => h('span', { class: 'lexfish' }, svgEl(fishSVG(f.k)), f.n, h('small', null, String(f.min).replace('.', ',') + '–' + String(f.max).replace('.', ',') + ' kg')))))));
+}
+function rollFish() {
+  let r = Math.random() * FISH.reduce((s, f) => s + f.p, 0), f = FISH[0];
+  for (const x of FISH) { if ((r -= x.p) <= 0) { f = x; break; } }
+  const kg = Math.round((f.min + (f.max - f.min) * Math.pow(Math.random(), 1.8)) * 100) / 100;
+  return { k: f.k, n: f.n, acc: f.acc, kg, rar: f.rar };
+}
+function fishSVG(k, w) {
+  const f = FISH.find(x => x.k === k) || FISH[0], L = f.eel ? 170 : f.long ? 150 : f.small ? 90 : 120, cx = 100, cy = 50, rx = L / 2, ry = f.eel ? 12 : f.long ? 22 : f.small ? 18 : 28;
+  let deco = '';
+  if (f.stripes) for (let i = 0; i < 5; i++) deco += `<path d="M${cx - 30 + i * 16} ${cy - ry + 6} q4 ${ry} 0 ${2 * ry - 14}" stroke="#2f3b25" stroke-width="5" opacity=".35" fill="none"/>`;
+  if (f.spots) for (let i = 0; i < 9; i++) deco += `<circle cx="${cx - 35 + (i * 37) % 80}" cy="${cy - 10 + (i * 13) % 18}" r="3.2" fill="#2b2b2b" opacity=".45"/>`;
+  if (f.scales) for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) deco += `<path d="M${cx - 30 + i * 18} ${cy - 10 + j * 16} q8 8 0 14" stroke="#8a6a0a" stroke-width="2" fill="none" opacity=".6"/>`;
+  if (f.gold) deco += `<path d="M${cx - 20} ${cy - 30} l4 -10 l4 10 l10 2 l-8 6 l2 10 l-8 -5 l-8 5 l2 -10 l-8 -6z" fill="#fff3bf" opacity=".9"/>`;
+  const whisk = f.whisk ? `<path d="M${cx + rx - 6} ${cy + 6} q18 6 26 22 M${cx + rx - 8} ${cy + 8} q8 12 8 28" stroke="#33373f" stroke-width="2.5" fill="none"/>` : '';
+  return `<svg viewBox="0 0 200 100" ${w ? 'width="' + w + '"' : ''} xmlns="http://www.w3.org/2000/svg">
+    <path d="M${cx - rx + 8} ${cy} L${cx - rx - 26} ${cy - 24} Q${cx - rx - 16} ${cy} ${cx - rx - 26} ${cy + 24}Z" fill="${f.fin}"/>
+    <path d="M${cx - 18} ${cy - ry + 4} Q${cx} ${cy - ry - 18} ${cx + 22} ${cy - ry + 3}Z" fill="${f.fin}"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f.col}" stroke="rgba(0,0,0,.35)" stroke-width="2"/>
+    ${f.belly ? `<ellipse cx="${cx + 6}" cy="${cy + ry / 2}" rx="${rx * .7}" ry="${ry / 2.6}" fill="${f.belly}" opacity=".8"/>` : ''}
+    ${deco}
+    <path d="M${cx - 4} ${cy + 6} Q${cx + 8} ${cy + 18} ${cx + 4} ${cy + 22}Z" fill="${f.fin}" opacity=".85"/>
+    <circle cx="${cx + rx - 18}" cy="${cy - 6}" r="7" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="${cx + rx - 16}" cy="${cy - 6}" r="3.4" fill="#222"/>
+    <path d="M${cx + rx - 4} ${cy + 8} q-6 3 -12 0" stroke="#222" stroke-width="2" fill="none"/>${whisk}</svg>`;
+}
+const BOOT = `<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"><path d="M70 20 h40 v45 h40 q14 0 14 14 v6 h-94z" fill="#7a5230" stroke="#4a3018" stroke-width="3"/><path d="M70 85 h94" stroke="#3a2412" stroke-width="6"/><path d="M78 30 h24 M78 40 h24" stroke="#c9a27a" stroke-width="3"/><path d="M150 40 q6 -10 2 -20" stroke="#4fa36b" stroke-width="4" fill="none"/></svg>`;
+function lakeSVG(state) {
+  return `<svg viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="700" cy="50" r="30" fill="#ffd43b"/>
+    <path d="M0 114 h800" stroke="#a5d8ff" stroke-width="4"/>
+    <g class="wave"><path d="M-40 150 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#74c0fc" stroke-width="3" fill="none" opacity=".7"/>
+      <path d="M-20 220 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#74c0fc" stroke-width="3" fill="none" opacity=".5"/></g>
+    <rect x="0" y="96" width="170" height="22" fill="#8b5a3c"/><rect x="20" y="118" width="10" height="70" fill="#6b4226"/><rect x="140" y="118" width="10" height="70" fill="#6b4226"/>
+    <path d="M110 96 L330 10" stroke="#5c3d2e" stroke-width="7" stroke-linecap="round"/>
+    ${state === 'none' ? '' : `<path d="M330 10 Q440 60 520 150" stroke="#eee" stroke-width="1.6" fill="none"/>
+    <g class="bob ${state}"><circle cx="520" cy="152" r="12" fill="#fff" stroke="#333" stroke-width="2"/><path d="M508 152 a12 12 0 0 1 24 0z" fill="#e03131"/></g>`}
+  </svg>`;
+}
+/* ---------- Fragen: Fragensatz oder Mathe-Kopfrechnen ---------- */
+let SET = null, CARDS = [];
+function useSet(id) { SET = (window.SETS || []).find(x => x.id === id) || window.SETS[0]; CARDS = SET.cards; local('lernspiele-set', SET.id); }
+function optsFor(id) {
+  const c = CARDS[id], all = CARDS.map((x, i) => i).filter(i => i !== id && !CARDS[i].loc);
+  const grp = c.g ? shuffle(all.filter(i => CARDS[i].g === c.g)) : [];
+  const same = shuffle(all.filter(i => CARDS[i].t === c.t && !(c.g && CARDS[i].g === c.g)));
+  const other = shuffle(all.filter(i => CARDS[i].t !== c.t));
+  const seen = new Set([c.a]); const wrong = [...grp, ...same, ...other].filter(i => !seen.has(CARDS[i].a) && seen.add(CARDS[i].a)).map(i => CARDS[i].a);
+  return shuffle([c.a, ...wrong.slice(0, 3)]);
+}
+const MATH_LV = { 1: 'Leicht (bis 20, Einmaleins)', 2: 'Mittel (bis 100, Einmaleins bis 12)', 3: 'Schwer (bis 1000, grosses Einmaleins)' };
+function mathTask(ops, lv) {
+  const op = ops[rnd(0, ops.length - 1)]; let a, b, r;
+  if (op === '+') { const M = [20, 100, 1000][lv - 1]; r = rnd(lv === 1 ? 5 : 20, M); a = rnd(1, r - 1); b = r - a; }
+  if (op === '−') { const M = [20, 100, 1000][lv - 1]; a = rnd(lv === 1 ? 5 : 20, M); b = rnd(1, a - 1); r = a - b; }
+  if (op === '·') { if (lv === 1) { a = rnd(1, 10); b = rnd(1, 10); } else if (lv === 2) { a = rnd(2, 12); b = rnd(2, 12); } else { a = rnd(11, 25); b = rnd(3, 9); } r = a * b; }
+  if (op === ':') { let x, y; if (lv === 1) { x = rnd(1, 10); y = rnd(1, 10); } else if (lv === 2) { x = rnd(2, 12); y = rnd(2, 12); } else { x = rnd(11, 25); y = rnd(3, 9); } a = x * y; b = y; r = x; }
+  const set = new Set([r]), cand = shuffle([r + 1, r - 1, r + 2, r - 2, r + 10, r - 10, r + (op === '·' || op === ':' ? b : 3), r * 1 + 5]);
+  if (r > 9) cand.unshift(+String(r).split('').reverse().join(''));
+  for (const x of cand) { if (set.size >= 4) break; if (x >= 0 && x !== r) set.add(x); }
+  return { q: a + ' ' + op + ' ' + b, a: String(r), opts: shuffle([...set].map(String)), math: true };
+}
+
+
+/* ---------- Fragen-Einstellungen (Lehrperson und alleine) ---------- */
+const CFG0 = { src: 'set', topics: null, ops: ['+', '−', '·', ':'], lv: 1, mins: 3, board: 'live' };
+let CFG = null;
+function loadCfg() { CFG = Object.assign({}, CFG0, local('angeln-cfg') || {}); if (!CFG.topics || !CFG.topics.every(t => SET.topics[t])) CFG.topics = Object.keys(SET.topics); }
+function questionCard(re) {
+  const C = CFG;
+  const setSel = h('select', { class: 'sel' }, window.SETS.map(x => h('option', { value: x.id, selected: x === SET }, x.title)));
+  setSel.onchange = () => { useSet(setSel.value); C.topics = Object.keys(SET.topics); re(); };
+  const src = (k, t) => h('label', { class: C.src === k ? 'on' : '' }, h('input', { type: 'radio', name: 'src', checked: C.src === k, onchange: () => { C.src = k; re(); } }), h('b', null, t));
+  const nCards = CARDS.filter(c => C.topics.includes(c.t) && !c.loc).length;
+  return h('div', { class: 'card' }, h('h2', null, 'Fragen'),
+    h('div', { class: 'src' }, src('set', '📚 Fragensatz'), src('math', '🧮 Mathe: Kopfrechnen')),
+    C.src === 'set' ? [h('label', { style: 'display:block;margin-bottom:10px' }, setSel),
+      h('div', { class: 'tops' }, Object.entries(SET.topics).map(([k, v]) => h('label', null, h('input', { type: 'checkbox', checked: C.topics.includes(k), onchange: e => { C.topics = e.target.checked ? [...C.topics, k] : C.topics.filter(x => x !== k); re(); } }), v))),
+      h('p', { class: nCards >= 4 ? 'muted' : 'err' }, nCards + ' Fragen' + (nCards < 4 ? ' – wähle mehr Themen.' : ''))]
+      : [h('div', { class: 'ops' }, [['+', 'Plus'], ['−', 'Minus'], ['·', 'Mal'], [':', 'Geteilt']].map(([o, t]) => h('label', null, h('input', { type: 'checkbox', checked: C.ops.includes(o), onchange: e => { C.ops = e.target.checked ? [...C.ops, o] : C.ops.filter(x => x !== o); re(); } }), o + ' ' + t))),
+        h('div', { class: 'row', style: 'margin-top:6px' }, h('b', null, 'Stufe:'), (() => { const s = h('select', { class: 'sel' }, Object.entries(MATH_LV).map(([k, v]) => h('option', { value: k, selected: +k === C.lv }, v))); s.onchange = () => { C.lv = +s.value; local('angeln-cfg', C); }; return s; })())],
+    h('div', { class: 'row', style: 'margin-top:14px' }, h('b', null, 'Spielzeit:'), (() => { const s = h('select', { class: 'sel' }, [1, 2, 3, 4, 5, 7, 10].map(m => h('option', { value: m, selected: m === C.mins }, m + (m === 1 ? ' Minute' : ' Minuten')))); s.onchange = () => { C.mins = +s.value; local('angeln-cfg', C); }; return s; })()));
+}
+const cfgOk = () => CFG.src === 'set' ? CARDS.filter(c => CFG.topics.includes(c.t) && !c.loc).length >= 4 : CFG.ops.length > 0;
+function newQ(deck) {
+  if (CFG.src === 'math') return mathTask(CFG.ops, CFG.lv);
+  if (!deck.length) deck.push(...shuffle(CARDS.map((c, i) => i).filter(i => CFG.topics.includes(CARDS[i].t) && !CARDS[i].loc)));
+  const id = deck.pop(), c = CARDS[id];
+  return { q: c.q, a: c.a, opts: optsFor(id), img: c.img, m: c.m };
+}
+
+/* ---------- Bildschirme der Spielenden (live und alleine gleich) ---------- */
+// U = { name, kg, n, onCast(), onAnswer(i) }
+function scrFish(U, left) {
+  show(h('div', { class: 'hdr' }, h('div', null, h('b', { style: 'font-size:20px' }, '🎣 ' + U.name), h('div', { class: 'kg' }, fmtKg(U.kg), h('small', null, ' · ' + U.n + (U.n === 1 ? ' Fisch' : ' Fische')))),
+      left != null ? h('div', { class: 'clock', id: 'uclock' }, fmt(left)) : null),
+    h('div', { class: 'lake', html: lakeSVG('none') }),
+    h('div', { class: 'center' }, h('button', { class: 'castbtn', onclick: e => { e.currentTarget.disabled = true; U.onCast(); } }, '🎣 Auswerfen!')));
+}
+function scrCasting(U) {
+  const lake = h('div', { class: 'lake', html: lakeSVG('cast') });
+  show(h('div', { class: 'hdr' }, h('div', { class: 'kg' }, fmtKg(U.kg)), h('div', { class: 'clock', id: 'uclock' })), lake, h('p', { class: 'center muted' }, 'Da beisst etwas an … 🐟'));
+  setTimeout(() => { const b = lake.querySelector('.bob'); if (b) b.setAttribute('class', 'bob bite'); }, 900);
+}
+function scrQuestion(U, d) {
+  const I = d.img && window.IMGS && IMGS[d.img];
+  show(h('div', { class: 'hdr' }, h('div', { class: 'kg' }, fmtKg(U.kg)), h('div', { class: 'clock', id: 'uclock' })),
+    h('p', { class: 'center', style: 'font-weight:800;font-size:20px;color:#0b7285;margin:4px 0' }, '🎣 Es zappelt! Beantworte richtig, um den Fisch an Land zu ziehen.'),
+    h('div', { class: 'prompt' + (d.math ? ' math' : '') }, h('span', null, d.q + (d.math ? ' = ?' : '')),
+      I && d.m ? h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }), h('span', { class: 'pmark', style: `left:${100 * d.m[0] / I.w}%;top:${100 * d.m[1] / I.h}%` })) : null),
+    h('div', { class: 'opts' }, d.opts.map((o, i) => h('button', { onclick: e => { e.currentTarget.dataset.picked = '1'; document.querySelectorAll('.opts button').forEach(b => b.disabled = true); U.onAnswer(i); } }, o))));
+}
+function scrCatch(U, r, again) {
+  document.querySelectorAll('.opts button').forEach(b => { b.disabled = true; if (b.textContent === r.right) b.classList.add('ok'); else if (b.dataset.picked) b.classList.add('bad'); });
+  const card = r.ok
+    ? h('div', { class: 'catch' + (r.fish.rar === 6 ? ' tS' : r.fish.rar === 5 ? ' tA' : '') }, tierBadge(r.fish.rar), svgEl(fishSVG(r.fish.k)), h('div', { class: 'nm' }, (r.fish.rar === 6 ? '🎉 ' : '') + r.fish.n), h('div', { class: 'w' }, '+ ' + fmtKg(r.fish.kg)))
+    : h('div', { class: 'catch' }, svgEl(BOOT), h('div', { class: 'nm' }, 'Oh nein – nur ein alter Schuh!'), h('p', { class: 'muted' }, 'Richtig wäre «' + r.right + '» gewesen. Der Fisch ist entwischt.'));
+  const btn = h('button', { class: 'castbtn', disabled: !r.ok, onclick: e => { e.currentTarget.disabled = true; again(); } }, '🎣 Nochmals auswerfen');
+  if (!r.ok) setTimeout(() => btn.disabled = false, 1500);
+  app.append(card, h('div', { class: 'center' }, btn));
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function bagOf(list) { const c = {}; list.forEach(f => { c[f.n] = c[f.n] || { k: 0, r: f.rar }; c[f.n].k++; }); return h('div', { class: 'fishbag' }, Object.entries(c).sort((a, b) => b[1].r - a[1].r).map(([n, x]) => h('span', null, h('b', { style: 'color:' + TIER_COL[x.r] }, TIERS[x.r]), ' ' + x.k + '× ' + n))); }
+
+/* ======================= ALLEINE ======================= */
+function soloSetup() {
+  loadCfg(); const re = () => { local('angeln-cfg', CFG); soloSetup(); };
+  const best = local('angeln-best');
+  show(h('div', { class: 'top' }, h('a', { class: 'back', href: HOME }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, 'Angelfieber')),
+    h('h1', null, '🎣 Angelfieber'),
+    h('p', { class: 'sub' }, 'Wirf die Angel aus und beantworte die Frage: Ist sie richtig, fängst du einen Fisch. Wie gross er ist, ist Glückssache! Wie viele Kilo schaffst du in der Zeit?'),
+    questionCard(re), lexikon(),
+    best ? h('p', { class: 'muted' }, '🏆 Dein Rekord: ' + fmtKg(best.kg) + ' (' + best.mins + ' Min.)') : null,
+    h('div', { class: 'row', style: 'margin-top:16px' }, h('button', { class: 'btn big', disabled: !cfgOk(), onclick: () => { local('angeln-cfg', CFG); soloPlay(); } }, 'Los geht’s!')),
+    TEACHER ? h('p', { class: 'muted' }, 'Mit der ganzen Klasse spielen: ', h('a', { href: '?' }, 'Spiel leiten')) : null,
+    h('p', { class: 'foot' }, 'Angelfieber ' + VERSION));
+}
+function soloPlay() {
+  const deck = [], end = Date.now() + CFG.mins * 60000, U = { name: 'Du', kg: 0, n: 0, list: [] };
+  let q = null, over = false;
+  const tick = setInterval(() => { const l = Math.max(0, Math.round((end - Date.now()) / 1000)); const c = document.getElementById('uclock'); if (c) c.textContent = fmt(l); if (!l) finish(); }, 250);
+  U.onCast = () => { if (over) return; scrCasting(U); setTimeout(() => { if (over) return; q = newQ(deck); scrQuestion(U, q); }, 1300); };
+  U.onAnswer = i => { if (over) return; const ok = q.opts[i] === q.a, r = { ok, right: q.a };
+    if (ok) { r.fish = rollFish(); U.kg = Math.round((U.kg + r.fish.kg) * 100) / 100; U.n++; U.list.push(r.fish); }
+    scrCatch(U, r, () => U.onCast()); };
+  function finish() {
+    if (over) return; over = true; clearInterval(tick);
+    const best = local('angeln-best'), rec = !best || U.kg > best.kg; if (rec) local('angeln-best', { kg: U.kg, mins: CFG.mins });
+    const big = U.list.slice().sort((a, b) => b.kg - a.kg)[0];
+    show(h('div', { class: 'splash' }, h('div', { class: 'emo' }, '⏱️'), h('h1', null, 'Zeit ist um!'),
+      h('div', { class: 'kg', style: 'font-size:48px' }, fmtKg(U.kg)), h('p', null, U.n + (U.n === 1 ? ' Fisch' : ' Fische') + ' gefangen' + (rec ? ' – neuer Rekord! 🏆' : ' · Rekord: ' + fmtKg(best.kg))),
+      big ? h('div', { class: 'catch' }, h('div', { class: 'muted' }, 'Dein grösster Fang'), svgEl(fishSVG(big.k)), tierBadge(big.rar), h('div', { class: 'nm' }, big.n + ' · ' + fmtKg(big.kg))) : null,
+      bagOf(U.list),
+      h('div', { class: 'row', style: 'justify-content:center;margin-top:16px' }, h('button', { class: 'btn big', onclick: soloPlay }, 'Nochmals'), h('button', { class: 'btn ghost', onclick: soloSetup }, 'Einstellungen'))));
+  }
+  scrFish(U, CFG.mins * 60);
+}
+
+/* ======================= LEHRPERSON: Live-Spiel ======================= */
+const H = { peer: null, code: '', players: new Map(), phase: 'setup', game: null };
+function send(p, m) { try { if (p.conn && p.conn.open) p.conn.send(m); } catch (e) { } }
+function players(side) { return [...H.players.values()].filter(p => p.online && (!side || p.side === side)); }
+function cleanName(n) { return String(n || '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Gast'; }
+function uniqueName(n, cid) {
+  const taken = new Set([...H.players.values()].filter(p => p.cid !== cid).map(p => p.name.toLowerCase()));
+  if (!taken.has(n.toLowerCase())) return n;
+  for (let i = 2; ; i++) if (!taken.has((n + ' ' + i).toLowerCase())) return n + ' ' + i;
+}
+function hostSetup() {
+  loadCfg(); const re = () => { local('angeln-cfg', CFG); hostSetup(); };
+  const bsel = h('select', { class: 'sel' }, [['live', 'immer sichtbar'], ['hidden', 'erst am Schluss (mehr Spannung)']].map(([k, t]) => h('option', { value: k, selected: CFG.board === k }, t)));
+  bsel.onchange = () => { CFG.board = bsel.value; local('angeln-cfg', CFG); };
+  show(h('div', { class: 'top' }, h('a', { class: 'back', href: HOME }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, 'Angelfieber')),
+    h('h1', null, '🎣 Angelfieber'),
+    h('p', { class: 'sub' }, 'Alle angeln gleichzeitig: Auswerfen, Frage beantworten, Fisch fangen. Wie schwer der Fisch ist, entscheidet das Glück. Wer am Schluss die meisten Kilo hat, gewinnt.'),
+    questionCard(re),
+    h('div', { class: 'card', style: 'margin-top:14px' }, h('div', { class: 'row' }, h('b', null, 'Rangliste am Beamer:'), bsel)), lexikon(),
+    h('div', { class: 'row', style: 'margin-top:16px' }, h('button', { class: 'btn big', disabled: !cfgOk(), onclick: () => { local('angeln-cfg', CFG); openRoom(); } }, 'Spiel eröffnen'),
+      h('a', { class: 'btn ghost', href: '?solo=1', style: 'text-decoration:none' }, 'Selber alleine ausprobieren')),
+    h('p', { class: 'foot' }, 'Angelfieber ' + VERSION));
+}
+function openRoom() {
+  if (!netReady()) return show(h('p', { class: 'err' }, 'Die Verbindung konnte nicht geladen werden.'));
+  if (H.peer && !H.peer.destroyed) return lobby();
+  H.code = String(rnd(10000, 99999));
+  const peer = makePeer(PREFIX + H.code); H.peer = peer;
+  show(h('div', { class: 'splash' }, h('div', { class: 'emo' }, '⏳'), h('h2', null, 'Spiel wird eröffnet …')));
+  peer.on('open', () => lobby());
+  peer.on('connection', conn => { conn.on('data', d => hostData(conn, d)); conn.on('close', () => { const p = H.players.get(conn._cid); if (p && p.conn === conn) { p.online = false; H.render && H.render(); } }); });
+  peer.on('error', e => { if (e.type === 'unavailable-id') { try { peer.destroy(); } catch (x) { } H.peer = null; return openRoom(); } });
+}
+function hostData(conn, d) {
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'join') {
+    if (d.app !== 'fish') { try { conn.send({ t: 'go', url: 'angeln.html?code=' + H.code + '&name=' + encodeURIComponent(cleanName(d.name)) }); } catch (e) { } return; }
+    const cid = String(d.cid || '').slice(0, 40); if (!cid) return;
+    let p = H.players.get(cid);
+    if (!p) { p = { cid, name: uniqueName(cleanName(d.name), cid), kg: 0, n: 0, list: [], deck: [], q: null }; H.players.set(cid, p); }
+    else if (p.conn && p.conn !== conn) { try { p.conn.close(); } catch (e) { } }
+    p.conn = conn; p.online = true; conn._cid = cid;
+    send(p, { t: 'hello', name: p.name }); sync(p); H.render && H.render(); return;
+  }
+  const p = H.players.get(conn._cid); if (!p || p.conn !== conn) return;
+  const G = H.game; if (H.phase !== 'game' || !G || !G.running) return;
+  if (d.t === 'cast') { p.q = newQ(p.deck); p.seq = (p.seq || 0) + 1; setTimeout(() => { if (G.running) send(p, { t: 'q', q: p.q.q, opts: p.q.opts, img: p.q.img, m: p.q.m, math: !!p.q.math, seq: p.seq }); }, 1300); }
+  if (d.t === 'ans' && p.q && d.seq === p.seq) {
+    const ok = p.q.opts[d.i] === p.q.a, r = { t: 'res', ok, right: p.q.a }; p.q = null;
+    if (ok) { r.fish = rollFish(); p.kg = Math.round((p.kg + r.fish.kg) * 100) / 100; p.n++; p.list.push(r.fish); G.feed.unshift({ name: p.name, fish: r.fish }); G.feed.length = Math.min(G.feed.length, 7); }
+    r.kg = p.kg; r.n = p.n; send(p, r); drawBoard();
+  }
+}
+function stateMsg(p) { return { t: 'state', phase: H.phase, kg: p.kg, n: p.n, left: H.game ? H.game.left : 0 }; }
+function sync(p) {
+  if (H.phase === 'game') return send(p, { t: 'go-fish', kg: p.kg, n: p.n, left: H.game.left });
+  if (H.phase === 'end') return send(p, endMsg(p));
+  send(p, { t: 'lobby' });
+}
+function lobby() {
+  H.phase = 'lobby'; if (H.game) { clearInterval(H.game.timer); H.game = null; }
+  [...H.players.values()].forEach(p => { if (!p.online) H.players.delete(p.cid); p.kg = 0; p.n = 0; p.list = []; p.q = null; });
+  H.players.forEach(p => send(p, { t: 'lobby' }));
+  H.render = () => {
+    const n = players().length;
+    show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { H.phase = 'setup'; H.render = null; hostSetup(); } }, '← Einstellungen'), h('span', { class: 'ttl' }, 'Angelfieber')),
+      h('div', { class: 'row', style: 'justify-content:space-between;align-items:flex-end;margin-bottom:14px' },
+        h('div', null, h('div', { class: 'muted' }, 'SuS: Lernspiele-Seite → «Spiel beitreten» → Code:'), h('div', { class: 'code' }, H.code)),
+        h('button', { class: 'btn big', disabled: n < 1, onclick: startGame }, 'Start! (' + CFG.mins + ' Min.)')),
+      h('div', { class: 'lake', html: lakeSVG('idle') }),
+      h('h2', { style: 'margin-top:14px' }, n + ' Fischer:innen am Steg'),
+      h('div', null, players().map(p => h('span', { class: 'chip' }, '🎣 ' + p.name))), lexikon(),
+      h('p', { class: 'foot' }, 'Lass dieses Fenster offen, solange gespielt wird. Angelfieber ' + VERSION + ' · Verbindung: ' + (NET.kind === 'ws' ? 'Vercel-Server' : 'PeerJS')));
+  };
+  H.render();
+}
+function ranking() { return [...H.players.values()].filter(p => p.online || p.n).sort((a, b) => b.kg - a.kg || b.n - a.n); }
+function drawBoard() {
+  const G = H.game; if (!G) return;
+  const c = document.getElementById('clock'); if (c) c.textContent = fmt(G.left);
+  const rk = document.getElementById('rank'), fd = document.getElementById('feed');
+  if (rk) {
+    if (CFG.board === 'hidden') { const tot = [...H.players.values()].reduce((s, p) => s + p.n, 0); rk.replaceChildren(h('div', { class: 'splash' }, h('div', { class: 'emo' }, '🤫'), h('h2', null, 'Die Rangliste bleibt geheim bis zum Schluss!'), h('p', { class: 'muted' }, tot + ' Fische gefangen'))); }
+    else { const r = ranking(), top = r[0] ? r[0].kg || 1 : 1;
+      rk.replaceChildren(...r.slice(0, 10).map((p, i) => h('div', { class: 'rk' }, h('span', { class: 'pl' }, ['🥇', '🥈', '🥉'][i] || i + 1), h('span', null, p.name, h('small', null, p.n + (p.n === 1 ? ' Fisch' : ' Fische'))), h('span', { class: 'v' }, fmtKg(p.kg)), h('div', { class: 'bar' }, h('i', { style: 'width:' + (100 * p.kg / top) + '%' }))))); }
+  }
+  if (fd) fd.replaceChildren(...G.feed.map(f => h('div', { class: 'feeditem' + (f.fish.rar === 6 ? ' tS' : f.fish.rar === 5 ? ' tA' : '') }, h('span', { class: 'tier', style: 'width:30px;height:30px;font-size:17px;background:' + TIER_COL[f.fish.rar] }, TIERS[f.fish.rar]), svgEl(fishSVG(f.fish.k)), h('span', null, h('b', null, f.name), ' fängt ' + (f.fish.acc || f.fish.n) + ' – ' + fmtKg(f.fish.kg) + (f.fish.rar === 6 ? ' 🎉 S-Tier!' : '')))));
+}
+function startGame() {
+  H.phase = 'game'; H.render = null;
+  const G = H.game = { left: CFG.mins * 60, running: true, feed: [], end: Date.now() + CFG.mins * 60000 };
+  show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => endGame() }, '⏹ Spiel beenden'), h('span', { class: 'ttl' }, 'Angelfieber · Code ' + H.code)),
+    h('div', { class: 'hdr' }, h('h1', { style: 'margin:0' }, '🎣 Angelfieber'), h('div', { class: 'clock', id: 'clock' }, fmt(G.left))),
+    h('div', { class: 'board' }, h('div', null, h('h2', null, 'Rangliste (kg)'), h('div', { id: 'rank' })), h('div', null, h('h2', null, 'Neueste Fänge'), h('div', { id: 'feed' }, h('p', { class: 'muted' }, 'Noch keine Fische …')))));
+  H.players.forEach(p => { p.kg = 0; p.n = 0; p.list = []; p.q = null; p.online && send(p, { t: 'go-fish', kg: 0, n: 0, left: G.left }); });
+  G.timer = setInterval(() => {
+    G.left = Math.max(0, Math.round((G.end - Date.now()) / 1000));
+    if (Date.now() - (G.lastPush || 0) > 5000) { G.lastPush = Date.now(); players().forEach(p => send(p, { t: 'time', left: G.left })); }
+    const c = document.getElementById('clock'); if (c) c.textContent = fmt(G.left);
+    if (!G.left) endGame();
+  }, 250);
+  drawBoard();
+}
+function endMsg(p) { const r = ranking(); return { t: 'end', kg: p.kg, n: p.n, place: r.indexOf(p) + 1, of: r.length, list: p.list, winner: r[0] ? r[0].name : '' }; }
+function endGame() {
+  const G = H.game; if (!G || H.phase !== 'game') return;
+  clearInterval(G.timer); G.running = false; H.phase = 'end';
+  const r = ranking(), pod = (p, i) => p ? h('div', { class: 'pod p' + (i + 1) }, h('div', { class: 'm' }, ['🥇', '🥈', '🥉'][i]), h('b', null, p.name), h('div', { class: 'v' }, fmtKg(p.kg)), h('div', { class: 'muted' }, p.n + ' Fische')) : null;
+  const big = r.flatMap(p => p.list.map(f => ({ p, f }))).sort((a, b) => b.f.kg - a.f.kg)[0];
+  show(h('div', { class: 'top' }, h('span', { class: 'ttl' }, 'Angelfieber · Code ' + H.code)),
+    h('h1', { style: 'text-align:center' }, '⏱️ Zeit ist um!'),
+    h('div', { class: 'podium' }, pod(r[1], 1), pod(r[0], 0), pod(r[2], 2)),
+    big ? h('div', { class: 'catch' }, h('div', { class: 'muted' }, 'Grösster Fang'), svgEl(fishSVG(big.f.k)), tierBadge(big.f.rar), h('div', { class: 'nm' }, big.p.name + ': ' + big.f.n + ' · ' + fmtKg(big.f.kg))) : null,
+    h('h2', null, 'Alle'), h('div', null, r.map((p, i) => h('div', { class: 'rk' }, h('span', { class: 'pl' }, i + 1), h('span', null, p.name, h('small', null, p.n + ' Fische')), h('span', { class: 'v' }, fmtKg(p.kg))))),
+    h('div', { class: 'row', style: 'margin-top:16px' }, h('button', { class: 'btn big', onclick: lobby }, 'Nochmals spielen'), h('button', { class: 'btn ghost', onclick: () => { lobby(); H.phase = 'setup'; H.render = null; hostSetup(); } }, 'Einstellungen ändern')));
+  H.players.forEach(p => p.online && send(p, endMsg(p)));
+}
+
+/* ======================= SuS: Live-Spiel ======================= */
+const S = { peer: null, conn: null, code: '', name: '', cid: '', joined: false, gone: false, retry: null, seq: 0, U: null, left: 0, end: 0, tick: null };
+function sStatus(emo, title, sub) {
+  show(h('div', { class: 'top' }, h('a', { class: 'back', href: '/' }, '← Lernspiele'), h('span', { class: 'ttl' }, S.name)),
+    h('div', { class: 'splash' }, h('div', { class: 'emo' }, emo), h('h2', null, title), sub ? h('p', { class: 'muted' }, sub) : null));
+}
+function sConnect() {
+  if (!netReady()) return sStatus('⚠️', 'Keine Verbindung möglich', 'Mach den Verbindungstest auf der Startseite.');
+  if (!S.joined) sStatus('⏳', 'Verbinde …');
+  if (!S.peer || S.peer.destroyed) {
+    S.peer = makePeer();
+    S.peer.on('open', sOpen);
+    S.peer.on('error', e => { if (e.type === 'peer-unavailable' && !S.joined) { S.gone = true; return sStatus('🤷', 'Kein Spiel mit diesem Code gefunden.', 'Geh zurück und gib den Code nochmals ein.'); } sRetry(); });
+  } else if (S.peer.open) sOpen();
+}
+function sOpen() {
+  const c = S.peer.connect(PREFIX + S.code, { reliable: true }); S.conn = c;
+  c.on('open', () => c.send({ t: 'join', app: 'fish', cid: S.cid, name: S.name }));
+  c.on('data', d => { if (c === S.conn) sData(d); });
+  c.on('close', () => { if (c === S.conn) sRetry(); });
+}
+function sRetry() {
+  if (S.gone || S.retry) return;
+  S.retry = setTimeout(() => { S.retry = null; if (S.peer && (S.peer.destroyed || S.peer.disconnected)) { try { S.peer.destroy(); } catch (e) { } S.peer = null; } sConnect(); }, 2000);
+  if (S.joined) sStatus('🔌', 'Verbindung unterbrochen …', 'Ich verbinde dich neu. Lass diese Seite offen.');
+}
+const sLeft = () => Math.max(0, Math.round((S.end - Date.now()) / 1000));
+function sTime(left) { S.end = Date.now() + left * 1000; clearInterval(S.tick); S.tick = setInterval(() => { const c = document.getElementById('uclock'); if (c) c.textContent = fmt(sLeft()); }, 250); }
+function sData(d) {
+  if (!d || typeof d !== 'object') return;
+  const U = S.U || (S.U = { name: S.name, kg: 0, n: 0,
+    onCast: () => { S.conn && S.conn.open && S.conn.send({ t: 'cast' }); scrCasting(S.U); },
+    onAnswer: i => { S.conn && S.conn.open && S.conn.send({ t: 'ans', i, seq: S.seq }); } });
+  switch (d.t) {
+    case 'hello': S.joined = true; S.name = U.name = d.name; break;
+    case 'lobby': clearInterval(S.tick); U.kg = 0; U.n = 0; return sStatus('🎣', 'Du bist dabei, ' + S.name + '!', 'Warte, bis die Lehrperson startet. Dann: Auswerfen, Frage beantworten, Fisch fangen!');
+    case 'go-fish': U.kg = d.kg; U.n = d.n; sTime(d.left); return scrFish(U, d.left);
+    case 'time': sTime(d.left); return;
+    case 'q': S.seq = d.seq; return scrQuestion(U, d);
+    case 'res': U.kg = d.kg; U.n = d.n; return scrCatch(U, d, () => U.onCast());
+    case 'end': clearInterval(S.tick); U.kg = d.kg;
+      return show(h('div', { class: 'splash' }, h('div', { class: 'emo' }, d.place === 1 ? '🏆' : d.place <= 3 ? '🥇🥈🥉'.slice((d.place - 1) * 2, d.place * 2) : '🎣'), h('h1', null, 'Zeit ist um!'),
+        h('div', { class: 'kg', style: 'font-size:46px' }, fmtKg(d.kg)), h('p', { style: 'font-size:20px' }, 'Platz ' + d.place + ' von ' + d.of + ' · ' + d.n + (d.n === 1 ? ' Fisch' : ' Fische')),
+        d.place !== 1 && d.winner ? h('p', { class: 'muted' }, 'Gewonnen hat ' + d.winner + '.') : null, bagOf(d.list || [])));
+  }
+}
+
+/* ---------- Start ---------- */
+Promise.all([netCheck(), window.SETS_READY]).then(() => {
+  const q = new URLSearchParams(location.search);
+  useSet(q.get('set') || local('lernspiele-set'));
+  if (q.get('code')) {
+    S.code = q.get('code').replace(/\D/g, '').slice(0, 5); S.name = q.get('name') || 'Gast';
+    S.cid = sess('fish-cid-' + S.code) || ('f' + Math.random().toString(36).slice(2, 12)); sess('fish-cid-' + S.code, S.cid);
+    return sConnect();
+  }
+  if (TEACHER && q.get('solo') !== '1') return hostSetup();
+  soloSetup();
+});
+</script>
+</body>
+</html>

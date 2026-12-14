@@ -50,3 +50,5 @@ Die Geräte verbinden sich über PeerJS direkt und verschlüsselt miteinander.
 
 - `tauziehen.html` – Tauziehen: Die Lehrperson leitet unter `/lehrer/tauziehen.html` (Fragensatz oder Mathe-Kopfrechnen, Spielzeit, Figuren). Die SuS treten wie bei Quiz Live über «Spiel beitreten» bei und werden automatisch auf die Tauziehen-Seite weitergeleitet. Jede richtige Antwort zieht das Seil (Schritt geteilt durch die Teamgrösse, damit ungleich grosse Teams fair sind).
 - `domino.html` – Lerndomino: Stein = links Antwort, rechts nächste Frage. Alleine (SuS) oder Klassenmodus mit Teams (nur Lehrperson).
+- `angeln.html` – Angelfieber: Auswerfen → Frage → bei richtiger Antwort ein zufälliger Fisch (14 Arten, Stufen F bis S, Gewicht Glückssache). Live (Lehrperson leitet unter `/lehrer/angeln.html`, SuS über «Spiel beitreten») oder alleine (Rekord im Browser).
+- Tower Defense: Platzhalter-Kachel «In Arbeit» auf beiden Startseiten.
