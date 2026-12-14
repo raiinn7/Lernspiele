@@ -138,10 +138,11 @@ button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:di
 <div id="report"></div>
 <script src="sets.js"></script>
 <script src="peerjs.min.js"></script>
+<script src="net.js"></script>
 <script>window.Peer || document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script>
 'use strict';
-const VERSION = 'V10';
+const VERSION = 'V11';
 const PREFIX = 'lernspiele-quiz-';
 
 /* ---------- Fragensätze (aus sets.js) ---------- */
@@ -203,11 +204,6 @@ const cardMsg = c => ({ q: c.q, img: c.img, m: c.m, loc: c.loc, names: c.loc ? l
 const optA = (q, j, C) => q.loc ? q.opts[j] : (C || CARDS)[q.opts[j]].a;
 function store(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 function local(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
-function peerOpts() {
-  const q = new URLSearchParams(location.search);
-  if (q.get('peerhost')) return { host: q.get('peerhost'), port: +(q.get('peerport') || 9000), path: q.get('peerpath') || '/', secure: q.get('peersecure') === '1', debug: 1 };
-  return { debug: 1 };
-}
 function topbar(onBack, title) {
   return h('div', { class: 'top' }, onBack ? h('button', { class: 'back', onclick: onBack }, '← Zurück') : null, h('span', { class: 'ttl' }, title || 'Quiz Live'));
 }
@@ -310,8 +306,8 @@ function hostSetup() {
 }
 function hostConnect() {
   H.code = String(Math.floor(10000 + Math.random() * 90000)); H.ready = false; H.err = null;
-  if (typeof Peer === 'undefined') { H.err = 'Die Verbindungs-Bibliothek konnte nicht geladen werden (Internet oder Schulnetz?).'; return; }
-  const peer = new Peer(PREFIX + H.code, peerOpts()); H.peer = peer;
+  if (!netReady()) { H.err = 'Die Verbindungs-Bibliothek konnte nicht geladen werden (Internet oder Schulnetz?).'; return; }
+  const peer = makePeer(PREFIX + H.code); H.peer = peer;
   peer.on('open', () => { H.ready = true; H.err = null; H.render && H.render(); });
   peer.on('error', e => {
     if (e.type === 'unavailable-id') { peer.destroy(); H.peer = null; hostConnect(); return; }
@@ -406,7 +402,7 @@ function hostLobby() {
         ids.length < 4 ? h('p', { class: 'err' }, 'Wähle mindestens ein Thema.') : null,
         h('div', { class: 'row', style: 'margin-top:14px' }, start,
           H.lastK ? h('button', { class: 'btn ghost', onclick: () => printReport(H.lastK) }, '📄 Auswertung letztes Blitz-Quiz (PDF)') : null))),
-    h('p', { class: 'foot' }, 'Lass dieses Fenster offen, solange gespielt wird. Quiz Live ' + VERSION));
+    h('p', { class: 'foot' }, 'Lass dieses Fenster offen, solange gespielt wird. Quiz Live ' + VERSION + ' · Verbindung: ' + (NET.kind === 'ws' ? 'Vercel-Server' + (NET.redis ? ' mit Redis' : ' (ohne Redis!)') : 'PeerJS (Reserve)')));
 }
 function sel(vals, cur, on, suf) {
   const s = h('select', { class: 'sel' }, vals.map(v => h('option', { value: v, selected: v === cur }, v + (suf || ''))));
@@ -708,10 +704,10 @@ function watchdog() {
   C.wd = setTimeout(() => { if (C.joined || C.kicked) return; const st = C.stage; clientLeave(); C.kicked = false; joinScreen(failText(st)); }, 20000);
 }
 function clientConnect() {
-  if (typeof Peer === 'undefined') return joinScreen('Die Verbindungs-Bibliothek konnte nicht geladen werden. ' + HELP);
+  if (!netReady()) return joinScreen('Die Verbindungs-Bibliothek konnte nicht geladen werden. ' + HELP);
   if (!C.joined) { C.stage = 'server'; status('Verbinde mit dem Server … (1/2)', 'Das dauert normalerweise nur 1–3 Sekunden.'); watchdog(); }
   if (!C.peer || C.peer.destroyed) {
-    const peer = new Peer(undefined, peerOpts()); C.peer = peer;
+    const peer = makePeer(); C.peer = peer;
     peer.on('open', () => { if (!C.joined) { C.stage = 'partner'; status('Verbinde mit dem Spiel … (2/2)', 'Das dauert normalerweise nur 1–3 Sekunden.'); } openConn(); });
     peer.on('error', e => {
       if (e.type === 'peer-unavailable') {
@@ -823,14 +819,14 @@ function clientKend(d) {
 }
 
 /* ---------- Start ---------- */
-(function init() {
+netCheck().then(function init() {
   const q = new URLSearchParams(location.search), saved = store('ntquiz-join');
   useSet(q.get('set') || local('lernspiele-set'));
   if (q.get('host') === '1') return hostSetup();
   if (saved && saved.code && saved.name) { C.code = saved.code; C.name = saved.name; return clientConnect(); }
   if (q.get('code')) return joinScreen();
   home();
-})();
+});
 </script>
 </body>
 </html>

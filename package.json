@@ -1,0 +1,10 @@
+{
+  "name": "lernspiele",
+  "private": true,
+  "type": "module",
+  "description": "Lernspiele (statische Seiten) plus api/ws.js für die Spielverbindung auf Vercel",
+  "dependencies": {
+    "ioredis": "^5.4.2",
+    "ws": "^8.18.0"
+  }
+}

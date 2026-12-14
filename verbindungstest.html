@@ -39,6 +39,7 @@ Gib dann auf dem Schüler-Laptop den Code ein.</p>
 <div class="row" style="margin-top:8px"><button class="btn ghost" id="copyBtn">Text kopieren</button></div>
 </main>
 <script src="peerjs.min.js"></script>
+<script src="net.js"></script>
 <script>window.Peer || document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script>
 'use strict';
@@ -52,17 +53,29 @@ function step(id, title) {
   el.querySelector('b').textContent = title; $('steps').append(el);
   return (ok, detail) => { el.querySelector('.ic').textContent = ok === true ? '✅' : ok === false ? '❌' : '⚠️'; el.querySelector('.d').textContent = detail; log((ok === true ? '[OK]   ' : ok === false ? '[FEHLER] ' : '[WARN] ') + title + ': ' + detail); };
 }
-function peerOpts() {
-  const q = new URLSearchParams(location.search);
-  if (q.get('peerhost')) return { host: q.get('peerhost'), port: +(q.get('peerport') || 9000), path: q.get('peerpath') || '/', secure: q.get('peersecure') === '1', debug: 1 };
-  return { debug: 1 };
-}
 const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }] };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 async function run() {
   const ua = navigator.userAgent, br = (ua.match(/Edg\/[\d.]+/) || ua.match(/Chrome\/[\d.]+/) || ua.match(/Firefox\/[\d.]+/) || ua.match(/Version\/[\d.]+.*Safari/) || [ua])[0];
   step('dev', 'Gerät und Browser')(true, br + (navigator.onLine ? ' · online' : ' · OFFLINE'));
+
+  // 0 Spielserver auf der eigenen Seite (Standard-Verbindung)
+  await netCheck();
+  const ws0 = step('ws', 'Spielserver auf dieser Seite (Vercel, WebSocket)');
+  if (NET.kind !== 'ws') { R.ws = null; ws0(null, 'nicht vorhanden – diese Seite läuft ohne Server. Quiz Live benutzt dann die Reserve-Verbindung (PeerJS, Schritte unten).'); }
+  else {
+    R.redis = NET.redis;
+    R.ws = await new Promise(res => {
+      let done = false; const id = 't' + Math.random().toString(36).slice(2, 12), t0 = Date.now();
+      let w; const fin = (ok, d) => { if (done) return; done = true; try { w.close(); } catch (e) { } ws0(ok, d); res(ok); };
+      try { w = new WebSocket(wsBase() + '?id=' + id); } catch (e) { return fin(false, 'WebSocket konnte nicht gestartet werden'); }
+      w.onopen = () => w.send(JSON.stringify({ to: id, d: { echo: 1 } }));
+      w.onmessage = e => { try { const m = JSON.parse(e.data); if (m.from === id) fin(true, 'ja (' + (Date.now() - t0) + ' ms)' + (NET.redis ? ' · Redis verbunden' : ' · ACHTUNG: Redis fehlt noch')); } catch (x) { } };
+      w.onclose = () => fin(false, 'nein – die Seite ist erreichbar, aber die WebSocket-Verbindung wird blockiert (Webfilter/Proxy).');
+      setTimeout(() => fin(false, 'nein – keine Antwort nach 8 Sekunden. Die WebSocket-Verbindung wird wahrscheinlich blockiert (Webfilter/Proxy).'), 8000);
+    });
+  }
 
   // 1 Bibliothek
   R.lib = typeof Peer !== 'undefined';
@@ -73,7 +86,7 @@ async function run() {
   step('rtc', 'WebRTC im Browser vorhanden')(R.rtc, R.rtc ? 'ja' : 'nein – WebRTC ist in diesem Browser abgeschaltet (Richtlinie?)');
 
   // 3 Server
-  const sv = step('srv', 'Verbindungsserver 0.peerjs.com erreichbar');
+  const sv = step('srv', 'Reserve: Verbindungsserver 0.peerjs.com erreichbar');
   if (R.lib) {
     R.srv = await new Promise(res => {
       let done = false; const p = new Peer(undefined, peerOpts()); const t0 = Date.now();
@@ -85,7 +98,7 @@ async function run() {
   } else { R.srv = false; sv(false, 'nicht getestet (Bibliothek fehlt)'); }
 
   // 4 Netzwerkwege
-  const nw = step('ice', 'Netzwerkwege für die direkte Verbindung (WebRTC)');
+  const nw = step('ice', 'Reserve: Netzwerkwege für die direkte Verbindung (WebRTC)');
   if (R.rtc) {
     const types = { host: 0, srflx: 0, relay: 0, prflx: 0 }, mdns = { n: 0 };
     try {
@@ -109,7 +122,10 @@ async function run() {
 function verdict() {
   let cls = 'ok', t = '';
   const ice = R.ice || {};
-  if (!R.lib) { cls = 'bad'; t = 'Die Verbindungs-Bibliothek wird auf diesem Gerät blockiert. Bitte die ICT der Schule, die Lernspiele-Seite freizugeben.'; }
+  if (R.ws === true && R.redis) t = 'Die Spielverbindung über deine Seite klappt. Quiz Live sollte auf diesem Gerät funktionieren. Die Schritte zur Reserve-Verbindung (PeerJS) sind dann egal.';
+  else if (R.ws === true) { cls = 'warn'; t = 'Die Spielverbindung klappt, aber Redis ist noch nicht eingerichtet. Mit vielen Geräten können sich dann nicht alle finden. Richte die Redis-Datenbank in Vercel ein (Anleitung).'; }
+  else if (R.ws === false) { cls = 'bad'; t = 'Deine Seite ist erreichbar, aber die WebSocket-Verbindung zu ihr wird blockiert. Bitte die ICT der Schule, WebSocket-Verbindungen (wss://) zu ' + location.host + ' zu erlauben.'; }
+  else if (!R.lib) { cls = 'bad'; t = 'Die Verbindungs-Bibliothek wird auf diesem Gerät blockiert. Bitte die ICT der Schule, die Lernspiele-Seite freizugeben.'; }
   else if (!R.rtc) { cls = 'bad'; t = 'WebRTC ist in diesem Browser abgeschaltet. Quiz Live braucht WebRTC. Die ICT der Schule muss das in den Edge-Richtlinien erlauben.'; }
   else if (!R.srv) { cls = 'bad'; t = 'Der Verbindungsserver 0.peerjs.com ist von diesem Gerät aus nicht erreichbar. Das passt zum Fehlerbild «bleibt bei Verbinde hängen». Bitte die ICT der Schule, *.peerjs.com (WebSocket über Port 443) im Webfilter freizugeben.'; }
   else if (!(ice.host || ice.srflx || ice.relay)) { cls = 'bad'; t = 'WebRTC findet auf diesem Gerät keinen Netzwerkweg. Wahrscheinlich ist WebRTC per Edge-Richtlinie (z. B. WebRtcIPHandling) oder Firewall eingeschränkt. Das muss die ICT der Schule freigeben.'; }
@@ -123,18 +139,18 @@ function verdict() {
 // Test mit zweitem Gerät
 const PRE = 'lernspiele-test-';
 $('hostBtn').onclick = () => {
-  if (typeof Peer === 'undefined') return;
+  if (!netReady()) return;
   const code = String(Math.floor(10000 + Math.random() * 90000));
   $('hostBtn').disabled = true; $('hostOut').textContent = 'starte …';
-  const p = new Peer(PRE + code, peerOpts());
+  const p = makePeer(PRE + code);
   p.on('open', () => { $('hostOut').innerHTML = 'Code: <span class="code"></span>'; $('hostOut').querySelector('.code').textContent = code; log('Gegenstelle gestartet, Code ' + code); });
   p.on('error', e => { $('hostOut').textContent = 'Fehler: ' + e.type; log('[FEHLER] Gegenstelle: ' + e.type); });
   p.on('connection', c => { c.on('data', d => { if (d && d.t === 'ping') { c.send({ t: 'pong', ts: d.ts }); $('pairOut').textContent = '✅ Ein Gerät hat sich verbunden.'; log('[OK] Gerät hat sich mit der Gegenstelle verbunden'); } }); });
 };
 $('joinBtn').onclick = async () => {
-  const code = $('codeIn').value.replace(/\D/g, ''); if (code.length !== 5 || typeof Peer === 'undefined') return;
+  const code = $('codeIn').value.replace(/\D/g, ''); if (code.length !== 5 || !netReady()) return;
   $('joinBtn').disabled = true; const out = $('pairOut'); out.textContent = '⏳ Schritt 1/2: Server …';
-  const p = new Peer(undefined, peerOpts()); let done = false;
+  const p = makePeer(); let done = false;
   const fin = (ok, t) => { if (done) return; done = true; out.textContent = (ok ? '✅ ' : '❌ ') + t; log((ok ? '[OK]   ' : '[FEHLER] ') + 'Test mit zweitem Gerät: ' + t); $('joinBtn').disabled = false; setTimeout(() => { try { p.destroy(); } catch (e) { } }, 500); };
   setTimeout(() => fin(false, out.textContent.includes('2/2') ? 'Server ok, aber die direkte Verbindung kam nach 20 Sekunden nicht zustande. Genau das Problem von Quiz Live: WebRTC wird zwischen den Geräten blockiert.' : 'Server nicht erreichbar (keine Antwort nach 20 Sekunden).'), 20000);
   p.on('error', e => fin(false, e.type === 'peer-unavailable' ? 'Kein Gerät mit diesem Code gefunden. Läuft die Gegenstelle noch?' : 'Fehler «' + e.type + '»'));
@@ -146,6 +162,7 @@ $('joinBtn').onclick = async () => {
       if (!d || d.t !== 'pong') return;
       let way = '';
       try {
+        if (!c.peerConnection) { fin(true, 'Verbindung klappt (' + (Date.now() - d.ts) + ' ms) · Weg: über deine Seite (Vercel)'); return; }
         const st = await c.peerConnection.getStats(); let pair = null; const cands = {};
         st.forEach(r => { if (r.type === 'candidate-pair' && (r.selected || r.nominated) && r.state === 'succeeded') pair = r; if (r.type === 'local-candidate' || r.type === 'remote-candidate') cands[r.id] = r; });
         if (pair) { const l = cands[pair.localCandidateId], r = cands[pair.remoteCandidateId]; way = ' · Weg: ' + (l && l.candidateType) + ' → ' + (r && r.candidateType) + (l && l.protocol ? ' (' + l.protocol + ')' : ''); }

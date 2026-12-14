@@ -29,3 +29,12 @@ Die Auswertung entsteht im Browser über den Druckdialog («Als PDF speichern»)
 
 Es gibt keine Datenbank und kein Login. Namen und Antworten im Quiz Live existieren nur während des Spiels im Browser der Lehrperson.
 Die Geräte verbinden sich über PeerJS direkt und verschlüsselt miteinander.
+
+## Spielverbindung (Quiz Live)
+
+- Standard: über die eigene Vercel-Seite. `api/ws.js` ist eine Vercel Function mit WebSocket, die Nachrichten zwischen Lehrer-Laptop und SuS-Geräten weiterleitet. Das geht durch Schulfilter, weil es die gleiche Adresse wie die Seite ist.
+- Damit sich alle Geräte finden, auch wenn Vercel mehrere Instanzen startet, braucht es eine Redis-Datenbank (Vercel → Storage → Upstash for Redis, Gratis-Plan). Die Adresse kommt automatisch als Umgebungsvariable (`REDIS_URL` oder `KV_URL`).
+- Prüfen: `https://<deine-seite>/api/ws?ping=1` zeigt `"ws":true` und `"redis":true`.
+- Reserve: Läuft die Seite ohne Server (lokal, GitHub Pages), nimmt Quiz Live automatisch PeerJS (direkte Verbindung über 0.peerjs.com).
+- `verbindungstest.html` prüft auf einem Gerät jeden Schritt einzeln.
+- Lokal testen: `npm install`, dann `QL_PORT=3001 node api/ws.js` und die Seite mit `?wsurl=ws://127.0.0.1:3001/api/ws` öffnen.
