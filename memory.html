@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memory</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#1d2b2a;--muted:#5d6f6c;--line:#d5dfdc;--acc:#1f6f78;--acc2:#e3f0f0;--ok:#2b8a3e;--okbg:#e6f4ea;--back:#1f6f78}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:18px 16px 40px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px;min-height:32px}
+.top .back{background:none;border:0;color:var(--acc);padding:4px 0;font-size:15px;text-decoration:none}
+.top .ttl{font-weight:700;margin-left:auto;color:var(--muted);font-size:15px;text-align:right}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 20px;font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:var(--card);color:var(--acc);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.sel{padding:8px;border-radius:8px;border:1px solid var(--line);font:inherit;max-width:100%}
+.tops label{display:inline-flex;gap:6px;align-items:center;margin:0 14px 8px 0}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:6px}
+.mode{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff;cursor:pointer}
+.mode.on{border-color:var(--acc);background:var(--acc2)}
+.mode b{display:block}.mode span{color:var(--muted);font-size:14px}
+.err{color:#c92a2a;min-height:1.4em;margin-top:8px}
+/* Spielfeld */
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
+.stat{font-weight:700;font-size:20px}
+.teams{display:flex;gap:8px;flex-wrap:wrap}
+.tm{display:flex;align-items:center;gap:8px;border-radius:12px;padding:8px 14px;background:#fff;border:2px solid var(--line);font-weight:700;font-size:19px}
+.tm .pts{font-size:24px}
+.tm.on{color:#fff}
+.board{display:grid;gap:10px}
+.mc{border:0;border-radius:12px;padding:10px;min-height:118px;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;text-align:center;overflow-wrap:anywhere;hyphens:auto}
+.mc.down{background:var(--back);color:#fff;font-size:34px;font-weight:800;background-image:radial-gradient(rgba(255,255,255,.12) 2px,transparent 2px);background-size:16px 16px}
+.mc.down:hover{filter:brightness(1.12)}
+.mc.up{background:#fff;border:2px solid var(--acc);cursor:default}
+.mc.up.a{font-size:21px;font-weight:800}
+.mc.up.q{font-size:15px;line-height:1.3}
+.mc.done{cursor:default;color:#fff;border:0}
+.mc.done.q{font-size:15px}.mc.done.a{font-size:21px;font-weight:800}
+.mc.gone{visibility:hidden}
+.tag{font-size:11px;font-weight:700;color:var(--muted)}
+.board.big .mc{min-height:150px}.board.big .mc.up.q,.board.big .mc.done.q{font-size:19px}.board.big .mc.up.a,.board.big .mc.done.a{font-size:26px}.board.big .tag{font-size:13px}
+.win{text-align:center;padding:24px}
+.huge{font-size:52px;font-weight:800;line-height:1.1}
+.rank{max-width:520px;margin:16px auto}
+.rk{display:flex;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 18px;margin-bottom:8px;font-size:21px;font-weight:700}
+.foot{margin-top:24px;color:var(--muted);font-size:13px;text-align:center}
+@media (max-width:640px){.mc{min-height:92px;padding:6px}.mc.up.a,.mc.done.a{font-size:16px}.mc.up.q,.mc.done.q{font-size:12px}.huge{font-size:38px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="sets.js"></script>
+<script>
+'use strict';
+{
+const VERSION = 'V1';
+const TEAMS = [['Fuchs', '🦊', '#d9661f'], ['Eule', '🦉', '#7048b8'], ['Frosch', '🐸', '#2b8a3e'], ['Delfin', '🐬', '#1c6fc4'], ['Biene', '🐝', '#a37900'], ['Igel', '🦔', '#8d5e43']];
+const app = document.getElementById('app');
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v; else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, ''); else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return e;
+}
+function show(...n) { app.replaceChildren(...n.flat().filter(x => x != null && x !== false)); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function local(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+function fmt(ms) { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+/* ---------- Einstellungen ---------- */
+const O = { set: null, topics: new Set(), pairs: 8, mode: 'solo', teams: 2 };
+function useSet(id) {
+  O.set = (window.SETS || []).find(x => x.id === id) || window.SETS[0];
+  O.topics = new Set(Object.keys(O.set.topics)); local('lernspiele-set', O.set.id);
+}
+function ids() { return O.set.cards.map((c, i) => i).filter(i => O.topics.has(O.set.cards[i].t)); }
+function bestKey() { return 'memory-best-' + O.set.id + ':' + [...O.topics].sort().join(',') + ':' + O.pairs; }
+
+function setup() {
+  const n = ids().length;
+  const go = h('button', { class: 'btn', style: 'font-size:20px;padding:14px 30px', disabled: n < 3, onclick: start }, 'Spiel starten');
+  const setSel = h('select', { class: 'sel' }, window.SETS.map(x => h('option', { value: x.id, selected: x === O.set }, x.title)));
+  setSel.addEventListener('change', () => { useSet(setSel.value); setup(); });
+  const tops = h('div', { class: 'tops' }, Object.entries(O.set.topics).map(([k, v]) => {
+    const cb = h('input', { type: 'checkbox', checked: O.topics.has(k) });
+    cb.addEventListener('change', () => { cb.checked ? O.topics.add(k) : O.topics.delete(k); setup(); });
+    return h('label', null, cb, v);
+  }));
+  const pairSel = h('select', { class: 'sel' }, [6, 8, 10, 12].map(v => h('option', { value: v, selected: v === O.pairs }, v + ' Paare (' + 2 * v + ' Karten)')));
+  pairSel.addEventListener('change', () => { O.pairs = +pairSel.value; setup(); });
+  const mode = (k, t, s) => {
+    const r = h('input', { type: 'radio', name: 'm', checked: O.mode === k });
+    r.addEventListener('change', () => { O.mode = k; setup(); });
+    return h('label', { class: 'mode' + (O.mode === k ? ' on' : '') }, r, h('div', null, h('b', null, t), h('span', null, s)));
+  };
+  const teamSel = h('select', { class: 'sel' }, [2, 3, 4, 5, 6].map(v => h('option', { value: v, selected: v === O.teams }, v + ' Teams')));
+  teamSel.addEventListener('change', () => { O.teams = +teamSel.value; });
+  const best = local(bestKey());
+  show(h('div', { class: 'top' }, h('a', { class: 'back', href: './' }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, 'Memory')),
+    h('h1', null, 'Memory'),
+    h('p', { class: 'sub' }, 'Finde die Paare: Zu jedem Begriff gehört die passende Erklärung.'),
+    h('div', { class: 'card' },
+      h('label', { style: 'display:block;margin-bottom:12px' }, h('b', null, 'Fragensatz: '), setSel),
+      h('h2', null, 'Themen'), tops,
+      n < O.pairs && n >= 3 ? h('p', { class: 'muted' }, 'Mit diesen Themen gibt es nur ' + n + ' Paare.') : null,
+      n < 3 ? h('p', { class: 'err' }, 'Wähle mehr Themen aus.') : null,
+      h('div', { class: 'row', style: 'margin:6px 0 14px' }, h('b', null, 'Grösse: '), pairSel),
+      h('h2', null, 'Spielart'),
+      h('div', { class: 'modes' },
+        mode('solo', '🧠 Alleine spielen', 'Finde alle Paare mit möglichst wenigen Zügen.'),
+        mode('class', '🖥️ Klassenmodus am Beamer', 'Teams sind abwechselnd dran. Wer ein Paar findet, bekommt einen Punkt und darf nochmals.')),
+      O.mode === 'class' ? h('div', { class: 'row', style: 'margin-top:12px' }, h('b', null, 'Anzahl Teams: '), teamSel) : null,
+      O.mode === 'solo' && best ? h('p', { class: 'muted' }, 'Dein Rekord bei dieser Grösse: ' + best.moves + ' Züge in ' + fmt(best.ms)) : null,
+      h('div', { class: 'row', style: 'margin-top:16px' }, go)),
+    h('p', { class: 'foot' }, 'Memory ' + VERSION));
+}
+
+/* ---------- Spiel ---------- */
+let G = null;
+function start() {
+  const pick = shuffle(ids()).slice(0, O.pairs);
+  const deck = shuffle(pick.flatMap(id => [{ id, k: 'a' }, { id, k: 'q' }])).map((c, i) => ({ ...c, i, up: false, done: false, by: null }));
+  G = { deck, open: [], busy: false, moves: 0, found: 0, total: pick.length, start: Date.now(), timer: null,
+    teams: O.mode === 'class' ? TEAMS.slice(0, O.teams).map(t => ({ name: 'Team ' + t[0], emoji: t[1], color: t[2], pts: 0 })) : null, turn: 0 };
+  clearInterval(G.timer);
+  if (!G.teams) G.timer = setInterval(() => { const t = document.getElementById('tm'); if (t) t.textContent = fmt(Date.now() - G.start); }, 500);
+  render();
+}
+function cols(n) { const w = app.clientWidth; if (w < 560) return n <= 12 ? 3 : 4; return n <= 12 ? 4 : n <= 16 ? 4 : n <= 20 ? 5 : 6; }
+function flip(c) {
+  if (G.busy || c.up || c.done) return;
+  c.up = true; G.open.push(c);
+  if (G.open.length === 2) {
+    G.moves++; const [a, b] = G.open;
+    if (a.id === b.id) {
+      a.done = b.done = true; G.found++;
+      if (G.teams) { const t = G.teams[G.turn]; t.pts++; a.by = b.by = t.color; } else a.by = b.by = 'var(--ok)';
+      G.open = [];
+      if (G.found === G.total) { render(); return setTimeout(finish, 900); }
+    } else {
+      G.busy = true;
+      setTimeout(() => { a.up = b.up = false; G.open = []; G.busy = false; if (G.teams) G.turn = (G.turn + 1) % G.teams.length; render(); }, G.teams ? 2600 : 1400);
+    }
+  }
+  render();
+}
+function render() {
+  const S = O.set, n = G.deck.length;
+  const info = G.teams
+    ? h('div', { class: 'teams' }, G.teams.map((t, i) => h('div', { class: 'tm' + (i === G.turn ? ' on' : ''), style: i === G.turn ? 'background:' + t.color + ';border-color:' + t.color : 'border-color:' + t.color },
+        t.emoji + ' ' + t.name, h('span', { class: 'pts' }, t.pts))))
+    : h('div', { class: 'row' }, h('span', { class: 'stat' }, 'Züge: ' + G.moves), h('span', { class: 'stat' }, 'Paare: ' + G.found + ' / ' + G.total), h('span', { class: 'stat', id: 'tm' }, fmt(Date.now() - G.start)));
+  const turnTxt = G.teams ? h('div', { class: 'stat', style: 'color:' + G.teams[G.turn].color }, G.teams[G.turn].emoji + ' ' + G.teams[G.turn].name + ' ist dran') : null;
+  const board = h('div', { class: 'board' + (G.teams ? ' big' : ''), style: 'grid-template-columns:repeat(' + cols(n) + ',minmax(0,1fr))' }, G.deck.map(c => {
+    const card = S.cards[c.id];
+    if (c.done) return h('div', { class: 'mc done ' + c.k, style: 'background:' + c.by }, c.k === 'a' ? card.a : card.q);
+    if (c.up) return h('div', { class: 'mc up ' + c.k }, h('span', { class: 'tag' }, c.k === 'a' ? 'Begriff' : 'Erklärung'), c.k === 'a' ? card.a : card.q);
+    return h('button', { class: 'mc down', 'aria-label': 'Karte aufdecken', onclick: () => flip(c) }, '?');
+  }));
+  show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { clearInterval(G.timer); setup(); } }, '← Einstellungen'), h('span', { class: 'ttl' }, S.title)),
+    h('div', { class: 'bar' }, info, turnTxt), board);
+}
+function finish() {
+  clearInterval(G.timer);
+  const again = h('div', { class: 'row', style: 'justify-content:center;margin-top:16px' }, h('button', { class: 'btn', onclick: start }, 'Nochmals'), h('button', { class: 'btn ghost', onclick: setup }, 'Einstellungen'));
+  if (G.teams) {
+    const r = G.teams.slice().sort((a, b) => b.pts - a.pts), top = r.filter(t => t.pts === r[0].pts);
+    return show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: setup }, '← Einstellungen'), h('span', { class: 'ttl' }, 'Memory')),
+      h('div', { class: 'win' }, h('div', { style: 'font-size:64px' }, top.length > 1 ? '🤝' : top[0].emoji),
+        h('div', { class: 'huge' }, top.length > 1 ? 'Unentschieden!' : top[0].name + ' gewinnt!'),
+        h('div', { class: 'rank' }, r.map((t, i) => h('div', { class: 'rk', style: 'border-left:8px solid ' + t.color }, h('span', null, (i + 1) + '. ' + t.emoji + ' ' + t.name), h('span', null, t.pts + (t.pts === 1 ? ' Paar' : ' Paare'))))), again));
+  }
+  const ms = Date.now() - G.start, k = bestKey(), best = local(k);
+  const rec = !best || G.moves < best.moves || (G.moves === best.moves && ms < best.ms);
+  if (rec) local(k, { moves: G.moves, ms });
+  show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: setup }, '← Einstellungen'), h('span', { class: 'ttl' }, 'Memory')),
+    h('div', { class: 'win' }, h('div', { style: 'font-size:64px' }, '🏆'), h('div', { class: 'huge' }, 'Alle Paare gefunden!'),
+      h('p', { style: 'font-size:22px' }, G.moves + ' Züge in ' + fmt(ms) + (rec ? ' – neuer Rekord!' : '')),
+      !rec ? h('p', { class: 'muted' }, 'Dein Rekord: ' + best.moves + ' Züge in ' + fmt(best.ms)) : null, again));
+}
+window.addEventListener('resize', () => { if (G && G.found < G.total && document.querySelector('.board')) render(); });
+
+useSet(new URLSearchParams(location.search).get('set') || local('lernspiele-set'));
+setup();
+}
+</script>
+</body>
+</html>

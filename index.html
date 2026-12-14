@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lernspiele</title><style>:root{--bg:#f3f6f4;--card:#fff;--ink:#1d2b2a;--muted:#5d6f6c;--line:#d5dfdc;--acc:#1f6f78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 16px 48px}
+h1{font-size:28px;margin:0 0 4px}p.sub{color:var(--muted);margin:0 0 24px}
+a.back{color:var(--acc);text-decoration:none;font-size:14px}
+.grid{display:grid;gap:12px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;color:inherit;text-decoration:none}
+a.card:hover{border-color:var(--acc)}
+.card b{display:block;font-size:18px}.card span{color:var(--muted);font-size:14px}
+.card.off{opacity:.55}</style></head>
+<body><main>
+<h1>Lernspiele</h1>
+<p class="sub">Spiele für die ganze Klasse oder zum Üben alleine. Den Fragensatz wählst du im Spiel.</p>
+<div class="grid">
+<a class="card" href="quiz-live.html"><b>🎯 Quiz Live</b><span>Team-Rennen, Einzel-Rennen und Blitz-Quiz mit der ganzen Klasse – oder alleine üben</span></a>
+<a class="card" href="memory.html"><b>🧠 Memory</b><span>Begriffe und Erklärungen finden – alleine oder im Klassenmodus am Beamer</span></a>
+</div>
+<h2 style="margin-top:28px;font-size:20px">Fragensätze</h2>
+<div class="grid" id="sets"></div>
+</main>
+<script src="sets.js"></script>
+<script>
+if (location.search) document.querySelectorAll('a.card[href$=".html"]').forEach(a => a.href += location.search);
+document.getElementById('sets').append(...(window.SETS || []).map(s => {
+  const d = document.createElement('div'); d.className = 'card';
+  const b = document.createElement('b'); b.textContent = s.title;
+  const sp = document.createElement('span'); sp.textContent = s.fach + ' · ' + s.cards.length + ' Karten · ' + Object.values(s.topics).join(', ');
+  d.append(b, sp); return d;
+}));
+</script>
+</body></html>

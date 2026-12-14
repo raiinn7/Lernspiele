@@ -1,2 +1,22 @@
 # Lernspiele
-Lernspiele für die Klasse: Quiz Live, Memory – mit Fragensätzen pro Fach und Kapitel
+
+Lernspiele für die Klasse. Die Spiele funktionieren mit jedem Fragensatz.
+
+| Spiel | Datei | Spielarten |
+|---|---|---|
+| Quiz Live | `quiz-live.html` | Team-Rennen, Einzel-Rennen, Blitz-Quiz (alle Laptops verbunden), Alleine üben |
+| Memory | `memory.html` | Alleine spielen, Klassenmodus am Beamer (Teams abwechselnd) |
+
+## Fragensätze
+
+Alle Fragensätze stehen in `sets.js`. Jede Karte hat ein Thema (`t`), eine Frage oder Erklärung (`q`) und eine Antwort oder einen Begriff (`a`).
+Die Antworten müssen innerhalb eines Satzes eindeutig sein.
+
+Aktuell: NT Kapitel 1 – Naturwissenschaften erkunden.
+
+Ein Link mit `?set=nt-k1` öffnet ein Spiel direkt mit diesem Fragensatz.
+
+## Daten
+
+Es gibt keine Datenbank und kein Login. Namen und Antworten im Quiz Live existieren nur während des Spiels im Browser der Lehrperson.
+Die Geräte verbinden sich über PeerJS direkt und verschlüsselt miteinander.
