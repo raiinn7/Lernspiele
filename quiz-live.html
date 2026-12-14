@@ -137,10 +137,11 @@ button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:di
 <div class="wrap" id="app"></div>
 <div id="report"></div>
 <script src="sets.js"></script>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="peerjs.min.js"></script>
+<script>window.Peer || document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script>
 'use strict';
-const VERSION = 'V9';
+const VERSION = 'V10';
 const PREFIX = 'lernspiele-quiz-';
 
 /* ---------- Fragensätze (aus sets.js) ---------- */
@@ -683,7 +684,8 @@ function joinScreen(errText) {
   show(topbar(() => { clientLeave(); home(); }, 'Spiel beitreten'),
     h('div', { class: 'card', style: 'max-width:480px;margin:0 auto' }, h('h1', null, 'Spiel beitreten'),
       h('label', { class: 'fld' }, 'Code vom Beamer'), code, h('label', { class: 'fld' }, 'Dein Vorname'), name,
-      h('div', { class: 'row', style: 'margin-top:18px' }, h('button', { class: 'btn', onclick: go }, 'Beitreten')), err));
+      h('div', { class: 'row', style: 'margin-top:18px' }, h('button', { class: 'btn', onclick: go }, 'Beitreten')), err,
+      h('p', { class: 'muted', style: 'margin:16px 0 0;font-size:14px' }, 'Verbindung klappt nicht? ', h('a', { href: 'verbindungstest.html' }, 'Verbindungstest machen'))));
   (code.value ? name : code).focus();
 }
 function clientLeave() {
@@ -694,12 +696,23 @@ function clientLeave() {
 function status(text, sub) {
   show(topbar(() => { clientLeave(); home(); }, C.name || 'Spiel'), h('div', { class: 'splash' }, h('div', { class: 'emo' }, '⏳'), h('h2', null, text), sub ? h('p', { class: 'muted' }, sub) : null));
 }
+// Wenn es nicht klappt: nicht ewig warten, sondern sagen, welcher Schritt hängt
+const HELP = 'Mach auf diesem Laptop den Verbindungstest (Link unten).';
+function failText(stage) {
+  return stage === 'server' ? 'Keine Verbindung zum Verbindungsserver (Schritt 1 von 2). Wahrscheinlich blockiert der Laptop oder das Schulnetz den Server. ' + HELP
+    : 'Der Server ist erreichbar, aber die direkte Verbindung zum Lehrer-Laptop klappt nicht (Schritt 2 von 2). Wahrscheinlich blockiert der Laptop WebRTC. ' + HELP;
+}
+function watchdog() {
+  clearTimeout(C.wd);
+  if (C.joined) return;
+  C.wd = setTimeout(() => { if (C.joined || C.kicked) return; const st = C.stage; clientLeave(); C.kicked = false; joinScreen(failText(st)); }, 20000);
+}
 function clientConnect() {
-  if (typeof Peer === 'undefined') return joinScreen('Die Verbindungs-Bibliothek konnte nicht geladen werden. Prüfe das Internet.');
-  if (!C.joined) status('Verbinde …');
+  if (typeof Peer === 'undefined') return joinScreen('Die Verbindungs-Bibliothek konnte nicht geladen werden. ' + HELP);
+  if (!C.joined) { C.stage = 'server'; status('Verbinde mit dem Server … (1/2)', 'Das dauert normalerweise nur 1–3 Sekunden.'); watchdog(); }
   if (!C.peer || C.peer.destroyed) {
     const peer = new Peer(undefined, peerOpts()); C.peer = peer;
-    peer.on('open', () => openConn());
+    peer.on('open', () => { if (!C.joined) { C.stage = 'partner'; status('Verbinde mit dem Spiel … (2/2)', 'Das dauert normalerweise nur 1–3 Sekunden.'); } openConn(); });
     peer.on('error', e => {
       if (e.type === 'peer-unavailable') {
         if (C.joined) return retryLater();
@@ -720,7 +733,7 @@ function openConn() {
 function retryLater() {
   if (C.retry || C.kicked) return;
   C.tries++;
-  if (!C.joined && C.tries > 3) return joinScreen('Keine Verbindung möglich. Prüfe den Code und das Internet.');
+  if (!C.joined && C.tries > 3) { clearTimeout(C.wd); return joinScreen(failText(C.stage)); }
   status('Verbindung unterbrochen …', 'Ich verbinde dich neu. Lass diese Seite offen.');
   C.retry = setTimeout(() => {
     C.retry = null;
@@ -732,7 +745,7 @@ function clientData(d) {
   if (!d || typeof d !== 'object') return;
   clearInterval(C.kTimer);
   switch (d.t) {
-    case 'hello': C.joined = true; C.name = d.name; store('ntquiz-join', { code: C.code, name: C.name }); break;
+    case 'hello': clearTimeout(C.wd); C.joined = true; C.name = d.name; store('ntquiz-join', { code: C.code, name: C.name }); break;
     case 'kicked': C.kicked = true; clientLeave(); return joinScreen('Du wurdest von der Lehrperson aus dem Spiel genommen.');
     case 'lobby': return status('Du bist dabei, ' + C.name + '!', 'Warte, bis die Lehrperson das Spiel startet.');
     case 'wait': return status('Das Spiel läuft schon.', 'Du bist bei der nächsten Runde dabei.');
