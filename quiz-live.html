@@ -108,7 +108,7 @@ input.inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radiu
 #report h1{font-size:20pt;margin:0 0 2mm}#report h2{font-size:14pt;margin:6mm 0 3mm}
 #report .meta{color:#444;margin-bottom:4mm}
 #report table{border-collapse:collapse;width:100%;font-size:9pt}
-#report th,#report td{border:1px solid #999;padding:1.2mm 1mm;text-align:center}
+#report th,#report td{border:1px solid #999;padding:1.2mm .8mm;text-align:center;white-space:nowrap}
 #report td.nm,#report th.nm{text-align:left;white-space:nowrap}
 #report td.r{background:#d3f0da}#report td.f{background:#f8d7d7}#report td.x{background:#eee;color:#777}
 #report tfoot td{font-weight:700;background:#f2f2f2}
@@ -131,7 +131,7 @@ input.inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radiu
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 'use strict';
-const VERSION = 'V6';
+const VERSION = 'V7';
 const PREFIX = 'lernspiele-quiz-';
 
 /* ---------- Fragensätze (aus sets.js) ---------- */
@@ -581,13 +581,18 @@ function buildReport(K) {
   const pct = (a, b) => b ? Math.round(100 * a / b) + ' %' : '–';
   const d = K.date, date = d.toLocaleDateString('de-CH') + ', ' + d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
   // 1) Übersicht: wer hatte welche Frage richtig
-  const head = h('tr', null, h('th', { class: 'nm' }, 'Name'), H2.map((q, i) => h('th', null, 'F' + (i + 1))), h('th', null, 'Richtig'), h('th', null, 'Punkte'));
-  const rows = kids.map(([cid, name]) => {
-    let ok = 0, pts = 0;
-    const cells = H2.map(q => { const a = q.ans.get(cid); if (!q.roster.some(r => r.cid === cid)) return h('td', { class: 'x' }, ''); if (!a) return h('td', { class: 'x' }, '–'); pts += a.pts; if (a.ok) { ok++; return h('td', { class: 'r' }, '✓'); } return h('td', { class: 'f' }, '✗'); });
-    return h('tr', null, h('td', { class: 'nm' }, name), cells, h('td', null, ok + '/' + n), h('td', null, pts));
+  const stats = kids.map(([cid, name]) => {
+    let ok = 0, pts = 0, present = 0;
+    H2.forEach(q => { if (q.roster.some(r => r.cid === cid)) present++; const a = q.ans.get(cid); if (a) { pts += a.pts; if (a.ok) ok++; } });
+    return { cid, name, ok, pts, present, rate: present ? ok / present : 0 };
+  }).sort((x, y) => y.rate - x.rate || y.pts - x.pts || x.name.localeCompare(y.name, 'de'));
+  const head = h('tr', null, h('th', null, 'Platz'), h('th', { class: 'nm' }, 'Name'), H2.map((q, i) => h('th', null, 'F' + (i + 1))), h('th', null, 'Richtig'), h('th', null, '%'), h('th', null, 'Punkte'));
+  const rows = stats.map((st, i) => {
+    const prev = stats[i - 1], place = prev && prev.rate === st.rate && prev.pts === st.pts ? '' : (i + 1) + '.';
+    const cells = H2.map(q => { const a = q.ans.get(st.cid); if (!q.roster.some(r => r.cid === st.cid)) return h('td', { class: 'x' }, ''); if (!a) return h('td', { class: 'x' }, '–'); return a.ok ? h('td', { class: 'r' }, '✓') : h('td', { class: 'f' }, '✗'); });
+    return h('tr', null, h('td', null, place), h('td', { class: 'nm' }, st.name), cells, h('td', null, st.ok + '/' + st.present), h('td', null, pct(st.ok, st.present)), h('td', null, st.pts));
   });
-  const foot = h('tr', null, h('td', { class: 'nm' }, 'Richtig'), H2.map(q => h('td', null, pct([...q.ans.values()].filter(a => a.ok).length, q.roster.length))), h('td', null, ''), h('td', null, ''));
+  const foot = h('tr', null, h('td', null, ''), h('td', { class: 'nm' }, 'Richtig'), H2.map(q => h('td', null, pct([...q.ans.values()].filter(a => a.ok).length, q.roster.length))), h('td', null, ''), h('td', null, ''), h('td', null, ''));
   // 2) Pro Frage: Statistik und Namen
   const qs = H2.map((q, i) => {
     const cnt = [0, 0, 0, 0], by = [[], [], [], []], none = [], tot = q.roster.length;
@@ -608,7 +613,7 @@ function buildReport(K) {
     h('div', { class: 'meta' }, K.set.title + ' · ' + date + ' · ' + kids.length + ' Teilnehmende · ' + n + ' Fragen'),
     h('h2', null, 'Übersicht: Wer hatte welche Frage richtig?'),
     h('table', null, h('thead', null, head), h('tbody', null, rows), h('tfoot', null, foot)),
-    h('p', { style: 'font-size:9pt;color:#555' }, '✓ richtig · ✗ falsch · – keine Antwort · leer: noch nicht dabei'),
+    h('p', { style: 'font-size:9pt;color:#555' }, 'Sortiert nach Anteil richtiger Antworten, bei Gleichstand nach Punkten. ✓ richtig · ✗ falsch · – keine Antwort · leer: noch nicht dabei'),
     h('h2', { class: 'pb' }, 'Fragen im Detail'), ...qs);
 }
 function printReport(K) { buildReport(K); setTimeout(() => window.print(), 50); }
