@@ -121,6 +121,9 @@ input.inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radiu
 #report .o.ok{font-weight:700}#report .o.ok .bk div{background:#2b8a3e}
 #report .who{margin-top:2mm;font-size:10pt;line-height:1.35}
 #report .who span{display:block}
+.withimg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}.pimg{position:relative;display:inline-block;margin:6px auto 0;line-height:0}.pimg img{display:block;height:min(300px,38vh);width:auto;max-width:100%;border-radius:8px}
+.pmark{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#f2a900;border:3px solid #fff;box-shadow:0 0 0 3px #b77a00;animation:pm 1.2s infinite}
+@keyframes pm{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}@media (prefers-reduced-motion:reduce){.pmark{animation:none}}
 @media (max-width:600px){.kgrid{grid-template-columns:1fr}.ktile{font-size:20px;min-height:72px}.kq{font-size:22px}.prompt{font-size:20px}.huge{font-size:40px}}
 </style>
 </head>
@@ -131,7 +134,7 @@ input.inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radiu
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 'use strict';
-const VERSION = 'V7';
+const VERSION = 'V8';
 const PREFIX = 'lernspiele-quiz-';
 
 /* ---------- Fragensätze (aus sets.js) ---------- */
@@ -167,11 +170,22 @@ function h(tag, props, ...kids) {
 function show(...nodes) { app.replaceChildren(...nodes.flat().filter(n => n != null && n !== false)); window.scrollTo(0, 0); }
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function idsFor(topics) { return CARDS.map((c, i) => i).filter(i => topics.has(CARDS[i].t)); }
-function optsFor(id) { // richtige Antwort + 3 Ablenker, wenn möglich aus dem gleichen Thema
-  const same = shuffle(CARDS.map((c, i) => i).filter(i => i !== id && CARDS[i].t === CARDS[id].t));
-  const other = shuffle(CARDS.map((c, i) => i).filter(i => i !== id && CARDS[i].t !== CARDS[id].t));
-  return shuffle([id, ...same.concat(other).slice(0, 3)]);
+// pro Runde jede Antwort nur einmal (Bild- und Textfrage können dieselbe Antwort haben)
+function uniqA(ids) { const seen = new Set(); return ids.filter(i => !seen.has(CARDS[i].a) && seen.add(CARDS[i].a)); }
+function optsFor(id) { // richtige Antwort + 3 verschiedene Ablenker: zuerst gleiche Gruppe, dann gleiches Thema, dann Rest
+  const c = CARDS[id], all = CARDS.map((x, i) => i).filter(i => i !== id);
+  const grp = c.g ? shuffle(all.filter(i => CARDS[i].g === c.g)) : [];
+  const same = shuffle(all.filter(i => CARDS[i].t === c.t && !(c.g && CARDS[i].g === c.g)));
+  const other = shuffle(all.filter(i => CARDS[i].t !== c.t));
+  const seen = new Set([c.a]); const wrong = [...grp, ...same, ...other].filter(i => !seen.has(CARDS[i].a) && seen.add(CARDS[i].a));
+  return shuffle([id, ...wrong.slice(0, 3)]);
 }
+// Frage mit Bild und markierter Stelle (falls vorhanden)
+function promptBox(cls, c) { const box = h('div', { class: cls + (c.img ? ' withimg' : '') }, h('span', null, c.q));
+  const I = c.img && window.IMGS && IMGS[c.img];
+  if (I) box.append(h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }), h('span', { class: 'pmark', style: `left:${100 * c.m[0] / I.w}%;top:${100 * c.m[1] / I.h}%` })));
+  return box; }
+const cardMsg = c => ({ q: c.q, img: c.img, m: c.m });
 function store(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 function local(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 function peerOpts() {
@@ -228,7 +242,7 @@ function soloSetup() {
   upd();
 }
 function soloStart() {
-  const pool = shuffle(idsFor(SOLO.topics)).slice(0, 12);
+  const pool = uniqA(shuffle(idsFor(SOLO.topics))).slice(0, 12);
   Object.assign(SOLO, { pool, total: pool.length, order: shuffle(pool), pos: 0, start: Date.now(), lock: false, misses: 0 });
   soloRender();
 }
@@ -251,7 +265,7 @@ function soloRender() {
   } }, CARDS[o].a));
   show(topbar(soloSetup, 'Alleine üben'),
     h('div', { class: 'row', style: 'justify-content:space-between' }, h('div', { class: 'dots' }, S.order.map((x, i) => h('span', { class: 'dot' + (i < S.pos ? ' on' : '') }))), h('b', null, S.pos + ' / ' + S.total)),
-    h('div', { class: 'prompt' }, CARDS[id].q), h('div', { class: 'terms' }, btns));
+    promptBox('prompt', CARDS[id]), h('div', { class: 'terms' }, btns));
 }
 
 /* =====================================================================
@@ -390,7 +404,7 @@ function makeGroups(cids) {
   cids.forEach((c, i) => g[i % k].push(c)); return g;
 }
 function startRace(ps, team) {
-  const pool = shuffle(idsFor(H.topics)).slice(0, 12);
+  const pool = uniqA(shuffle(idsFor(H.topics))).slice(0, 12);
   const groups = team ? makeGroups(shuffle(ps.map(p => p.cid))) : ps.map(p => [p.cid]);
   const G = { team, pool, total: pool.length, over: false, started: !team, finish: [], units: [] };
   H.G = G;
@@ -423,7 +437,7 @@ function unitMsg(u, cid) {
   const terms = G.team ? (u.terms.get(cid) || []) : (u.opts || []);
   const m = { t: 'race', team: G.team, started: G.started, uname: u.name, emoji: u.emoji, color: u.color,
     mates: u.members.map(c => (H.players.get(c) || {}).name).filter(Boolean),
-    prompt: u.done || G.over ? '' : CARDS[cur].q, terms: terms.map(id => ({ id, a: CARDS[id].a })), pos: u.pos, total: G.total, seq: u.seq,
+    prompt: u.done || G.over ? '' : CARDS[cur].q, pc: u.done || G.over ? null : cardMsg(CARDS[cur]), terms: terms.map(id => ({ id, a: CARDS[id].a })), pos: u.pos, total: G.total, seq: u.seq,
     lockMs: Math.max(0, u.lockUntil - Date.now()), flash: u.flash, over: G.over };
   if (G.over) { const r = ranking(); m.place = r.indexOf(u) + 1; m.n = r.length; m.results = r.slice(0, 10).map(x => ({ name: x.name, emoji: x.emoji, pos: x.pos })); }
   return m;
@@ -479,7 +493,7 @@ function hostRace() {
 
 /* ----- Blitz-Quiz ----- */
 function startKahoot() {
-  const ids = shuffle(idsFor(H.topics)).slice(0, H.nq);
+  const ids = uniqA(shuffle(idsFor(H.topics))).slice(0, H.nq);
   H.players.forEach(p => { p.kscore = 0; p.kres = null; });
   H.K = { qs: ids.map(id => { const o = optsFor(id); return { id, opts: o, correct: o.indexOf(id) }; }), i: -1, phase: 'pre', dur: H.dur, start: 0, answers: new Map(), timer: null,
     hist: [], date: new Date(), set: SET, cards: CARDS };
@@ -488,7 +502,7 @@ function startKahoot() {
 function kPlayers() { return [...H.players.values()].filter(p => p.inGame); }
 function kqMsg() {
   const K = H.K, q = K.qs[K.i];
-  return { t: 'kq', i: K.i, n: K.qs.length, prompt: CARDS[q.id].q, opts: q.opts.map(id => CARDS[id].a), left: Math.max(0, K.dur * 1000 - (Date.now() - K.start)), dur: K.dur * 1000 };
+  return { t: 'kq', i: K.i, n: K.qs.length, prompt: CARDS[q.id].q, img: CARDS[q.id].img, m: CARDS[q.id].m, opts: q.opts.map(id => CARDS[id].a), left: Math.max(0, K.dur * 1000 - (Date.now() - K.start)), dur: K.dur * 1000 };
 }
 function kNext() {
   const K = H.K; K.i++;
@@ -552,7 +566,7 @@ function hostKahoot() {
       rev ? h('span', null, K.answers.size + ' Antworten') : h('span', { id: 'kans' }, ''),
       rev ? h('button', { class: 'btn', onclick: () => { K.phase = 'board'; hostKahoot(); } }, 'Weiter') : h('div', { class: 'timer', id: 'ktime' }, K.dur)),
     rev ? null : h('div', { class: 'tbar' }, h('div', { id: 'kbar', style: 'width:100%' })),
-    h('div', { class: 'kq' }, CARDS[q.id].q),
+    promptBox('kq', CARDS[q.id]),
     h('div', { class: 'kgrid' }, q.opts.map((id, i) => h('div', { class: 'ktile k' + i + (rev ? (i === q.correct ? ' right' : ' dim') : '') },
       h('span', { class: 'sh' }, SHAPES[i]), h('span', null, CARDS[id].a), rev ? h('span', { class: 'cnt' }, counts[i]) : null))),
     rev && H.showWho ? h('div', { style: 'margin-top:14px' }, whoPanel(q)) : null,
@@ -599,7 +613,7 @@ function buildReport(K) {
     q.roster.forEach(r => { const a = q.ans.get(r.cid); if (a) { cnt[a.c]++; by[a.c].push(r.name); } else none.push(r.name); });
     const srt = l => l.sort((a, b) => a.localeCompare(b, 'de')).join(', ');
     return h('div', { class: 'q' },
-      h('b', { class: 't' }, 'Frage ' + (i + 1) + ': ' + C2[q.id].q),
+      h('b', { class: 't' }, 'Frage ' + (i + 1) + ': ' + C2[q.id].q + (C2[q.id].img ? ' (Bildfrage)' : '')),
       q.opts.map((id, j) => h('div', { class: 'o' + (j === q.correct ? ' ok' : '') }, h('span', null, SHAPES[j]), h('span', null, C2[id].a + (j === q.correct ? '  ✓' : '')),
         h('div', { class: 'bk' }, h('div', { style: 'width:' + (tot ? 100 * cnt[j] / tot : 0) + '%' })), h('span', null, cnt[j] + ' · ' + pct(cnt[j], tot)))),
       h('div', { class: 'who' },
@@ -724,7 +738,7 @@ function clientRace(d) {
   show(topbar(() => { clientLeave(); home(); }, C.name),
     h('div', { class: 'row', style: 'justify-content:space-between' }, chip, h('b', { style: 'font-size:20px' }, d.pos + ' / ' + d.total)),
     h('div', { class: 'dots', style: 'margin-top:10px' }, Array.from({ length: d.total }, (x, i) => h('span', { class: 'dot' + (i < d.pos ? ' on' : '') }))),
-    h('div', { class: 'prompt' }, d.prompt),
+    promptBox('prompt', d.pc || { q: d.prompt }),
     d.team ? h('p', { class: 'muted', style: 'margin:0 0 10px' }, 'Hast du die richtige Antwort? Dann tippe sie an. Sonst sag es deinem Team: ' + d.mates.join(', ')) : null,
     h('div', { class: 'terms' }, btns));
 }
@@ -737,7 +751,7 @@ function clientKq(d) {
   } }, h('span', { class: 'sh' }, SHAPES[i]), h('span', null, o)));
   show(topbar(() => { clientLeave(); home(); }, C.name),
     h('div', { class: 'kmeta' }, h('span', null, 'Frage ' + (d.i + 1) + ' / ' + d.n)),
-    h('div', { class: 'tbar' }, bar), h('div', { class: 'kq' }, d.prompt), h('div', { class: 'kgrid' }, tiles));
+    h('div', { class: 'tbar' }, bar), promptBox('kq', { q: d.prompt, img: d.img, m: d.m }), h('div', { class: 'kgrid' }, tiles));
   C.kTimer = setInterval(() => { const l = Math.max(0, end - Date.now()); bar.style.width = (100 * l / d.dur) + '%'; if (!l) { clearInterval(C.kTimer); tiles.forEach(b => b.disabled = true); } }, 100);
 }
 function clientKres(d) {

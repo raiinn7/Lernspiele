@@ -46,6 +46,8 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .mc.done{cursor:default;color:#fff;border:0}
 .mc.done.q{font-size:15px}.mc.done.a{font-size:21px;font-weight:800}
 .mc.gone{visibility:hidden}
+.mpic{position:relative;display:inline-block;line-height:0;max-width:100%}.mpic img{display:block;height:110px;width:auto;max-width:100%;border-radius:6px;background:#fff}.board.big .mpic img{height:140px}
+.mmark{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#f2a900;border:2px solid #fff;box-shadow:0 0 0 2px #b77a00}
 .tag{font-size:11px;font-weight:700;color:var(--muted)}
 .board.big .mc{min-height:150px}.board.big .mc.up.q,.board.big .mc.done.q{font-size:19px}.board.big .mc.up.a,.board.big .mc.done.a{font-size:26px}.board.big .tag{font-size:13px}
 .win{text-align:center;padding:24px}
@@ -63,7 +65,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script>
 'use strict';
 {
-const VERSION = 'V1';
+const VERSION = 'V2';
 const TEAMS = [['Fuchs', '🦊', '#d9661f'], ['Eule', '🦉', '#7048b8'], ['Frosch', '🐸', '#2b8a3e'], ['Delfin', '🐬', '#1c6fc4'], ['Biene', '🐝', '#a37900'], ['Igel', '🦔', '#8d5e43']];
 const app = document.getElementById('app');
 function h(tag, props, ...kids) {
@@ -131,9 +133,12 @@ function setup() {
 }
 
 /* ---------- Spiel ---------- */
+// Kartenseite: Begriff, Erklärung oder Bild mit Markierung
+function face(card, k) { if (k === 'a') return card.a; const I = card.img && window.IMGS && IMGS[card.img]; if (!I) return card.q;
+  return h('div', { class: 'mpic' }, h('img', { src: I.src, alt: card.q }), h('span', { class: 'mmark', style: `left:${100 * card.m[0] / I.w}%;top:${100 * card.m[1] / I.h}%` })); }
 let G = null;
 function start() {
-  const pick = shuffle(ids()).slice(0, O.pairs);
+  const seenA = new Set(); const pick = shuffle(ids()).filter(i => !seenA.has(O.set.cards[i].a) && seenA.add(O.set.cards[i].a)).slice(0, O.pairs);
   const deck = shuffle(pick.flatMap(id => [{ id, k: 'a' }, { id, k: 'q' }])).map((c, i) => ({ ...c, i, up: false, done: false, by: null }));
   G = { deck, open: [], busy: false, moves: 0, found: 0, total: pick.length, start: Date.now(), timer: null,
     teams: O.mode === 'class' ? TEAMS.slice(0, O.teams).map(t => ({ name: 'Team ' + t[0], emoji: t[1], color: t[2], pts: 0 })) : null, turn: 0 };
@@ -168,8 +173,8 @@ function render() {
   const turnTxt = G.teams ? h('div', { class: 'stat', style: 'color:' + G.teams[G.turn].color }, G.teams[G.turn].emoji + ' ' + G.teams[G.turn].name + ' ist dran') : null;
   const board = h('div', { class: 'board' + (G.teams ? ' big' : ''), style: 'grid-template-columns:repeat(' + cols(n) + ',minmax(0,1fr))' }, G.deck.map(c => {
     const card = S.cards[c.id];
-    if (c.done) return h('div', { class: 'mc done ' + c.k, style: 'background:' + c.by }, c.k === 'a' ? card.a : card.q);
-    if (c.up) return h('div', { class: 'mc up ' + c.k }, h('span', { class: 'tag' }, c.k === 'a' ? 'Begriff' : 'Erklärung'), c.k === 'a' ? card.a : card.q);
+    if (c.done) return h('div', { class: 'mc done ' + c.k, style: 'background:' + c.by }, face(card, c.k));
+    if (c.up) return h('div', { class: 'mc up ' + c.k }, h('span', { class: 'tag' }, c.k === 'a' ? 'Begriff' : card.img ? 'Bild' : 'Erklärung'), face(card, c.k));
     return h('button', { class: 'mc down', 'aria-label': 'Karte aufdecken', onclick: () => flip(c) }, '?');
   }));
   show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { clearInterval(G.timer); setup(); } }, '← Einstellungen'), h('span', { class: 'ttl' }, S.title)),

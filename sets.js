@@ -1,5 +1,13 @@
 // Fragensätze für alle Lernspiele.
-// Jede Karte: t = Thema, q = Frage/Erklärung, a = Antwort/Begriff (Antworten innerhalb eines Satzes eindeutig).
+// Jede Karte: t = Thema, q = Frage/Erklärung, a = Antwort/Begriff.
+// Optional: g = Gruppe für passende Ablenker, img/m = Bildfrage mit Markierung.
+// Gleiche Antworten dürfen mehrmals vorkommen (z. B. Bild- und Textfrage zur Leber); pro Runde kommt jede Antwort nur einmal.
+// Bilder für Bildfragen: Karte mit img (Schlüssel) und m (Markierung in Bildpixeln)
+window.IMGS = {
+  organe: { src: 'img/organe.png', w: 890, h: 1100 },
+  haut: { src: 'img/haut.png', w: 802, h: 897 },
+};
+
 window.SETS = [
   {
     id: 'nt-k1',
@@ -57,16 +65,27 @@ window.SETS = [
     cards: [
     { t: 'org', q: 'Ein Körperteil aus verschiedenen Geweben, das eine bestimmte Aufgabe im Körper erfüllt.', a: 'Organ' },
     { t: 'org', q: 'Unser grösstes Organ: etwa 2 m² gross und rund 10 kg schwer.', a: 'Haut' },
-    { t: 'org', q: 'Die äusserste Hautschicht: die Grenze zwischen dir und der Umwelt.', a: 'Oberhaut' },
-    { t: 'org', q: 'In dieser Hautschicht liegen Tastkörperchen, Wärme- und Kältekörperchen.', a: 'Lederhaut' },
-    { t: 'org', q: 'Die dickste Hautschicht: Hier wird Fett eingelagert.', a: 'Unterhaut' },
-    { t: 'org', q: 'Zuäusserst in der Oberhaut: abgestorbene, verhornte Hautzellen.', a: 'Hornschicht' },
+    { t: 'org', q: 'Die äusserste Hautschicht: die Grenze zwischen dir und der Umwelt.', a: 'Oberhaut', g: 'schicht' },
+    { t: 'org', q: 'In dieser Hautschicht liegen Tastkörperchen, Wärme- und Kältekörperchen.', a: 'Lederhaut', g: 'schicht' },
+    { t: 'org', q: 'Die dickste Hautschicht: Hier wird Fett eingelagert.', a: 'Unterhaut', g: 'schicht' },
+    { t: 'org', q: 'Zuäusserst in der Oberhaut: abgestorbene, verhornte Hautzellen.', a: 'Hornschicht', g: 'schicht' },
     { t: 'org', q: 'Durch sie nehmen wir Druck und Berührungen wahr.', a: 'Tastkörperchen' },
     { t: 'org', q: 'Die Ausgänge der Schweissdrüsen: etwa 100 auf einem Quadratzentimeter Haut.', a: 'Poren' },
     { t: 'org', q: 'Er kühlt die Hautoberfläche, wenn er verdunstet.', a: 'Schweiss' },
     { t: 'org', q: 'Das Muster der Hautleisten an den Fingerspitzen – bei jedem Menschen anders.', a: 'Fingerabdruck' },
     { t: 'org', q: 'In diesem Organ werden die Speisen nach dem Schlucken verdaut, bevor sie in den Darm kommen.', a: 'Magen' },
     { t: 'org', q: 'Diese Steuerzentrale lenkt auch alle Bewegungen deines Körpers.', a: 'Gehirn' },
+    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Gehirn', g: 'organ', img: 'organe', m: [400, 110] },
+    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Lunge', g: 'organ', img: 'organe', m: [333, 407] },
+    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Herz', g: 'organ', img: 'organe', m: [413, 499] },
+    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Leber', g: 'organ', img: 'organe', m: [313, 577] },
+    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Nieren', g: 'organ', img: 'organe', m: [335, 645] },
+    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Magen', g: 'organ', img: 'organe', m: [470, 577] },
+    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Dickdarm', g: 'organ', img: 'organe', m: [505, 701] },
+    { t: 'org', q: 'Welches Organ ist markiert?', a: 'Dünndarm', g: 'organ', img: 'organe', m: [450, 785] },
+    { t: 'org', q: 'Welche Hautschicht ist markiert?', a: 'Oberhaut', g: 'schicht', img: 'haut', m: [200, 270] },
+    { t: 'org', q: 'Welche Hautschicht ist markiert?', a: 'Lederhaut', g: 'schicht', img: 'haut', m: [480, 470] },
+    { t: 'org', q: 'Welche Hautschicht ist markiert?', a: 'Unterhaut', g: 'schicht', img: 'haut', m: [300, 660] },
     { t: 'bew', q: 'Sie stützen den Körper und geben ihm Stabilität.', a: 'Knochen' },
     { t: 'bew', q: 'Alle Knochen zusammen bilden dieses stabile Gerüst.', a: 'Skelett' },
     { t: 'bew', q: 'Eine bewegliche Verbindung zwischen zwei Knochen.', a: 'Gelenk' },
