@@ -100,12 +100,12 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V6';
+const VERSION = 'V7';
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
 const MAXPOS = 1;                 // Fahne bei ±1 = gewonnen
-const DRAW = 0.3;                 // Mitte-Zone (±30 %): steht die Fahne bei Zeitende hier, ist es unentschieden
+const DRAW = 0.25;                // Mitte-Zone: bei Zeitende braucht ein Team mind. 25 % des Vorsprungs für den Sofort-Sieg, sonst unentschieden
 
 /* ---------- Hilfen ---------- */
 const app = document.getElementById('app');
@@ -392,7 +392,7 @@ function startGame() {
   const arena = h('div', { class: 'arena', html: arenaSVG() });
   const cd = h('div', { class: 'countdown' }, '3'); arena.append(cd);
   show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { if (G.running) endGame(null); } }, '⏹ Spiel beenden'), h('span', { class: 'ttl' }, 'Tauziehen · Code ' + H.code)),
-    hud, arena, h('p', { class: 'muted', style: 'text-align:center;margin:8px 0 0;font-size:15px' }, '🏁 Sofort-Sieg: Fahne über die weisse Linie (' + G.need + ' richtige Antworten Vorsprung pro Person). ⏱️ Bei Zeitende gewinnt nur, wer ausserhalb der gelben Zone liegt.'), h('div', { class: 'feed' }, h('span', { id: 'feedL', style: 'color:var(--L);font-weight:700' }), h('span', { id: 'feedR', style: 'color:var(--R);font-weight:700' })));
+    hud, arena, h('p', { class: 'muted', style: 'text-align:center;margin:8px 0 0;font-size:15px' }, '🏁 Sofort-Sieg: Fahne über die weisse Linie (' + G.need + ' richtige Antworten Vorsprung pro Person). ⏱️ Bei Zeitende gewinnt nur, wer mindestens ' + Math.round(G.need * DRAW * 10) / 10 + ' Vorsprung pro Person hat (ausserhalb der gelben Zone).'), h('div', { class: 'feed' }, h('span', { id: 'feedL', style: 'color:var(--L);font-weight:700' }), h('span', { id: 'feedR', style: 'color:var(--R);font-weight:700' })));
   H.players.forEach(p => p.online && send(p, { t: 'ready', ...teamInfo(p) }));
   let n = 3; const t = setInterval(() => {
     n--; if (n > 0) { cd.textContent = n; return; }
@@ -459,7 +459,7 @@ function sRetry() {
   if (S.joined) sStatus('🔌', 'Verbindung unterbrochen …', 'Ich verbinde dich neu. Lass diese Seite offen.');
 }
 function sTeam(d) { if (d.side) { S.side = d.side; S.fig = d.fig; S.team = d.team; } }
-function mini() { return h('div', { class: 'mini', title: 'Gelb = Unentschieden-Zone bei Zeitende' }, h('div', { class: 'half L' }), h('div', { class: 'half R' }), h('div', { class: 'zone' }), h('div', { class: 'mk', id: 'mk', style: 'left:' + (50 + S.pos * 50) + '%' })); }
+function mini() { return h('div', { class: 'mini', title: 'Gelb = Unentschieden-Zone bei Zeitende' }, h('div', { class: 'half L' }), h('div', { class: 'half R' }), h('div', { class: 'zone', style: 'left:' + (50 - DRAW * 50) + '%;width:' + (DRAW * 100) + '%' }), h('div', { class: 'mk', id: 'mk', style: 'left:' + (50 + S.pos * 50) + '%' })); }
 function sData(d) {
   if (!d || typeof d !== 'object') return;
   switch (d.t) {
