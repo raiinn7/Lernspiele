@@ -142,7 +142,7 @@ button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:di
 <script>window.Peer || document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script>
 'use strict';
-const VERSION = 'V14';
+const VERSION = 'V15';
 // Lehrperson = Seite unter /lehrer/ geöffnet (passwortgeschützt). Nur dann gibt es «Spiel leiten».
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
@@ -227,6 +227,7 @@ function fmtTime(ms) { const s = Math.round(ms / 1000); return Math.floor(s / 60
 
 /* ---------- Startseite ---------- */
 function home() {
+  if (!TEACHER) { location.href = '/' + location.search.replace(/([?&])(join|solo|code)=[^&]*&?/g, '$1').replace(/[?&]$/, ''); return; } // SuS: zurück zur Startseite der Lernspiele
   show(
     h('div', { class: 'top' }, h('a', { class: 'back', href: HOME, style: 'color:var(--acc);text-decoration:none;font-size:15px' }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, SET.title)),
     h('h1', null, 'Quiz Live'),
