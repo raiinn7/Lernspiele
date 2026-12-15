@@ -48,9 +48,22 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .fig .sweat{opacity:0;transition:opacity .3s}.fig.worried .sweat{opacity:1;animation:drip 1s infinite}
 @keyframes drip{0%{transform:translateY(0);opacity:1}100%{transform:translateY(14px);opacity:0}}
 .fig .m-happy,.fig .m-sad{display:none}.fig.win .m-strain,.fig.lose .m-strain{display:none}.fig.win .m-happy{display:inline}.fig.lose .m-sad{display:inline}
-.fig.win .jump{animation:jump .6s ease-in-out infinite}@keyframes jump{50%{transform:translateY(-22px)}}
-.fig{transition:transform .9s ease-in;transform-box:fill-box;transform-origin:50% 100%}.fig.lose{transform:translate(70px,14px) rotate(14deg)} /* Verlierer rutscht in den Schlamm */
-.fig .mud{opacity:0;transition:opacity .6s .5s}.fig.lose .mud{opacity:1}
+.jump{transform-box:fill-box;transform-origin:50% 100%}.arms-siu{opacity:0}
+/* Sieger: «Siuuu»-Jubel – hochspringen, in der Luft umdrehen, landen, Arme nach unten ausbreiten */
+.fig.win .jump{animation:siu 1.3s ease-in-out .2s forwards}
+@keyframes siu{0%{transform:none}30%{transform:translateY(-120px)}50%{transform:translateY(-135px) scaleX(-1)}78%{transform:translateY(0) scaleX(-1)}86%{transform:translateY(10px) scaleX(-1.05)}100%{transform:scaleX(-1)}}
+.fig.win .arms-pull{animation:fadeo .1s .3s forwards}.fig.win .arms-siu{animation:fadei .15s .95s forwards}.fig.win .lean{transform:rotate(14deg)}
+@keyframes fadeo{to{opacity:0}}@keyframes fadei{to{opacity:1}}
+.siu{position:absolute;top:30%;font-size:46px;font-weight:900;color:#fff;background:#e03131;border-radius:18px;padding:6px 22px;transform:scale(0) rotate(-8deg);animation:siupop .4s 1.35s forwards;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap}
+@keyframes siupop{to{transform:scale(1) rotate(-8deg)}}
+.rope{transition:transform .6s ease-in,opacity .6s}.rope.drop{transform:translateY(125px);opacity:.75}
+.fig{transform-box:fill-box;transform-origin:50% 100%}
+/* Verlierer fliegt im Bogen kopfüber in die Schlammpfütze */
+.fig.lose{animation:fly 1.4s cubic-bezier(.4,0,.6,1) .25s forwards}
+@keyframes fly{0%{transform:none}35%{transform:translate(30px,-170px) rotate(45deg)}75%{transform:translate(55px,-12px) rotate(100deg)}88%{transform:translate(50px,10px) rotate(94deg)}100%{transform:translate(50px,6px) rotate(96deg)}}
+.mudfront{opacity:0}.arena.splashed .mudfront{animation:fadei .2s 1.35s forwards}
+.arena.splashed .mudblob{animation:blob .7s 1.35s ease-out forwards}@keyframes blob{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+.fig .mud{opacity:0;transition:opacity .4s 1.5s}.fig.lose .mud{opacity:1}
 .rope{animation:none}.rope.shake{animation:ropeShake .3s}@keyframes ropeShake{25%{transform:translateY(-3px)}75%{transform:translateY(3px)}}
 .countdown{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:180px;font-weight:900;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.35)}
 .banner{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:#fff;border-radius:14px;padding:10px 26px;font-size:34px;font-weight:900;box-shadow:0 8px 30px rgba(0,0,0,.18);white-space:nowrap}
@@ -86,7 +99,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V2';
+const VERSION = 'V3';
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -150,9 +163,11 @@ function figure(kind) {
   <g class="lean">${extra}
     <ellipse cx="-86" cy="22" rx="46" ry="60" fill="${c}" stroke="${d}" stroke-width="3" transform="rotate(-18 -86 22)"/>
     <ellipse cx="-80" cy="30" rx="28" ry="40" fill="${b}" transform="rotate(-18 -80 30)"/>
-    <path d="M-62 -8 Q-30 -14 -4 -2" stroke="${d}" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <g class="arms-pull"><path d="M-62 -8 Q-30 -14 -4 -2" stroke="${d}" stroke-width="14" fill="none" stroke-linecap="round"/>
     <path d="M-70 8 Q-34 10 -4 4" stroke="${c}" stroke-width="14" fill="none" stroke-linecap="round"/>
-    <circle cx="0" cy="0" r="10" fill="${feet === d ? c : d}" stroke="${d}" stroke-width="2"/>
+    <circle cx="0" cy="0" r="10" fill="${feet === d ? c : d}" stroke="${d}" stroke-width="2"/></g>
+    <g class="arms-siu"><path d="M-62 -6 Q-36 14 -18 44" stroke="${d}" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="-18" cy="46" r="10" fill="${feet === d ? c : d}" stroke="${d}" stroke-width="2"/>
+    <path d="M-104 -2 Q-134 18 -150 46" stroke="${c}" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="-150" cy="48" r="10" fill="${feet === d ? c : d}" stroke="${d}" stroke-width="2"/></g>
     <g class="headg">${ears}${head}${face}${eye(e1)}${eye(e2)}${mouth}
       <path class="sweat" d="M${hx - 34} ${hy - 20} q6 10 0 14 q-6 -4 0 -14Z" fill="#74c0fc"/></g>
     <g class="mud"><ellipse cx="-80" cy="60" rx="30" ry="12" fill="#6b4423" opacity=".85"/><circle cx="-104" cy="-40" r="8" fill="#6b4423"/><circle cx="-70" cy="-90" r="6" fill="#6b4423"/><circle cx="-50" cy="20" r="7" fill="#6b4423"/></g>
@@ -186,11 +201,13 @@ function mathTask(ops, lv) {
 
 /* ======================= LEHRPERSON ======================= */
 const H = { peer: null, code: '', players: new Map(), phase: 'setup', cfg: null, game: null, kicked: new Set() };
-const CFG0 = { src: 'set', topics: null, ops: ['+', '−', '·', ':'], lv: 1, mins: 3, cool: 3, figL: 'baer', figR: 'pinguin' };
+const CFG0 = { src: 'set', topics: null, ops: ['+', '−', '·', ':'], lv: 1, mins: 3, cool: 4, need: 10, figL: 'baer', figR: 'pinguin' };
 function teamName(side) { return 'Team ' + FIGS[H.cfg['fig' + side]].name; }
 
 function setup() {
   H.cfg = Object.assign({}, CFG0, local('tauziehen-cfg') || {});
+  if (![2, 4, 6, 8, 10].includes(H.cfg.cool)) H.cfg.cool = 4;
+  if (![5, 8, 10, 15].includes(H.cfg.need)) H.cfg.need = 10;
   if (!H.cfg.topics || !H.cfg.topics.every(t => SET.topics[t])) H.cfg.topics = Object.keys(SET.topics);
   const C = H.cfg, save = () => local('tauziehen-cfg', C), re = () => { save(); setup(); };
   const setSel = h('select', { class: 'sel' }, window.SETS.map(x => h('option', { value: x.id, selected: x === SET }, x.title)));
@@ -215,8 +232,10 @@ function setup() {
             h('div', { class: 'row', style: 'margin-top:6px' }, h('b', null, 'Stufe:'), (() => { const s = h('select', { class: 'sel' }, Object.entries(MATH_LV).map(([k, v]) => h('option', { value: k, selected: +k === C.lv }, v))); s.onchange = () => { C.lv = +s.value; save(); }; return s; })()),
             !ok ? h('p', { class: 'err' }, 'Wähle mindestens eine Rechenart.') : null],
         h('div', { class: 'row', style: 'margin-top:14px' }, h('b', null, 'Spielzeit:'), (() => { const s = h('select', { class: 'sel' }, [1, 2, 3, 4, 5].map(m => h('option', { value: m, selected: m === C.mins }, m + (m === 1 ? ' Minute' : ' Minuten')))); s.onchange = () => { C.mins = +s.value; save(); }; return s; })()),
-        h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Wartezeit nach falscher Antwort:'), (() => { const s = h('select', { class: 'sel' }, [2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => h('option', { value: v, selected: v === C.cool }, v + ' Sekunden'))); s.onchange = () => { C.cool = +s.value; save(); }; return s; })()),
-        h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, 'Wer falsch antwortet, muss kurz warten. So lohnt sich blindes Raten nicht.')),
+        h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Wartezeit nach falscher Antwort:'), (() => { const s = h('select', { class: 'sel' }, [2, 4, 6, 8, 10].map(v => h('option', { value: v, selected: v === C.cool }, v + ' Sekunden'))); s.onchange = () => { C.cool = +s.value; save(); }; return s; })()),
+        h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, 'Wer falsch antwortet, muss kurz warten. So lohnt sich blindes Raten nicht.'),
+        h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Vorsprung zum Sieg:'), (() => { const s = h('select', { class: 'sel' }, [[5, 'kurzes Seil'], [8, 'mittel'], [10, 'normal'], [15, 'langes Seil']].map(([v, t]) => h('option', { value: v, selected: v === C.need }, v + ' richtige pro Person (' + t + ')'))); s.onchange = () => { C.need = +s.value; save(); }; return s; })()),
+        h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, 'So viele richtige Antworten muss ein Team pro Person mehr haben als das andere, damit die Fahne über die Linie geht. Serien (🔥) zählen mehr. Sonst gewinnt bei Zeitende, wer vorne liegt.')),
       h('div', { class: 'card' }, h('h2', null, 'Figuren'),
         h('p', { class: 'muted', style: 'margin:0 0 6px' }, 'Linkes Team (blau)'), figPick('L'),
         h('p', { class: 'muted', style: 'margin:14px 0 6px' }, 'Rechtes Team (orange)'), figPick('R'))),
@@ -301,14 +320,17 @@ function qMsg(p) { const G = H.game; return { t: 'q', q: p.q.q, opts: p.q.opts, 
 function answer(p, d) {
   const G = H.game; if (H.phase !== 'game' || !G || !G.running || !p.q || d.seq !== p.seq) return;
   const ok = p.q.opts[d.i] === p.q.a, right = p.q.a;
+  let mult = 1;
   if (ok) {
-    p.right++; const n = Math.max(1, players(p.side).length);
-    G.pos += (p.side === 'L' ? -1 : 1) * G.step / n; // Schritt geteilt durch Teamgrösse: ungleich grosse Teams sind fair
+    p.right++; p.streak = (p.streak || 0) + 1;
+    mult = Math.min(2, 1 + 0.2 * Math.max(0, p.streak - 2)); // Serie: 3. richtige 1,2×, 4. 1,4× … bis 2×
+    const n = Math.max(1, players(p.side).length);
+    G.pos += (p.side === 'L' ? -1 : 1) * mult * G.step / n; // Schritt geteilt durch Teamgrösse: ungleich grosse Teams sind fair
     G.pos = Math.max(-MAXPOS, Math.min(MAXPOS, G.pos)); G.pulls[p.side]++;
-    G.feed[p.side] = p.name + ' zieht! 💪'; tug(p.side);
-  } else p.wrong++;
+    G.feed[p.side] = p.name + (mult > 1 ? ' zieht ' + String(mult.toFixed(1)).replace('.', ',') + '× 🔥' : ' zieht! 💪'); tug(p.side);
+  } else { p.wrong++; p.streak = 0; }
   const cool = ok ? 0 : (H.cfg.cool || 3); // Wartezeit nach falscher Antwort
-  send(p, { t: 'res', ok, right, pos: G.pos, cool });
+  send(p, { t: 'res', ok, right, pos: G.pos, cool, streak: p.streak || 0, mult });
   nextQ(p);
   setTimeout(() => { if (H.phase === 'game' && H.game === G && G.running) send(p, qMsg(p)); }, ok ? 500 : cool * 1000);
   drawArena();
@@ -331,7 +353,10 @@ function arenaSVG() {
       <path d="M${CX - 4} ${ROPE_Y + 4} L${CX - 4} ${ROPE_Y + 60} L${CX + 34} ${ROPE_Y + 46} L${CX - 4} ${ROPE_Y + 30}" fill="#e03131" stroke="#a51111" stroke-width="2"/><circle cx="${CX}" cy="${ROPE_Y}" r="10" fill="#e03131"/></g>
     <g transform="translate(${CX - DIST} ${ROPE_Y})"><g class="fig" id="figL"><g class="jump">${figure(L)}</g></g></g>
     <g transform="translate(${CX + DIST} ${ROPE_Y}) scale(-1 1)"><g class="fig" id="figR"><g class="jump">${figure(R)}</g></g></g>
-  </g></svg>`;
+  </g>
+  <g class="mudfront"><path d="M${CX - 150} 376 Q${CX} 420 ${CX + 150} 376 Q${CX} 398 ${CX - 150} 376Z" fill="#6b4423"/><ellipse cx="${CX}" cy="392" rx="140" ry="14" fill="#7a5230"/></g>
+  ${[[-60, -90], [-20, -120], [30, -110], [70, -80], [-90, -50], [100, -40]].map(([dx, dy], i) => `<circle class="mudblob" cx="${CX + (i - 2.5) * 30}" cy="370" r="${9 + (i % 3) * 3}" fill="#6b4423" opacity="0" style="--dx:${dx}px;--dy:${dy}px"/>`).join('')}
+  </svg>`;
 }
 function tug(side) {
   const f = document.getElementById('fig' + side), r = document.getElementById('rope');
@@ -348,9 +373,9 @@ function drawArena() {
 function startGame() {
   if (!(players('L').length && players('R').length)) return;
   H.phase = 'game'; H.render = null;
-  H.players.forEach(p => { p.right = 0; p.wrong = 0; p.q = null; p.deck = []; });
+  H.players.forEach(p => { p.right = 0; p.wrong = 0; p.streak = 0; p.q = null; p.deck = []; });
   // Schrittgrösse: Wenn ein Team alles richtig hat (ca. 1 Antwort / 4 s pro Person), dauert ein Sieg rund 40 Sekunden
-  const G = H.game = { pos: 0, step: 0.1, left: H.cfg.mins * 60, running: false, pulls: { L: 0, R: 0 }, feed: {}, timer: null };
+  const G = H.game = { pos: 0, step: 1 / (H.cfg.need || 10), left: H.cfg.mins * 60, running: false, pulls: { L: 0, R: 0 }, feed: {}, timer: null };
   const hud = h('div', { class: 'hud' },
     h('div', { class: 'tn L', style: 'color:var(--L)' }, teamName('L'), h('small', { id: 'cntL' }, '0 richtige')),
     h('div', { class: 'clock', id: 'clock' }, fmt(G.left)),
@@ -382,6 +407,8 @@ function endGame(winner) {
     const lose = winner === 'L' ? 'R' : 'L';
     document.getElementById('fig' + winner)?.classList.add('win'); document.getElementById('fig' + lose)?.classList.add('lose');
     document.getElementById('fig' + lose)?.classList.remove('worried');
+    document.getElementById('rope')?.classList.add('drop');
+    const ar = document.querySelector('.arena'); if (ar) { ar.classList.add('splashed'); ar.append(h('div', { class: 'siu', style: winner === 'L' ? 'left:24%' : 'right:24%' }, 'SIUUUU! 🙌')); }
   }
   drawArena();
   const arena = document.querySelector('.arena');
@@ -435,7 +462,7 @@ function sData(d) {
     case 'res': {
       S.pos = d.pos; const m = document.getElementById('mk'); if (m) m.style.left = (50 + S.pos * 50) + '%';
       document.querySelectorAll('.opts button').forEach(b => { b.disabled = true; if (b.textContent === d.right) b.classList.add('ok'); else if (b.dataset.picked) b.classList.add('bad'); });
-      const fb = document.getElementById('fb'); if (fb) { fb.textContent = d.ok ? '✅ Richtig – ihr zieht!' : '❌ Falsch – richtig war «' + d.right + '»'; fb.style.color = d.ok ? 'var(--ok)' : 'var(--bad)'; }
+      const fb = document.getElementById('fb'); if (fb) { fb.textContent = d.ok ? '✅ Richtig – ihr zieht!' + (d.mult > 1 ? ' 🔥 ' + d.streak + 'er-Serie: ' + String(d.mult.toFixed(1)).replace('.', ',') + '× Kraft!' : d.streak === 2 ? ' Noch 1 richtige für die 🔥 Serie!' : '') : '❌ Falsch – richtig war «' + d.right + '»'; fb.style.color = d.ok ? 'var(--ok)' : 'var(--bad)'; }
       if (!d.ok && d.cool) { // Wartezeit sichtbar herunterzählen
         const box = h('div', { class: 'cool' }, h('div', { class: 'cnum' }), h('div', null, 'Kurz warten … dann geht’s weiter'), h('div', { class: 'cbar' }, h('i', { style: 'animation-duration:' + d.cool + 's' })));
         app.append(box); const end = Date.now() + d.cool * 1000, num = box.querySelector('.cnum');
