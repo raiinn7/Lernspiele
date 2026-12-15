@@ -72,6 +72,8 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opts button{background:#fff;border:2px solid var(--line);border-radius:12px;padding:16px;font-size:21px;font-weight:700;min-height:70px}
 .opts button:hover:not(:disabled){border-color:var(--acc)}
+.cool{text-align:center;background:#fff4e6;border:2px solid #ffa94d;border-radius:14px;padding:12px;margin-top:10px;font-weight:700;color:#a14d00}.cool .cnum{font-size:40px;font-weight:900}
+.cbar{height:10px;background:#ffe8cc;border-radius:5px;overflow:hidden;margin-top:8px}.cbar i{display:block;height:100%;background:#fd7e14;animation:cbar linear forwards}@keyframes cbar{from{width:100%}to{width:0}}
 .opts button.ok{background:var(--okbg);border-color:var(--ok)}.opts button.bad{background:var(--badbg);border-color:var(--bad)}
 .splash{max-width:640px;margin:40px auto;text-align:center}.splash .emo{font-size:64px}
 .foot{margin-top:22px;font-size:13px;color:var(--muted)}
@@ -84,7 +86,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V1';
+const VERSION = 'V2';
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -184,7 +186,7 @@ function mathTask(ops, lv) {
 
 /* ======================= LEHRPERSON ======================= */
 const H = { peer: null, code: '', players: new Map(), phase: 'setup', cfg: null, game: null, kicked: new Set() };
-const CFG0 = { src: 'set', topics: null, ops: ['+', '−', '·', ':'], lv: 1, mins: 3, figL: 'baer', figR: 'pinguin' };
+const CFG0 = { src: 'set', topics: null, ops: ['+', '−', '·', ':'], lv: 1, mins: 3, cool: 3, figL: 'baer', figR: 'pinguin' };
 function teamName(side) { return 'Team ' + FIGS[H.cfg['fig' + side]].name; }
 
 function setup() {
@@ -212,7 +214,9 @@ function setup() {
           : [h('div', { class: 'ops' }, [['+', 'Plus'], ['−', 'Minus'], ['·', 'Mal'], [':', 'Geteilt']].map(([o, t]) => h('label', null, h('input', { type: 'checkbox', checked: C.ops.includes(o), onchange: e => { C.ops = e.target.checked ? [...C.ops, o] : C.ops.filter(x => x !== o); re(); } }), o + ' ' + t))),
             h('div', { class: 'row', style: 'margin-top:6px' }, h('b', null, 'Stufe:'), (() => { const s = h('select', { class: 'sel' }, Object.entries(MATH_LV).map(([k, v]) => h('option', { value: k, selected: +k === C.lv }, v))); s.onchange = () => { C.lv = +s.value; save(); }; return s; })()),
             !ok ? h('p', { class: 'err' }, 'Wähle mindestens eine Rechenart.') : null],
-        h('div', { class: 'row', style: 'margin-top:14px' }, h('b', null, 'Spielzeit:'), (() => { const s = h('select', { class: 'sel' }, [1, 2, 3, 4, 5].map(m => h('option', { value: m, selected: m === C.mins }, m + (m === 1 ? ' Minute' : ' Minuten')))); s.onchange = () => { C.mins = +s.value; save(); }; return s; })())),
+        h('div', { class: 'row', style: 'margin-top:14px' }, h('b', null, 'Spielzeit:'), (() => { const s = h('select', { class: 'sel' }, [1, 2, 3, 4, 5].map(m => h('option', { value: m, selected: m === C.mins }, m + (m === 1 ? ' Minute' : ' Minuten')))); s.onchange = () => { C.mins = +s.value; save(); }; return s; })()),
+        h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Wartezeit nach falscher Antwort:'), (() => { const s = h('select', { class: 'sel' }, [2, 3, 4, 5, 6, 7, 8, 9, 10].map(v => h('option', { value: v, selected: v === C.cool }, v + ' Sekunden'))); s.onchange = () => { C.cool = +s.value; save(); }; return s; })()),
+        h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, 'Wer falsch antwortet, muss kurz warten. So lohnt sich blindes Raten nicht.')),
       h('div', { class: 'card' }, h('h2', null, 'Figuren'),
         h('p', { class: 'muted', style: 'margin:0 0 6px' }, 'Linkes Team (blau)'), figPick('L'),
         h('p', { class: 'muted', style: 'margin:14px 0 6px' }, 'Rechtes Team (orange)'), figPick('R'))),
@@ -303,9 +307,10 @@ function answer(p, d) {
     G.pos = Math.max(-MAXPOS, Math.min(MAXPOS, G.pos)); G.pulls[p.side]++;
     G.feed[p.side] = p.name + ' zieht! 💪'; tug(p.side);
   } else p.wrong++;
-  send(p, { t: 'res', ok, right, pos: G.pos });
+  const cool = ok ? 0 : (H.cfg.cool || 3); // Wartezeit nach falscher Antwort
+  send(p, { t: 'res', ok, right, pos: G.pos, cool });
   nextQ(p);
-  setTimeout(() => { if (H.phase === 'game' && H.game === G && G.running) send(p, qMsg(p)); }, ok ? 500 : 1500);
+  setTimeout(() => { if (H.phase === 'game' && H.game === G && G.running) send(p, qMsg(p)); }, ok ? 500 : cool * 1000);
   drawArena();
   if (Math.abs(G.pos) >= MAXPOS) endGame(G.pos < 0 ? 'L' : 'R');
 }
@@ -431,6 +436,11 @@ function sData(d) {
       S.pos = d.pos; const m = document.getElementById('mk'); if (m) m.style.left = (50 + S.pos * 50) + '%';
       document.querySelectorAll('.opts button').forEach(b => { b.disabled = true; if (b.textContent === d.right) b.classList.add('ok'); else if (b.dataset.picked) b.classList.add('bad'); });
       const fb = document.getElementById('fb'); if (fb) { fb.textContent = d.ok ? '✅ Richtig – ihr zieht!' : '❌ Falsch – richtig war «' + d.right + '»'; fb.style.color = d.ok ? 'var(--ok)' : 'var(--bad)'; }
+      if (!d.ok && d.cool) { // Wartezeit sichtbar herunterzählen
+        const box = h('div', { class: 'cool' }, h('div', { class: 'cnum' }), h('div', null, 'Kurz warten … dann geht’s weiter'), h('div', { class: 'cbar' }, h('i', { style: 'animation-duration:' + d.cool + 's' })));
+        app.append(box); const end = Date.now() + d.cool * 1000, num = box.querySelector('.cnum');
+        const tick = () => { const l = Math.ceil((end - Date.now()) / 1000); if (!box.isConnected || l <= 0) return; num.textContent = '⏳ ' + l; setTimeout(tick, 200); }; tick();
+      }
       return;
     }
     case 'end': {
