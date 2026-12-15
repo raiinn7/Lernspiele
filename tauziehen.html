@@ -99,7 +99,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V4';
+const VERSION = 'V5';
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -201,13 +201,13 @@ function mathTask(ops, lv) {
 
 /* ======================= LEHRPERSON ======================= */
 const H = { peer: null, code: '', players: new Map(), phase: 'setup', cfg: null, game: null, kicked: new Set() };
-const CFG0 = { src: 'set', topics: null, ops: ['+', '−', '·', ':'], lv: 1, mins: 3, cool: 4, need: 10, figL: 'baer', figR: 'pinguin' };
+const CFG0 = { src: 'set', topics: null, ops: ['+', '−', '·', ':'], lv: 1, mins: 3, cool: 4, need: 0, figL: 'baer', figR: 'pinguin' };
 function teamName(side) { return 'Team ' + FIGS[H.cfg['fig' + side]].name; }
 
 function setup() {
   H.cfg = Object.assign({}, CFG0, local('tauziehen-cfg') || {});
   if (![2, 4, 6, 8, 10].includes(H.cfg.cool)) H.cfg.cool = 4;
-  if (![5, 8, 10, 15].includes(H.cfg.need)) H.cfg.need = 10;
+  if (![0, 5, 8, 10, 15].includes(H.cfg.need)) H.cfg.need = 0;
   if (!H.cfg.topics || !H.cfg.topics.every(t => SET.topics[t])) H.cfg.topics = Object.keys(SET.topics);
   const C = H.cfg, save = () => local('tauziehen-cfg', C), re = () => { save(); setup(); };
   const setSel = h('select', { class: 'sel' }, window.SETS.map(x => h('option', { value: x.id, selected: x === SET }, x.title)));
@@ -234,8 +234,8 @@ function setup() {
         h('div', { class: 'row', style: 'margin-top:14px' }, h('b', null, 'Spielzeit:'), (() => { const s = h('select', { class: 'sel' }, [1, 2, 3, 4, 5].map(m => h('option', { value: m, selected: m === C.mins }, m + (m === 1 ? ' Minute' : ' Minuten')))); s.onchange = () => { C.mins = +s.value; save(); }; return s; })()),
         h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Wartezeit nach falscher Antwort:'), (() => { const s = h('select', { class: 'sel' }, [2, 4, 6, 8, 10].map(v => h('option', { value: v, selected: v === C.cool }, v + ' Sekunden'))); s.onchange = () => { C.cool = +s.value; save(); }; return s; })()),
         h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, 'Wer falsch antwortet, muss kurz warten. So lohnt sich blindes Raten nicht.'),
-        h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Vorsprung zum Sieg:'), (() => { const s = h('select', { class: 'sel' }, [[5, 'kurzes Seil'], [8, 'mittel'], [10, 'normal'], [15, 'langes Seil']].map(([v, t]) => h('option', { value: v, selected: v === C.need }, v + ' richtige pro Person (' + t + ')'))); s.onchange = () => { C.need = +s.value; save(); }; return s; })()),
-        h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, 'So viele richtige Antworten muss ein Team pro Person mehr haben als das andere, damit die Fahne über die Linie geht. Serien (🔥) zählen mehr. Sonst gewinnt bei Zeitende, wer vorne liegt.')),
+        h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Vorsprung zum Sieg:'), (() => { const s = h('select', { class: 'sel' }, [[0, 'automatisch nach Teamgrösse'], [5, '5 richtige pro Person (kurzes Seil)'], [8, '8 richtige pro Person'], [10, '10 richtige pro Person'], [15, '15 richtige pro Person (langes Seil)']].map(([v, t]) => h('option', { value: v, selected: v === C.need }, t))); s.onchange = () => { C.need = +s.value; save(); }; return s; })()),
+        h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, 'So viele richtige Antworten muss ein Team pro Person mehr haben als das andere, damit die Fahne über die Linie geht. Automatisch: 1 gegen 1 → 10, 2er-Teams → 9, 3er → 8, 4er–5er → 7, 6er–7er → 6, ab 8er-Teams → 5. Serien (🔥) zählen mehr. Sonst gewinnt bei Zeitende, wer vorne liegt.')),
       h('div', { class: 'card' }, h('h2', null, 'Figuren'),
         h('p', { class: 'muted', style: 'margin:0 0 6px' }, 'Linkes Team (blau)'), figPick('L'),
         h('p', { class: 'muted', style: 'margin:14px 0 6px' }, 'Rechtes Team (orange)'), figPick('R'))),
@@ -261,6 +261,9 @@ function uniqueName(n, cid) {
   if (!taken.has(n.toLowerCase())) return n;
   for (let i = 2; ; i++) if (!taken.has((n + ' ' + i).toLowerCase())) return n + ' ' + i;
 }
+// Vorsprung zum Sieg (richtige Antworten pro Person): automatisch nach Teamgrösse oder fest eingestellt
+function autoNeed(n) { return n <= 1 ? 10 : n === 2 ? 9 : n === 3 ? 8 : n <= 5 ? 7 : n <= 7 ? 6 : 5; }
+function needNow() { const n = Math.round((players('L').length + players('R').length) / 2); return H.cfg.need || autoNeed(n); }
 function smallerSide() { return players('L').length <= players('R').length ? 'L' : 'R'; }
 function hostData(conn, d) {
   if (!d || typeof d !== 'object') return;
@@ -303,7 +306,7 @@ function lobby() {
           h('button', { class: 'btn ghost', disabled: n < 2, onclick: () => { shuffle(players()).forEach((p, i) => { p.side = i % 2 ? 'R' : 'L'; send(p, { t: 'lobby', ...teamInfo(p) }); }); H.render(); } }, '🔀 Teams mischen'),
           h('button', { class: 'btn big', disabled: !ok, onclick: startGame }, 'Start!'))),
       h('div', { class: 'teams' }, col('L'), col('R')),
-      h('p', { class: 'muted' }, n + ' SuS dabei. Name antippen, um jemanden ins andere Team zu schieben.' + (!ok ? ' In jedem Team muss mindestens 1 Person sein.' : '')),
+      h('p', { class: 'muted' }, n + ' SuS dabei. Sofort-Sieg bei ' + needNow() + ' richtigen Antworten Vorsprung pro Person' + (H.cfg.need ? '' : ' (automatisch nach Teamgrösse)') + '. Name antippen, um jemanden ins andere Team zu schieben.' + (!ok ? ' In jedem Team muss mindestens 1 Person sein.' : '')),
       h('p', { class: 'foot' }, 'Lass dieses Fenster offen, solange gespielt wird. Tauziehen ' + VERSION + ' · Verbindung: ' + (NET.kind === 'ws' ? 'Vercel-Server' : 'PeerJS')));
   };
   H.render();
@@ -375,7 +378,7 @@ function startGame() {
   H.phase = 'game'; H.render = null;
   H.players.forEach(p => { p.right = 0; p.wrong = 0; p.streak = 0; p.q = null; p.deck = []; });
   // Schrittgrösse: Wenn ein Team alles richtig hat (ca. 1 Antwort / 4 s pro Person), dauert ein Sieg rund 40 Sekunden
-  const G = H.game = { pos: 0, step: 1 / (H.cfg.need || 10), left: H.cfg.mins * 60, running: false, pulls: { L: 0, R: 0 }, feed: {}, timer: null };
+  const G = H.game = { pos: 0, need: needNow(), step: 1 / needNow(), left: H.cfg.mins * 60, running: false, pulls: { L: 0, R: 0 }, feed: {}, timer: null };
   const hud = h('div', { class: 'hud' },
     h('div', { class: 'tn L', style: 'color:var(--L)' }, teamName('L'), h('small', { id: 'cntL' }, '0 richtige')),
     h('div', { class: 'clock', id: 'clock' }, fmt(G.left)),
