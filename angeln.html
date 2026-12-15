@@ -55,6 +55,8 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .catch .nm{font-size:28px;font-weight:900}.catch .w{font-size:40px;font-weight:900;color:#0b5e8a}
 .rar{display:inline-block;border-radius:8px;padding:3px 12px;font-size:16px;font-weight:900;color:#fff;letter-spacing:.03em}
 .catch.tA{border-color:#f76707}.catch.tS{border-color:#f59f00;box-shadow:0 0 0 6px rgba(245,159,0,.25);animation:glow 1s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 0 12px rgba(245,159,0,.1)}}
+.catchrow{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:center}.catchrow .catch{margin:0}@media (max-width:760px){.catchrow{grid-template-columns:1fr}}
+.catch.late{opacity:0;animation:cin .5s ease-out 1.3s forwards}@keyframes cin{from{opacity:0;transform:translateX(30px) scale(.9)}to{opacity:1;transform:none}}
 .board{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}@media (max-width:900px){.board{grid-template-columns:1fr}}
 .rk{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin-bottom:6px;font-size:21px;font-weight:700}
 .rk .pl{font-size:24px;text-align:center}.rk .v{color:#0b5e8a;font-variant-numeric:tabular-nums}.rk small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
@@ -101,7 +103,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V1';
+const VERSION = 'V2';
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -265,13 +267,41 @@ function scrQuestion(U, d) {
       I && d.m ? h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }), h('span', { class: 'pmark', style: `left:${100 * d.m[0] / I.w}%;top:${100 * d.m[1] / I.h}%` })) : null),
     h('div', { class: 'opts' }, d.opts.map((o, i) => h('button', { onclick: e => { e.currentTarget.dataset.picked = '1'; document.querySelectorAll('.opts button').forEach(b => b.disabled = true); U.onAnswer(i); } }, o))));
 }
+// Fang-Animation: Fisch wird aus dem Wasser gezogen und hängt dann an der Angel
+function catchSVG(f) {
+  const sc = 0.5 + f.rar * 0.05, W = 200 * sc, Hh = 100 * sc, mx = 186 * sc, my = 50 * sc; // Maul des Fisches = Ende der Schnur
+  const kt = 'keyTimes="0;.22;.62;1" dur="1.4s" fill="freeze"';
+  const drops = [[-22, -30], [-8, -44], [10, -38], [24, -26], [0, -52]].map(([dx, dy], i) =>
+    `<circle cx="520" cy="150" r="5" fill="#d0ebff" opacity="0"><animate attributeName="cx" values="520;${520 + dx * 2}" begin=".3s" dur=".6s" fill="freeze"/><animate attributeName="cy" values="150;${150 + dy};${165}" begin=".3s" dur=".6s" fill="freeze"/><animate attributeName="opacity" values="0;1;0" begin=".3s" dur=".6s" fill="freeze"/></circle>`).join('');
+  return lakeSVG('none').replace('</svg>', `
+    <ellipse cx="520" cy="152" rx="10" ry="3" fill="none" stroke="#fff" stroke-width="3" opacity="0"><animate attributeName="rx" values="10;70" begin=".25s" dur=".8s" fill="freeze"/><animate attributeName="opacity" values="0;.9;0" begin=".25s" dur=".8s" fill="freeze"/></ellipse>
+    ${drops}
+    <line x1="330" y1="10" x2="520" y2="152" stroke="#eee" stroke-width="1.8"><animate attributeName="x2" values="520;520;495;440" ${kt}/><animate attributeName="y2" values="152;172;105;40" ${kt}/></line>
+    <g><animateTransform attributeName="transform" type="translate" values="520 190;520 190;495 105;440 40" ${kt}/>
+      <g><animateTransform attributeName="transform" type="rotate" values="15;15;-55;-30" ${kt}/>
+        <g><animateTransform attributeName="transform" type="rotate" values="0;-6;6;-3;0" begin="1.4s" dur=".8s" fill="freeze"/>
+        <svg x="${-mx}" y="${-my}" width="${W}" height="${Hh}" viewBox="0 0 200 100" overflow="visible">${fishSVG(f.k).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</svg></g></g></g>
+    <path d="M0 152 h800 v148 h-800z" fill="#1f6f9e" opacity=".35" pointer-events="none"/>
+  </svg>`);
+}
 function scrCatch(U, r, again) {
   document.querySelectorAll('.opts button').forEach(b => { b.disabled = true; if (b.textContent === r.right) b.classList.add('ok'); else if (b.dataset.picked) b.classList.add('bad'); });
-  const card = r.ok
-    ? h('div', { class: 'catch' + (r.fish.rar === 6 ? ' tS' : r.fish.rar === 5 ? ' tA' : '') }, tierBadge(r.fish.rar), svgEl(fishSVG(r.fish.k)), h('div', { class: 'nm' }, (r.fish.rar === 6 ? '🎉 ' : '') + r.fish.n), h('div', { class: 'w' }, '+ ' + fmtKg(r.fish.kg)))
-    : h('div', { class: 'catch' }, svgEl(BOOT), h('div', { class: 'nm' }, 'Oh nein – nur ein alter Schuh!'), h('p', { class: 'muted' }, 'Richtig wäre «' + r.right + '» gewesen. Der Fisch ist entwischt.'));
-  const btn = h('button', { class: 'castbtn', disabled: !r.ok, onclick: e => { e.currentTarget.disabled = true; again(); } }, '🎣 Nochmals auswerfen');
-  if (!r.ok) setTimeout(() => btn.disabled = false, 1500);
+  const btn = h('button', { class: 'castbtn', disabled: true, onclick: e => { e.currentTarget.disabled = true; again(); } }, '🎣 Nochmals auswerfen');
+  if (r.ok) { // kurz die richtige Antwort zeigen, dann den Fisch an Land ziehen
+    setTimeout(() => {
+      const f = r.fish;
+      show(h('div', { class: 'hdr' }, h('div', null, h('b', { style: 'font-size:20px' }, '🎣 ' + U.name), h('div', { class: 'kg' }, fmtKg(U.kg), h('small', null, ' · ' + U.n + (U.n === 1 ? ' Fisch' : ' Fische')))), h('div', { class: 'clock', id: 'uclock' })),
+        h('div', { class: 'catchrow' },
+          h('div', { class: 'lake', html: catchSVG(f) }),
+          h('div', { class: 'catch late' + (f.rar === 6 ? ' tS' : f.rar === 5 ? ' tA' : '') }, tierBadge(f.rar), h('div', { class: 'nm' }, (f.rar === 6 ? '🎉 ' : '') + f.n), h('div', { class: 'w' }, '+ ' + fmtKg(f.kg)),
+            h('p', { class: 'muted', style: 'margin:6px 0 0' }, f.rar >= 5 ? 'Was für ein Brocken!' : f.rar >= 3 ? 'Schöner Fang!' : f.kg < 0.1 ? 'Ein kleiner Zappler.' : 'Gefangen!'))),
+        h('div', { class: 'center' }, btn));
+      setTimeout(() => btn.disabled = false, 1500);
+    }, 600);
+    return;
+  }
+  const card = h('div', { class: 'catch' }, svgEl(BOOT), h('div', { class: 'nm' }, 'Oh nein – nur ein alter Schuh!'), h('p', { class: 'muted' }, 'Richtig wäre «' + r.right + '» gewesen. Der Fisch ist entwischt.'));
+  setTimeout(() => btn.disabled = false, 1500);
   app.append(card, h('div', { class: 'center' }, btn));
   card.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
@@ -486,6 +516,7 @@ Promise.all([netCheck(), window.SETS_READY]).then(() => {
     return sConnect();
   }
   if (TEACHER && q.get('solo') !== '1') return hostSetup();
+  if (!TEACHER) return show(h('div', { class: 'top' }, h('a', { class: 'back', href: '/' }, '← Alle Lernspiele')), h('div', { class: 'splash' }, h('div', { class: 'emo' }, '🎣🚧'), h('h1', null, 'Angelfieber'), h('p', { class: 'muted' }, 'Dieses Spiel ist noch in Arbeit. Bald kannst du hier alleine angeln!')));
   soloSetup();
 });
 </script>
