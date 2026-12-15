@@ -59,10 +59,10 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .rope{transition:transform .6s ease-in,opacity .6s}.rope.drop{transform:translateY(125px);opacity:.75}
 .fig{transform-box:fill-box;transform-origin:50% 100%}
 /* Verlierer fliegt im Bogen kopfüber in die Schlammpfütze */
-.fig.lose{animation:fly 1.4s cubic-bezier(.4,0,.6,1) .25s forwards}
+.fig.lose{animation:fly 1.4s cubic-bezier(.4,0,.6,1) .5s forwards}
 @keyframes fly{0%{transform:none}35%{transform:translate(30px,-170px) rotate(45deg)}75%{transform:translate(55px,-12px) rotate(100deg)}88%{transform:translate(50px,10px) rotate(94deg)}100%{transform:translate(50px,6px) rotate(96deg)}}
-.mudfront{opacity:0}.arena.splashed .mudfront{animation:fadei .2s 1.35s forwards}
-.arena.splashed .mudblob{animation:blob .7s 1.35s ease-out forwards}@keyframes blob{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+.mudfront{opacity:0}.arena.splashed .mudfront{animation:fadei .2s 1.6s forwards}
+.arena.splashed .mudblob{animation:blob .7s 1.6s ease-out forwards}@keyframes blob{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
 .fig .mud{opacity:0;transition:opacity .4s 1.5s}.fig.lose .mud{opacity:1}
 .rope{animation:none}.rope.shake{animation:ropeShake .3s}@keyframes ropeShake{25%{transform:translateY(-3px)}75%{transform:translateY(3px)}}
 .countdown{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:180px;font-weight:900;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.35)}
@@ -99,7 +99,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V3';
+const VERSION = 'V4';
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -404,6 +404,7 @@ function endGame(winner) {
   if (winner === null) winner = G.pos === 0 ? 'draw' : G.pos < 0 ? 'L' : 'R';
   G.winner = winner; H.phase = 'end';
   if (winner === 'L' || winner === 'R') {
+    G.pos = winner === 'L' ? -MAXPOS : MAXPOS; // auch bei Zeitende: Sieger zieht das Seil ganz zu sich, damit der Verlierer in der Pfütze landet
     const lose = winner === 'L' ? 'R' : 'L';
     document.getElementById('fig' + winner)?.classList.add('win'); document.getElementById('fig' + lose)?.classList.add('lose');
     document.getElementById('fig' + lose)?.classList.remove('worried');
