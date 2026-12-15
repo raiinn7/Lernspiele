@@ -52,15 +52,29 @@ function pass(request) {
   return rewrite(url);
 }
 
+// Passwort aus der Umgebungsvariable; auch übliche Schreibvarianten werden akzeptiert (z. B. LEHRER_PASSWORT)
+function getPw() {
+  const names = ['LEHRER_PASSWORD', 'LEHRER_PASSWORT', 'LEHRERPASSWORD', 'LEHRERPASSWORT', 'LEHRER_PW'];
+  for (const n of names) { const v = (process.env[n] || '').trim(); if (v) return v; }
+  try { for (const [k, v] of Object.entries(process.env)) if (/^\s*lehrer_?passw(or[dt])?\s*$/i.test(k) && (v || '').trim()) return v.trim(); } catch (e) { }
+  return '';
+}
+function similarNames() {
+  try { return Object.keys(process.env).filter((k) => /lehrer|passw/i.test(k)); } catch (e) { return []; }
+}
+
 export default async function middleware(request) {
-  const pw = process.env.LEHRER_PASSWORD;
-  if (!pw) return page('Passwortschutz nicht eingerichtet (LEHRER_PASSWORD fehlt in Vercel). Seite bleibt gesperrt.');
+  const pw = getPw();
+  if (!pw) {
+    const sim = similarNames();
+    return page('Passwortschutz nicht eingerichtet: Die Vercel-Umgebungsvariable LEHRER_PASSWORD fehlt in diesem Deployment.' + (sim.length ? ' Gefunden wurde: ' + sim.join(', ') + '.' : '') + ' Seite bleibt gesperrt.');
+  }
   const token = await hash(pw + ':' + SALT);
   if (getCookie(request, COOKIE) === token) return pass(request);
   if (request.method === 'POST') {
     let given = '';
     try { given = String((await request.formData()).get('password') || ''); } catch (e) { }
-    if (given && (await hash(given + ':' + SALT)) === token) {
+    if (given && (await hash(given.trim() + ':' + SALT)) === token) {
       const u = new URL(request.url);
       return new Response(null, {
         status: 303,

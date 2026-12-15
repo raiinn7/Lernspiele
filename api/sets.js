@@ -14,7 +14,9 @@ function redisUrl() {
 function db() { if (!redis) { const u = redisUrl(); if (u) { redis = new Redis(u, { maxRetriesPerRequest: 2, enableReadyCheck: false }); redis.on('error', e => console.error('redis', e.message)); } } return redis; }
 export const authToken = pw => crypto.createHash('sha256').update(pw + ':' + SALT).digest('hex');
 function isTeacher(req) {
-  const pw = process.env.LEHRER_PASSWORD; if (!pw) return false;
+  const pw = ['LEHRER_PASSWORD', 'LEHRER_PASSWORT', 'LEHRERPASSWORD', 'LEHRERPASSWORT', 'LEHRER_PW'].map(n => (process.env[n] || '').trim()).find(Boolean)
+    || (Object.entries(process.env).find(([k, v]) => /^\s*lehrer_?passw(or[dt])?\s*$/i.test(k) && (v || '').trim()) || [])[1]?.trim();
+  if (!pw) return false;
   const m = (req.headers.cookie || '').match(/(?:^|;\s*)lehrer_auth=([^;]*)/);
   return !!m && m[1] === authToken(pw);
 }
