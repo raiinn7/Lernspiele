@@ -74,8 +74,9 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .shead{display:flex;align-items:center;gap:10px;border-radius:14px;padding:8px 14px;color:#fff;font-weight:800;font-size:20px}
 .shead svg{width:54px;height:48px;background:#fff;border-radius:10px}
 .shead.L{background:var(--L)}.shead.R{background:var(--R)}
-.mini{height:16px;background:#e1e8e5;border-radius:8px;position:relative;margin:12px 0 4px;overflow:hidden}
-.mini .mk{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#c92a2a;border-radius:3px;transition:left .4s}
+.mini{height:20px;background:#e1e8e5;border-radius:8px;position:relative;margin:12px 0 4px;overflow:hidden}
+.mini .mk{z-index:2;position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#c92a2a;border-radius:3px;transition:left .4s}
+.mini .zone{position:absolute;top:0;bottom:0;left:35%;width:30%;background:repeating-linear-gradient(45deg,rgba(255,212,59,.75) 0 6px,rgba(255,236,153,.75) 6px 12px);border-left:2px solid #f08c00;border-right:2px solid #f08c00}
 .mini .half{position:absolute;top:0;bottom:0;width:50%}.mini .half.L{left:0;background:#d2e4f8}.mini .half.R{right:0;background:#f9dcca}
 .prompt{background:#fff;border:2px solid var(--line);border-radius:16px;padding:20px;font-size:24px;font-weight:600;text-align:center;margin:12px 0 14px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .prompt.math{font-size:44px;font-variant-numeric:tabular-nums}
@@ -99,11 +100,12 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V5';
+const VERSION = 'V6';
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
 const MAXPOS = 1;                 // Fahne bei ±1 = gewonnen
+const DRAW = 0.3;                 // Mitte-Zone (±30 %): steht die Fahne bei Zeitende hier, ist es unentschieden
 
 /* ---------- Hilfen ---------- */
 const app = document.getElementById('app');
@@ -349,7 +351,11 @@ function arenaSVG() {
   <text x="${CX}" y="420" text-anchor="middle" font-size="20" font-weight="700" fill="#4a3420">Schlamm</text>
   <line x1="${CX - TRAVEL}" y1="300" x2="${CX - TRAVEL}" y2="420" stroke="#fff" stroke-width="6" stroke-dasharray="14 10"/>
   <line x1="${CX + TRAVEL}" y1="300" x2="${CX + TRAVEL}" y2="420" stroke="#fff" stroke-width="6" stroke-dasharray="14 10"/>
-  <line x1="${CX}" y1="290" x2="${CX}" y2="350" stroke="#fff" stroke-width="3" opacity=".7"/>
+  <rect x="${CX - DRAW * TRAVEL}" y="286" width="${2 * DRAW * TRAVEL}" height="64" fill="#ffe066" opacity=".45"/>
+  <line x1="${CX - DRAW * TRAVEL}" y1="286" x2="${CX - DRAW * TRAVEL}" y2="350" stroke="#f08c00" stroke-width="3" stroke-dasharray="6 5"/>
+  <line x1="${CX + DRAW * TRAVEL}" y1="286" x2="${CX + DRAW * TRAVEL}" y2="350" stroke="#f08c00" stroke-width="3" stroke-dasharray="6 5"/>
+  <text x="${CX}" y="303" text-anchor="middle" font-size="15" font-weight="800" fill="#8a5a00">UNENTSCHIEDEN</text>
+  <line x1="${CX}" y1="310" x2="${CX}" y2="350" stroke="#fff" stroke-width="3" opacity=".7"/>
   <g class="mover" id="mover">
     <g class="rope" id="rope"><line x1="${CX - DIST}" y1="${ROPE_Y}" x2="${CX + DIST}" y2="${ROPE_Y}" stroke="#b08850" stroke-width="12" stroke-linecap="round"/>
       <line x1="${CX - DIST}" y1="${ROPE_Y}" x2="${CX + DIST}" y2="${ROPE_Y}" stroke="#7d5a2c" stroke-width="12" stroke-dasharray="6 10"/>
@@ -386,7 +392,7 @@ function startGame() {
   const arena = h('div', { class: 'arena', html: arenaSVG() });
   const cd = h('div', { class: 'countdown' }, '3'); arena.append(cd);
   show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { if (G.running) endGame(null); } }, '⏹ Spiel beenden'), h('span', { class: 'ttl' }, 'Tauziehen · Code ' + H.code)),
-    hud, arena, h('div', { class: 'feed' }, h('span', { id: 'feedL', style: 'color:var(--L);font-weight:700' }), h('span', { id: 'feedR', style: 'color:var(--R);font-weight:700' })));
+    hud, arena, h('p', { class: 'muted', style: 'text-align:center;margin:8px 0 0;font-size:15px' }, '🏁 Sofort-Sieg: Fahne über die weisse Linie (' + G.need + ' richtige Antworten Vorsprung pro Person). ⏱️ Bei Zeitende gewinnt nur, wer ausserhalb der gelben Zone liegt.'), h('div', { class: 'feed' }, h('span', { id: 'feedL', style: 'color:var(--L);font-weight:700' }), h('span', { id: 'feedR', style: 'color:var(--R);font-weight:700' })));
   H.players.forEach(p => p.online && send(p, { t: 'ready', ...teamInfo(p) }));
   let n = 3; const t = setInterval(() => {
     n--; if (n > 0) { cd.textContent = n; return; }
@@ -396,7 +402,7 @@ function startGame() {
     G.timer = setInterval(() => {
       G.left = Math.max(0, Math.round((G.end - Date.now()) / 1000));
       if (Date.now() - (G.lastPush || 0) > 1500) { G.lastPush = Date.now(); players().forEach(p => send(p, { t: 'pos', pos: G.pos })); }
-      drawArena(); if (G.left <= 0) endGame(G.pos === 0 ? 'draw' : G.pos < 0 ? 'L' : 'R');
+      drawArena(); if (G.left <= 0) endGame(null);
     }, 250);
   }, 900);
 }
@@ -404,7 +410,7 @@ function endMsg(p) { const G = H.game; return { t: 'end', win: G.winner, mine: p
 function endGame(winner) {
   const G = H.game; if (!G || H.phase !== 'game') return;
   clearInterval(G.timer); G.running = false;
-  if (winner === null) winner = G.pos === 0 ? 'draw' : G.pos < 0 ? 'L' : 'R';
+  if (winner === null) winner = Math.abs(G.pos) <= DRAW ? 'draw' : G.pos < 0 ? 'L' : 'R'; // Zeitende: nur ausserhalb der Mitte-Zone gibt es einen Sieger
   G.winner = winner; H.phase = 'end';
   if (winner === 'L' || winner === 'R') {
     G.pos = winner === 'L' ? -MAXPOS : MAXPOS; // auch bei Zeitende: Sieger zieht das Seil ganz zu sich, damit der Verlierer in der Pfütze landet
@@ -416,7 +422,7 @@ function endGame(winner) {
   }
   drawArena();
   const arena = document.querySelector('.arena');
-  if (arena) arena.append(h('div', { class: 'banner', style: 'color:' + (winner === 'L' ? 'var(--L)' : winner === 'R' ? 'var(--R)' : 'var(--ink)') }, winner === 'draw' ? '🤝 Unentschieden!' : '🏆 ' + teamName(winner) + ' gewinnt!'));
+  if (arena) arena.append(h('div', { class: 'banner', style: 'color:' + (winner === 'L' ? 'var(--L)' : winner === 'R' ? 'var(--R)' : 'var(--ink)') }, winner === 'draw' ? '🤝 Unentschieden – die Fahne ist in der Mitte-Zone!' : '🏆 ' + teamName(winner) + ' gewinnt!'));
   const top = side => players(side).slice().sort((a, b) => b.right - a.right).slice(0, 3).filter(p => p.right > 0);
   const box = side => h('div', { class: 'card' }, h('b', { style: 'color:var(--' + side + ')' }, teamName(side) + ': ' + G.pulls[side] + ' richtige Antworten'),
     top(side).length ? h('ol', null, top(side).map(p => h('li', null, p.name + ' – ' + p.right))) : null);
@@ -453,7 +459,7 @@ function sRetry() {
   if (S.joined) sStatus('🔌', 'Verbindung unterbrochen …', 'Ich verbinde dich neu. Lass diese Seite offen.');
 }
 function sTeam(d) { if (d.side) { S.side = d.side; S.fig = d.fig; S.team = d.team; } }
-function mini() { return h('div', { class: 'mini' }, h('div', { class: 'half L' }), h('div', { class: 'half R' }), h('div', { class: 'mk', id: 'mk', style: 'left:' + (50 + S.pos * 50) + '%' })); }
+function mini() { return h('div', { class: 'mini', title: 'Gelb = Unentschieden-Zone bei Zeitende' }, h('div', { class: 'half L' }), h('div', { class: 'half R' }), h('div', { class: 'zone' }), h('div', { class: 'mk', id: 'mk', style: 'left:' + (50 + S.pos * 50) + '%' })); }
 function sData(d) {
   if (!d || typeof d !== 'object') return;
   switch (d.t) {
@@ -488,7 +494,7 @@ function sQuestion(d) {
     onclick: e => { e.currentTarget.dataset.picked = '1'; document.querySelectorAll('.opts button').forEach(b => b.disabled = true); S.conn && S.conn.open && S.conn.send({ t: 'ans', i, seq: d.seq }); }
   }, o)));
   show(h('div', { class: 'shead ' + S.side }, figIcon(S.fig, S.side === 'R'), S.team, h('span', { style: 'margin-left:auto;font-size:15px;font-weight:600' }, S.name)),
-    mini(),
+    mini(), h('div', { style: 'display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px' }, h('span', null, '◀ Team links'), h('span', null, '🟨 Mitte = unentschieden bei Zeitende'), h('span', null, 'Team rechts ▶')),
     h('div', { class: 'prompt' + (d.math ? ' math' : '') }, h('span', null, d.q + (d.math ? ' = ?' : '')),
       I && d.m ? h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }), h('span', { class: 'pmark', style: `left:${100 * d.m[0] / I.w}%;top:${100 * d.m[1] / I.h}%` })) : null),
     opts, h('p', { id: 'fb', style: 'text-align:center;font-weight:700;font-size:20px;min-height:30px' }));
