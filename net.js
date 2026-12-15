@@ -79,4 +79,45 @@ class WsPeer {
   }
 }
 function makePeer(id) { return NET.kind === 'ws' ? new WsPeer(id) : new Peer(id, peerOpts()); }
-const netReady = () => NET.kind === 'ws' || typeof Peer !== 'undefined';
+const netReady = () => !!EMBED || NET.kind === 'ws' || typeof Peer !== 'undefined';
+
+/* ---------- Eingebettet in die Spielleitung (lehrer/index.html) ----------
+   Die Spielleitung hält den Raum (Code) offen. Ein Spiel im iframe bekommt statt einer echten Verbindung
+   eine «BridgePeer»: Nachrichten der SuS kommen über postMessage von der Spielleitung. So können die SuS
+   beim Spielwechsel im Raum bleiben. */
+const EMBED = (() => {
+  try { const q = new URLSearchParams(location.search); if (q.get('embed') === '1' && window.parent !== window && /^\d{5}$/.test(q.get('code') || '')) return { code: q.get('code') }; } catch (e) { }
+  return null;
+})();
+class BridgeConn {
+  constructor(id) { emitter(this); this.id = id; this.open = true; this.peer = 'bridge-' + id; }
+  send(d) { if (this.open) parent.postMessage({ ls: 'send', id: this.id, d }, location.origin); }
+  close() { if (!this.open) return; this.open = false; parent.postMessage({ ls: 'drop', id: this.id }, location.origin); this.emit('close'); }
+}
+class BridgePeer {
+  constructor(id) {
+    emitter(this); this.id = id; this.open = false; this.destroyed = false; this.disconnected = false; this.conns = new Map();
+    window.addEventListener('message', e => {
+      if (e.source !== parent || e.origin !== location.origin || !e.data || this.destroyed) return;
+      const m = e.data;
+      if (m.ls === 'open') { if (!this.open) { this.open = true; this.emit('open', this.id); } }
+      else if (m.ls === 'conn') { const c = new BridgeConn(m.id); this.conns.set(m.id, c); this.emit('connection', c); setTimeout(() => c.emit('open'), 0); }
+      else if (m.ls === 'data') { const c = this.conns.get(m.id); if (c && c.open) c.emit('data', m.d); }
+      else if (m.ls === 'close') { const c = this.conns.get(m.id); if (c && c.open) { c.open = false; this.conns.delete(m.id); c.emit('close'); } }
+    });
+    parent.postMessage({ ls: 'ready' }, location.origin);
+  }
+  connect() { throw new Error('BridgePeer ist nur für die Spielleitung'); }
+  reconnect() { }
+  destroy() { this.destroyed = true; this.open = false; } // der Raum bleibt in der Spielleitung offen
+}
+if (EMBED) {
+  const _mk = makePeer;
+  makePeer = id => (id && id.startsWith('lernspiele-quiz-') ? new BridgePeer(id) : _mk(id));
+  // «← Alle Lernspiele» führt zurück zur Übersicht der Spielleitung (Lobby bleibt offen)
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin === location.origin && /^\/lehrer\/?(index\.html)?$/.test(u.pathname)) { e.preventDefault(); parent.postMessage({ ls: 'exit' }, location.origin); }
+  }, true);
+}

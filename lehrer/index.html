@@ -15,9 +15,24 @@ a.card:hover{border-color:var(--acc)}
 h2{font-size:18px;margin:28px 0 10px}
 .foot{margin-top:32px;font-size:14px;color:var(--muted)}.foot a{color:var(--acc)}
 .tag{display:inline-block;font-size:12px;background:#fff3bf;border-radius:6px;padding:1px 7px;margin-left:6px;color:#5c4400}
-.card.locked{opacity:.6;filter:grayscale(.5);cursor:not-allowed;border-style:dashed}.wip{display:inline-block;font-size:13px;background:#fff3bf;color:#5c4400;border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:middle}</style><meta name="robots" content="noindex"></head>
+.card.locked{opacity:.6;filter:grayscale(.5);cursor:not-allowed;border-style:dashed}.wip{display:inline-block;font-size:13px;background:#fff3bf;color:#5c4400;border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+/* Spielleitung: Lobby-Leiste und Spiel im Rahmen */
+.lbar{background:#fff;border:2px solid var(--acc);border-radius:14px;padding:12px 16px;margin:0 0 18px;display:none}
+.lbar.on{display:block}.lbar .row1{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lbar .code{font-size:30px;font-weight:800;letter-spacing:4px;color:var(--acc)}.lbar .dot{width:12px;height:12px;border-radius:50%;background:#2f9e44;display:inline-block}
+.lbar .names{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}.lbar .names span{background:#e3f0f0;border-radius:999px;padding:3px 11px;font-size:14px;font-weight:600}
+.lbar .names span.off{opacity:.45}
+.lbtn{font:600 14px/1.2 "Segoe UI",system-ui,sans-serif;border:2px solid var(--acc);background:#fff;color:var(--acc);border-radius:9px;padding:7px 12px;cursor:pointer}
+.lbtn.main{background:var(--acc);color:#fff}
+#openLobby{margin:0 0 18px}
+#gameFrame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f3f6f4;z-index:20}
+#gamePill{position:fixed;left:12px;bottom:12px;z-index:21;display:none;align-items:center;gap:10px;background:#1d2b2a;color:#fff;border-radius:999px;padding:8px 8px 8px 16px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:14px}
+#gamePill button{font:700 14px "Segoe UI",system-ui,sans-serif;border:0;border-radius:999px;padding:7px 14px;background:#fff;color:#1d2b2a;cursor:pointer}
+</style><meta name="robots" content="noindex"></head>
 <body><main>
 <h1>Lernspiele – Lehrpersonen</h1>
+<div class="lbar" id="lbar"></div>
+<button class="lbtn main" id="openLobby" type="button">👥 Lobby eröffnen – die SuS treten bei und warten, bis du ein Spiel wählst</button>
 <p class="sub">Spiele am Beamer leiten und Fragen bearbeiten. Die SuS benutzen die <a href="/" style="color:var(--acc)">Seite für SuS</a>.</p>
 <div class="grid">
 <a class="card big main" href="/lehrer/quiz-live.html?host=1"><span class="ic">🖥️</span><div><b>Quiz Live leiten</b><span>Team-Rennen, Einzel-Rennen oder Blitz-Quiz am Beamer starten</span></div></a>
@@ -36,7 +51,10 @@ h2{font-size:18px;margin:28px 0 10px}
 <div class="grid" id="sets"></div>
 <p class="foot"><a href="/verbindungstest.html">🔧 Verbindungstest</a> · Quiz Live, Memory und Domino zeigen hier zusätzlich «Spiel leiten» bzw. den Klassenmodus.</p>
 </main>
+<div id="gamePill"><span class="pt"></span><button type="button">🏠 Übersicht</button></div>
 <script src="/sets.js"></script>
+<script src="/peerjs.min.js"></script>
+<script src="/net.js"></script>
 <script>
 const q = new URLSearchParams(location.search);
 if (q.get('set')) document.querySelectorAll('a.card').forEach(a => { const u = new URL(a.href); u.searchParams.set('set', q.get('set')); a.href = u.pathname + u.search; });
@@ -47,5 +65,102 @@ window.SETS_READY.then(() => document.getElementById('sets').append(...window.SE
   const sp = document.createElement('span'); sp.textContent = s.fach + ' · ' + s.cards.length + ' Karten · ' + Object.values(s.topics).join(', ');
   d.append(b, sp); return d;
 })));
+</script>
+
+<script>
+'use strict';
+/* ---------- Spielleitung ----------
+   Diese Seite hält den Raum (Code) offen. Spiele laufen im Rahmen (iframe) und bekommen die SuS über eine Brücke.
+   Beim Spielwechsel schickt die Spielleitung alle SuS automatisch auf das neue Spiel (oder in den Warteraum). */
+const PREFIX = 'lernspiele-quiz-';
+const R = { peer: null, code: '', n: 0, conns: new Map(), people: new Map(), game: null, app: null, ready: false, frame: null };
+const PAGE = { quiz: 'quiz-live.html', tz: 'tauziehen.html', fish: 'angeln.html', lobby: 'lobby.html' };
+const cleanName = n => String(n || '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Gast';
+const appOf = href => { const u = new URL(href, location.href), p = u.pathname; if (/quiz-live\.html$/.test(p) && u.searchParams.get('host') === '1') return 'quiz'; if (/tauziehen\.html$/.test(p)) return 'tz'; if (/angeln\.html$/.test(p)) return 'fish'; return null; };
+const urlFor = (app, name) => PAGE[app] + '?code=' + R.code + '&name=' + encodeURIComponent(name || 'Gast');
+function goAll(app) { R.conns.forEach(r => { if (r.name) { r.inGame = false; try { r.conn.send({ t: 'go', url: urlFor(app, r.name) }); } catch (e) { } } }); }
+function toFrame(m) { if (R.frame && R.frame.contentWindow) R.frame.contentWindow.postMessage(m, location.origin); }
+
+function openRoom() {
+  return new Promise(res => {
+    if (R.peer && !R.peer.destroyed && R.peer.open) return res(true);
+    R.code = String(10000 + Math.floor(Math.random() * 90000));
+    const peer = makePeer(PREFIX + R.code); R.peer = peer;
+    bar('⏳ Lobby wird eröffnet …');
+    peer.on('open', () => { drawBar(); res(true); });
+    peer.on('error', e => { if (e.type === 'unavailable-id') { try { peer.destroy(); } catch (x) { } R.peer = null; openRoom().then(res); } });
+    peer.on('connection', conn => {
+      const id = ++R.n, rec = { id, conn, name: '', cid: '', app: '', inGame: false }; R.conns.set(id, rec);
+      conn.on('data', d => onData(rec, d));
+      conn.on('close', () => { R.conns.delete(id); if (rec.inGame) toFrame({ ls: 'close', id }); const p = R.people.get((rec.name || '').toLowerCase()); if (p) p.seen = Date.now(); drawBar(); });
+    });
+  });
+}
+function onData(rec, d) {
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'join') {
+    rec.name = cleanName(d.name); rec.cid = String(d.cid || rec.id).slice(0, 40); rec.app = d.app === 'tz' || d.app === 'fish' || d.app === 'lobby' ? d.app : 'quiz';
+    R.people.set(rec.name.toLowerCase(), { name: rec.name, seen: Date.now() });
+    if (R.app && R.ready) {
+      if (rec.app === R.app) { rec.inGame = true; toFrame({ ls: 'conn', id: rec.id }); toFrame({ ls: 'data', id: rec.id, d }); }
+      else rec.conn.send({ t: 'go', url: urlFor(R.app, rec.name) });
+    } else if (rec.app === 'lobby') rec.conn.send({ t: 'lobby', name: rec.name });
+    else rec.conn.send({ t: 'go', url: urlFor('lobby', rec.name) });
+    drawBar(); return;
+  }
+  if (rec.inGame) toFrame({ ls: 'data', id: rec.id, d });
+}
+window.addEventListener('message', e => {
+  if (!R.frame || e.source !== R.frame.contentWindow || e.origin !== location.origin || !e.data) return;
+  const m = e.data, rec = R.conns.get(m.id);
+  if (m.ls === 'ready') { // das Spiel hat seinen Raum geöffnet: SuS dorthin schicken
+    if (!R.app) return; R.ready = true; toFrame({ ls: 'open' }); goAll(R.app);
+  } else if (m.ls === 'send') { if (rec) try { rec.conn.send(m.d); } catch (x) { } }
+  else if (m.ls === 'drop') { if (rec) { rec.inGame = false; try { rec.conn.close(); } catch (x) { } } }
+  else if (m.ls === 'exit') closeGame();
+});
+
+async function openGame(href) {
+  const app = appOf(href);
+  if (!R.peer && !app) { location.href = href; return; } // ohne Lobby: normal öffnen
+  await openRoom();
+  closeFrame();
+  R.app = app; R.ready = false;
+  const u = new URL(href, location.href); u.searchParams.set('embed', '1'); u.searchParams.set('code', R.code);
+  R.frame = document.createElement('iframe'); R.frame.id = 'gameFrame'; R.frame.src = u.pathname + u.search; R.frame.allow = 'fullscreen';
+  document.body.append(R.frame); document.getElementById('gamePill').style.display = 'flex'; drawBar();
+  if (!app) goAll('lobby'); // Spiel ohne SuS-Geräte (Memory, Domino …): SuS warten im Warteraum
+}
+function closeFrame() { if (R.frame) { R.frame.remove(); R.frame = null; } document.getElementById('gamePill').style.display = 'none'; R.conns.forEach(r => r.inGame = false); }
+function closeGame() { closeFrame(); const was = R.app; R.app = null; R.ready = false; if (R.peer) goAll('lobby'); drawBar(); window.scrollTo(0, 0); }
+function closeRoom() {
+  R.conns.forEach(r => { try { r.conn.send({ t: 'go', url: 'index.html?ende=1' }); } catch (e) { } });
+  setTimeout(() => { try { R.peer && R.peer.destroy(); } catch (e) { } R.peer = null; R.conns.clear(); R.people.clear(); drawBar(); }, 400);
+}
+function bar(text) { const b = document.getElementById('lbar'); b.className = 'lbar on'; b.textContent = text; document.getElementById('openLobby').style.display = 'none'; }
+function names() { const now = Date.now(), on = new Set([...R.conns.values()].filter(r => r.name).map(r => r.name.toLowerCase())); return [...R.people.entries()].filter(([k, p]) => on.has(k) || now - p.seen < 20000).map(([k, p]) => ({ name: p.name, on: on.has(k) })); }
+function drawBar() {
+  const b = document.getElementById('lbar'), ob = document.getElementById('openLobby'), pill = document.getElementById('gamePill');
+  if (!R.peer) { b.className = 'lbar'; ob.style.display = ''; pill.style.display = 'none'; return; }
+  ob.style.display = 'none'; b.className = 'lbar on'; b.innerHTML = '';
+  const list = names();
+  const r1 = document.createElement('div'); r1.className = 'row1';
+  r1.innerHTML = '<span class="dot"></span><b>Lobby offen</b><span class="muted">SuS: «Spiel beitreten» → Code</span><span class="code"></span><span class="muted cnt"></span><span style="flex:1"></span>';
+  r1.querySelector('.code').textContent = R.code; r1.querySelector('.cnt').textContent = list.length + (list.length === 1 ? ' Person' : ' Personen');
+  const x = document.createElement('button'); x.className = 'lbtn'; x.textContent = 'Lobby schliessen'; x.onclick = () => { if (x.dataset.sure) closeRoom(); else { x.dataset.sure = 1; x.textContent = 'Wirklich? Alle SuS werden abgemeldet'; } };
+  r1.append(x);
+  const nm = document.createElement('div'); nm.className = 'names';
+  list.forEach(p => { const s = document.createElement('span'); s.textContent = p.name; if (!p.on) s.className = 'off'; nm.append(s); });
+  const hint = document.createElement('div'); hint.className = 'muted'; hint.style.cssText = 'font-size:14px;margin-top:6px'; hint.textContent = 'Wähle unten ein Spiel – die SuS werden automatisch mitgenommen. Unten links im Spiel führt «🏠 Übersicht» hierher zurück, die Lobby bleibt offen.';
+  b.append(r1, nm, hint);
+  pill.querySelector('.pt').textContent = 'Code ' + R.code + ' · ' + list.length + ' SuS';
+}
+document.getElementById('openLobby').onclick = () => netCheck().then(openRoom).then(() => goAll('lobby'));
+document.querySelectorAll('a.card').forEach(a => a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.button) return; e.preventDefault(); netCheck().then(() => openGame(a.getAttribute('href'))); }));
+document.getElementById('sets').addEventListener('click', e => { const a = e.target.closest('a.card'); if (!a || !R.peer) return; e.preventDefault(); openGame(a.getAttribute('href')); });
+document.getElementById('gamePill').querySelector('button').onclick = () => closeGame();
+window.addEventListener('beforeunload', e => { if (R.peer && R.conns.size) { e.preventDefault(); e.returnValue = ''; } });
+setInterval(() => R.peer && drawBar(), 5000);
+netCheck();
 </script>
 </body></html>

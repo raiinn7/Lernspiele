@@ -394,7 +394,7 @@ function hostSetup() {
 function openRoom() {
   if (!netReady()) return show(h('p', { class: 'err' }, 'Die Verbindung konnte nicht geladen werden.'));
   if (H.peer && !H.peer.destroyed) return lobby();
-  H.code = String(rnd(10000, 99999));
+  H.code = EMBED ? EMBED.code : String(rnd(10000, 99999));
   const peer = makePeer(PREFIX + H.code); H.peer = peer;
   show(h('div', { class: 'splash' }, h('div', { class: 'emo' }, '⏳'), h('h2', null, 'Spiel wird eröffnet …')));
   peer.on('open', () => lobby());
@@ -524,6 +524,7 @@ function sData(d) {
     onCast: () => { S.conn && S.conn.open && S.conn.send({ t: 'cast' }); scrCasting(S.U); },
     onAnswer: i => { S.conn && S.conn.open && S.conn.send({ t: 'ans', i, seq: S.seq }); } });
   switch (d.t) {
+    case 'go': if (typeof d.url === 'string' && /^[a-z-]+\.html\?/.test(d.url)) { S.gone = true; try { S.peer && S.peer.destroy(); } catch (e) { } location.href = d.url; } return; // Spielwechsel der Lehrperson
     case 'hello': S.joined = true; S.name = U.name = d.name; break;
     case 'lobby': clearInterval(S.tick); U.kg = 0; U.n = 0; return sStatus('🎣', 'Du bist dabei, ' + S.name + '!', 'Warte, bis die Lehrperson startet. Dann: Auswerfen, Frage beantworten, Fisch fangen!');
     case 'go-fish': U.kg = d.kg; U.n = d.n; sTime(d.left); return scrFish(U, d.left);
@@ -542,7 +543,7 @@ function sData(d) {
 Promise.all([netCheck(), window.SETS_READY]).then(() => {
   const q = new URLSearchParams(location.search);
   useSet(q.get('set') || local('lernspiele-set'));
-  if (q.get('code')) {
+  if (q.get('code') && !EMBED) {
     S.code = q.get('code').replace(/\D/g, '').slice(0, 5); S.name = q.get('name') || 'Gast';
     S.cid = sess('fish-cid-' + S.code) || ('f' + Math.random().toString(36).slice(2, 12)); sess('fish-cid-' + S.code, S.cid);
     return sConnect();

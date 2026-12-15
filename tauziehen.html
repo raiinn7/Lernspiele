@@ -248,7 +248,7 @@ function setup() {
 function openRoom() {
   if (!netReady()) return show(h('p', { class: 'err' }, 'Die Verbindung konnte nicht geladen werden.'));
   if (H.peer && !H.peer.destroyed) { H.phase = 'lobby'; return lobby(); }
-  H.code = String(rnd(10000, 99999));
+  H.code = EMBED ? EMBED.code : String(rnd(10000, 99999));
   const peer = makePeer(PREFIX + H.code); H.peer = peer;
   show(h('div', { class: 'splash' }, h('div', { class: 'emo' }, '⏳'), h('h2', null, 'Spiel wird eröffnet …')));
   peer.on('open', () => { H.phase = 'lobby'; lobby(); });
@@ -463,6 +463,7 @@ function mini() { return h('div', { class: 'mini', title: 'Gelb = Unentschieden-
 function sData(d) {
   if (!d || typeof d !== 'object') return;
   switch (d.t) {
+    case 'go': if (typeof d.url === 'string' && /^[a-z-]+\.html\?/.test(d.url)) { S.gone = true; try { S.peer && S.peer.destroy(); } catch (e) { } location.href = d.url; } return; // Spielwechsel der Lehrperson
     case 'hello': S.joined = true; S.name = d.name; break;
     case 'kicked': S.gone = true; return sStatus('🚫', 'Du bist nicht mehr im Spiel.');
     case 'lobby': sTeam(d); return sStatus('✅', 'Du bist dabei, ' + S.name + '!', 'Du ziehst für ' + d.team + '. Warte, bis die Lehrperson startet.');
@@ -504,7 +505,7 @@ function sQuestion(d) {
 Promise.all([netCheck(), window.SETS_READY]).then(() => {
   const q = new URLSearchParams(location.search);
   useSet(q.get('set') || local('lernspiele-set'));
-  if (q.get('code')) {
+  if (q.get('code') && !EMBED) {
     S.code = q.get('code').replace(/\D/g, '').slice(0, 5); S.name = q.get('name') || 'Gast';
     S.cid = sess('tz-cid-' + S.code) || ('t' + Math.random().toString(36).slice(2, 12)); sess('tz-cid-' + S.code, S.cid);
     return sConnect();

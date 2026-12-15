@@ -52,3 +52,9 @@ Die Geräte verbinden sich über PeerJS direkt und verschlüsselt miteinander.
 - `domino.html` – Lerndomino: Stein = links Antwort, rechts nächste Frage. Alleine (SuS) oder Klassenmodus mit Teams (nur Lehrperson).
 - `angeln.html` – Angelfieber: Auswerfen → Frage → bei richtiger Antwort ein zufälliger Fisch (14 Arten, Stufen F bis S, Gewicht Glückssache). Live (Lehrperson leitet unter `/lehrer/angeln.html`, SuS über «Spiel beitreten») oder alleine (Rekord im Browser).
 - Tower Defense: Platzhalter-Kachel «In Arbeit» auf beiden Startseiten.
+
+## Spielleitung mit bleibender Lobby
+
+- `lehrer/index.html` hält den Raum (Code) offen. Spiele werden darin im Rahmen (iframe, `?embed=1&code=…`) geöffnet und bekommen die SuS über eine Brücke (`BridgePeer` in `net.js`).
+- Beim Spielwechsel schickt die Spielleitung alle SuS mit `{t:'go'}` auf die passende Seite (`quiz-live.html`, `tauziehen.html`, `angeln.html`) oder in den Warteraum `lobby.html`.
+- «← Alle Lernspiele» im Spiel oder «🏠 Übersicht» unten links führt zurück zur Übersicht; die Lobby bleibt offen.

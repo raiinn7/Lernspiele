@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lobby – Lernspiele</title>
+<style>
+:root{--bg:#f3f6f4;--ink:#1d2b2a;--muted:#5d6f6c;--line:#d5dfdc;--acc:#1f6f78}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+.top{display:flex;justify-content:space-between;color:var(--muted);font-size:15px}.top a{color:var(--acc);text-decoration:none}
+.splash{text-align:center;margin-top:48px}.emo{font-size:72px;line-height:1.1}
+h1{font-size:28px;margin:12px 0 6px}.muted{color:var(--muted)}
+.dots span{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--acc);margin:0 4px;animation:b 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}@keyframes b{50%{transform:translateY(-10px);opacity:.4}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="peerjs.min.js"></script>
+<script src="net.js"></script>
+<script>
+'use strict';
+// Warteraum der SuS, solange die Lehrperson in der Spielleitung noch kein Spiel gewählt hat
+const PREFIX = 'lernspiele-quiz-';
+const app = document.getElementById('app');
+const q = new URLSearchParams(location.search);
+const S = { code: (q.get('code') || '').replace(/\D/g, '').slice(0, 5), name: (q.get('name') || 'Gast').slice(0, 16), peer: null, conn: null, retry: null, gone: false, joined: false };
+try { S.cid = sessionStorage.getItem('lobby-cid-' + S.code) || ('l' + Math.random().toString(36).slice(2, 12)); sessionStorage.setItem('lobby-cid-' + S.code, S.cid); } catch (e) { S.cid = 'l' + Math.random().toString(36).slice(2, 12); }
+function view(emo, title, sub, dots) {
+  app.innerHTML = '';
+  const top = document.createElement('div'); top.className = 'top';
+  const a = document.createElement('a'); a.href = '/'; a.textContent = '← Lernspiele'; const n = document.createElement('span'); n.textContent = S.name;
+  top.append(a, n);
+  const sp = document.createElement('div'); sp.className = 'splash';
+  sp.innerHTML = '<div class="emo"></div><h1></h1><p class="muted"></p>' + (dots ? '<div class="dots"><span></span><span></span><span></span></div>' : '');
+  sp.querySelector('.emo').textContent = emo; sp.querySelector('h1').textContent = title; sp.querySelector('p').textContent = sub || '';
+  app.append(top, sp);
+}
+function connect() {
+  if (!netReady()) return view('⚠️', 'Keine Verbindung möglich', 'Mach den Verbindungstest auf der Startseite.');
+  if (!S.joined) view('⏳', 'Verbinde …', '', true);
+  if (!S.peer || S.peer.destroyed) {
+    S.peer = makePeer();
+    S.peer.on('open', open);
+    S.peer.on('error', e => { if (e.type === 'peer-unavailable' && !S.joined) { S.gone = true; return view('🤷', 'Kein Spiel mit diesem Code gefunden.', 'Geh zurück und gib den Code nochmals ein.'); } retry(); });
+  } else if (S.peer.open) open();
+}
+function open() {
+  const c = S.peer.connect(PREFIX + S.code, { reliable: true }); S.conn = c;
+  c.on('open', () => c.send({ t: 'join', app: 'lobby', cid: S.cid, name: S.name }));
+  c.on('data', d => { if (c === S.conn) data(d); });
+  c.on('close', () => { if (c === S.conn) retry(); });
+}
+function retry() {
+  if (S.gone || S.retry) return;
+  S.retry = setTimeout(() => { S.retry = null; if (S.peer && (S.peer.destroyed || S.peer.disconnected)) { try { S.peer.destroy(); } catch (e) { } S.peer = null; } connect(); }, 2000);
+  if (S.joined) view('🔌', 'Verbindung unterbrochen …', 'Ich verbinde dich neu. Lass diese Seite offen.', true);
+}
+function data(d) {
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'go' && typeof d.url === 'string' && /^[a-z-]+\.html\?/.test(d.url)) { S.gone = true; try { S.peer.destroy(); } catch (e) { } location.href = d.url; return; }
+  if (d.t === 'lobby') { S.joined = true; if (d.name) S.name = d.name; view('🎮', 'Du bist dabei, ' + S.name + '!', 'Die Lehrperson wählt gleich ein Spiel aus. Lass diese Seite offen – das Spiel startet hier automatisch.', true); }
+}
+if (!/^\d{5}$/.test(S.code)) location.replace('/quiz-live.html?join=1');
+else netCheck().then(connect);
+</script>
+</body>
+</html>

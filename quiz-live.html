@@ -142,7 +142,7 @@ button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:di
 <script>window.Peer || document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script>
 'use strict';
-const VERSION = 'V15';
+const VERSION = 'V16';
 // Lehrperson = Seite unter /lehrer/ geöffnet (passwortgeschützt). Nur dann gibt es «Spiel leiten».
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
@@ -310,7 +310,7 @@ function hostSetup() {
   H.phase = 'lobby'; hostLobby();
 }
 function hostConnect() {
-  H.code = String(Math.floor(10000 + Math.random() * 90000)); H.ready = false; H.err = null;
+  H.code = EMBED ? EMBED.code : String(Math.floor(10000 + Math.random() * 90000)); H.ready = false; H.err = null;
   if (!netReady()) { H.err = 'Die Verbindungs-Bibliothek konnte nicht geladen werden (Internet oder Schulnetz?).'; return; }
   const peer = makePeer(PREFIX + H.code); H.peer = peer;
   peer.on('open', () => { H.ready = true; H.err = null; H.render && H.render(); });
@@ -843,6 +843,7 @@ Promise.all([netCheck(), window.SETS_READY]).then(function init() {
   useSet(q.get('set') || local('lernspiele-set'));
   if (TEACHER) { if (q.get('host') === '1') return hostSetup(); if (q.get('solo') === '1') return soloSetup(); return home(); }
   if (saved && saved.code && saved.name) { C.code = saved.code; C.name = saved.name; return clientConnect(); }
+  if (q.get('code') && q.get('name')) { C.code = q.get('code').replace(/\D/g, '').slice(0, 5); C.name = q.get('name').slice(0, 16); return clientConnect(); } // aus der Spielleitung weitergeleitet
   if (q.get('code') || q.get('join') === '1') return joinScreen();
   if (q.get('solo') === '1') return soloSetup();
   home();
