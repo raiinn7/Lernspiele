@@ -40,7 +40,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .lake{background:linear-gradient(#bfe3ff 0,#e2f3ff 38%,#3a8fc9 38%,#1f6f9e 100%);border-radius:18px;overflow:hidden;position:relative;border:1px solid var(--line)}
 .lake svg{display:block;width:100%;height:auto}
 .bob{transform-box:fill-box;transform-origin:50% 50%}
-.bob.cast{animation:cast .9s cubic-bezier(.3,.7,.4,1)}@keyframes cast{0%{transform:translate(-300px,-120px) scale(.6)}60%{transform:translate(0,-40px)}100%{transform:translate(0,0)}}
+
 .bob.idle{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(5px)}}
 .bob.bite{animation:bite .25s ease-in-out infinite}@keyframes bite{50%{transform:translateY(12px)}}
 .wave{animation:wave 3s ease-in-out infinite}@keyframes wave{50%{transform:translateX(-30px)}}
@@ -56,7 +56,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .rar{display:inline-block;border-radius:8px;padding:3px 12px;font-size:16px;font-weight:900;color:#fff;letter-spacing:.03em}
 .catch.tA{border-color:#f76707}.catch.tZ{border-color:#e64980;box-shadow:0 0 0 6px rgba(230,73,128,.3);animation:glowz 1s ease-in-out infinite}@keyframes glowz{50%{box-shadow:0 0 0 14px rgba(230,73,128,.08)}}.catch.tS{border-color:#d4a017;box-shadow:0 0 0 6px rgba(212,160,23,.3);animation:glow 1s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 0 12px rgba(245,159,0,.1)}}
 .catchrow{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:center}.catchrow .catch{margin:0}@media (max-width:760px){.catchrow{grid-template-columns:1fr}}
-.catch.late{opacity:0;animation:cin .5s ease-out 1.3s forwards}@keyframes cin{from{opacity:0;transform:translateX(30px) scale(.9)}to{opacity:1;transform:none}}
+.catch.late{opacity:0;animation:cin .5s ease-out 1.6s forwards}@keyframes cin{from{opacity:0;transform:translateX(30px) scale(.9)}to{opacity:1;transform:none}}
 .board{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}@media (max-width:900px){.board{grid-template-columns:1fr}}
 .rk{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin-bottom:6px;font-size:21px;font-weight:700}
 .rk .pl{font-size:24px;text-align:center}.rk .v{color:#0b5e8a;font-variant-numeric:tabular-nums}.rk small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
@@ -82,13 +82,13 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .dbox{background:#fff;border-radius:18px;max-width:900px;width:100%;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .dhead{display:flex;align-items:center;justify-content:space-between}.dhead h2{margin:0}.dx{border:0;background:#f1f3f5;border-radius:999px;width:40px;height:40px;font-size:20px;cursor:pointer}
 .dtabs{display:flex;gap:8px;margin:12px 0 6px}.dtabs button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:600 15px "Segoe UI",system-ui,sans-serif;cursor:pointer}.dtabs button.on{border-color:var(--acc);background:#e3f2f4}
-.dsum{margin:4px 0 10px;font-weight:700;color:#0b7285}.drow{display:flex;gap:10px;align-items:stretch;margin:8px 0}.drow>.tier{align-self:center}
+.dsum{margin:4px 0 10px;font-weight:700;color:#0b7285}.drow{display:grid;grid-template-columns:40px 1fr 1fr;gap:10px;align-items:stretch;margin:8px 0}.drow>.tier{align-self:center}.dcard.secret{background:linear-gradient(135deg,#2b1a3a,#4a2c5e);border-color:#be4bdb;color:#f3d9fa}.dcard.secret .dnm{color:#f3d9fa}.dcard.secret .dcnt{color:#e5c6f0;font-style:italic;font-weight:600}.dcard.secret .drec{color:#f3d9fa}.qmark{width:96px;height:48px;display:flex;align-items:center;justify-content:center;font:900 38px Georgia,serif;color:#e599f7;text-shadow:0 0 12px #be4bdb;animation:qglow 2s ease-in-out infinite}@keyframes qglow{50%{opacity:.5}}
 .dcard{flex:1;display:grid;grid-template-columns:96px 1fr;grid-template-rows:auto auto auto auto;column-gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:#f8fafb}
 .dpic{grid-row:1/5}.dpic svg{width:96px;height:48px}.dcard.unk .dpic svg{filter:brightness(0);opacity:.18}.dcard.unk .dnm{color:#adb5bd}
 .dnm{font-weight:800}.dcnt{font-size:14px;font-weight:700}.drec{font-size:18px;font-weight:700;color:#343a40;display:flex;gap:18px;align-items:center;margin-top:2px}.drc{display:inline-flex;align-items:center;gap:5px}.drc .arr{font-size:22px;line-height:1}
 .dleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;align-items:center}.dleg span{display:inline-flex;align-items:center;gap:3px}
 .crownmsg{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;margin-top:6px}.newmsg{font-weight:800;color:#0b7285;margin-top:4px}
-@media (max-width:640px){.drow{flex-wrap:wrap}.dcard{flex-basis:100%}}
+@media (max-width:640px){.drow{grid-template-columns:40px 1fr}.drow>.dcard{grid-column:2}}
 .regs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.reg{display:flex;align-items:center;gap:10px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;font:inherit;cursor:pointer;text-align:left}.reg .ric{font-size:30px}.reg b{font-size:18px;flex:1}.reg small{color:var(--muted)}.reg.on{border-color:var(--acc);background:#e3f2f4}
 .lex .lexhead{font-size:17px}.lexwrap{display:grid;grid-template-columns:1fr 260px;gap:16px;align-items:start;margin-top:10px}@media (max-width:820px){.lexwrap{grid-template-columns:1fr}}.lexwrap .lexgrid{margin-top:0}
 .chances{background:#f8fafb;border:1px solid var(--line);border-radius:12px;padding:12px}.chrow{display:flex;align-items:center;gap:8px;margin:4px 0}.chbar{flex:1;height:12px;background:#e9eef1;border-radius:6px;overflow:hidden}.chbar i{display:block;height:100%;border-radius:6px}.chp{width:58px;text-align:right;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
@@ -125,7 +125,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V11';
+const VERSION = 'V12';
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -174,6 +174,7 @@ const REGIONS = { // pro Stufe genau 2 Arten
     F('aal', 'Aal', 'einen Aal', 2.5, 1.5, 6, 5, '#5c5a3c', '#3f3d28', { eel: true }),
     F('seeforelle', 'Seeforelle', 'eine Seeforelle', 1, 5, 20, 6, '#9aa7b3', '#6c7a87', { long: true, spots: true, belly: '#e9d3c6' }),
     F('wels', 'Riesenwels', 'einen Riesenwels', 0.2, 20, 75, 7, '#4b505a', '#33373f', { long: true, whisk: true }),
+    F('albino', 'Albino-Wels', 'den sagenhaften Albino-Wels', 0.05, 30, 90, 7, '#f3e3d3', '#e6c9b0', { secret: true, hint: 'Man munkelt von einem hellen Riesen in der Tiefe …' }), // Geheimfisch: nicht im Lexikon
     F('stoer', 'Stör', 'einen Stör', 1, 10, 60, 6, '#7b8794', '#5a6470', { long: true, scutes: true }), // vereinzelt im Bodensee gefangen
   ] },
   rotesmeer: { name: 'Rotes Meer', ic: '🪸', fish: [
@@ -205,7 +206,7 @@ const tierBadge = r => h('span', { class: 'rar', style: 'background:' + TIER_COL
 const P_SUM = () => FISH.reduce((a, f) => a + f.p, 0);
 const pct = p => { const v = 100 * p / P_SUM(); return (v >= 9.95 ? v.toFixed(0) : v >= 1 ? v.toFixed(1).replace(/\.0$/, '') : v.toFixed(2).replace(/0$/, '')).replace('.', ',') + ' %'; };
 function chances() {
-  const tp = TIERS.map((_, t) => FISH.filter(f => f.rar === t).reduce((a, f) => a + f.p, 0)), mx = Math.max(...tp);
+  const tp = TIERS.map((_, t) => FISH.filter(f => f.rar === t && !f.secret).reduce((a, f) => a + f.p, 0)), mx = Math.max(...tp);
   return h('div', { class: 'chances' }, h('b', null, '🎲 Fangchancen'), h('div', { class: 'muted', style: 'font-size:13px;margin:2px 0 8px' }, 'pro richtige Antwort'),
     [7, 6, 5, 4, 3, 2, 1, 0].map(t => h('div', { class: 'chrow' }, h('span', { class: 'tier', style: 'width:28px;height:28px;font-size:16px;background:' + TIER_COL[t] }, TIERS[t]),
       h('div', { class: 'chbar' }, h('i', { style: 'width:' + Math.max(1.5, 100 * tp[t] / mx) + '%;background:' + TIER_COL[t] })), h('span', { class: 'chp' }, pct(tp[t])))),
@@ -216,13 +217,13 @@ function chances() {
 function regionPick(re) {
   return h('div', { class: 'card', style: 'margin-top:14px' }, h('h2', null, '🌊 Gewässer'),
     h('div', { class: 'regs' }, Object.entries(REGIONS).map(([k, r]) => h('button', { type: 'button', class: 'reg' + (k === REGION ? ' on' : ''), onclick: () => { CFG.region = k; useRegion(k); local('angeln-cfg', CFG); re(); } },
-      h('span', { class: 'ric' }, r.ic), h('b', null, r.name), h('small', null, r.fish.length + ' Arten')))));
+      h('span', { class: 'ric' }, r.ic), h('b', null, r.name), h('small', null, r.fish.filter(f => !f.secret).length + ' Arten')))));
 }
 function lexikon() { // immer ausgeklappt
-  return h('div', { class: 'card lex', style: 'margin-top:14px' }, h('div', { class: 'lexhead' }, h('b', null, '🐟 Lexikon ' + REGIONS[REGION].name + ': ' + FISH.length + ' Arten, Stufen F bis Z')),
+  return h('div', { class: 'card lex', style: 'margin-top:14px' }, h('div', { class: 'lexhead' }, h('b', null, '🐟 Lexikon ' + REGIONS[REGION].name + ': ' + FISH.filter(f => !f.secret).length + ' Arten, Stufen F bis Z')),
     h('div', { class: 'lexwrap' },
       h('div', { class: 'lexgrid' }, [7, 6, 5, 4, 3, 2, 1, 0].map(t => h('div', { class: 'lexrow' }, h('span', { class: 'tier', style: 'background:' + TIER_COL[t] }, TIERS[t]),
-        FISH.filter(f => f.rar === t).map(f => h('span', { class: 'lexfish' }, svgEl(fishSVG(f.k)), f.n, h('small', null, String(f.min).replace('.', ',') + '–' + String(f.max).replace('.', ',') + ' kg · ' + pct(f.p))))))),
+        FISH.filter(f => f.rar === t && !f.secret).map(f => h('span', { class: 'lexfish' }, svgEl(fishSVG(f.k)), f.n, h('small', null, String(f.min).replace('.', ',') + '–' + String(f.max).replace('.', ',') + ' kg · ' + pct(f.p))))))),
       chances()));
 }
 function rollFish() {
@@ -255,13 +256,13 @@ function diary(reg) {
   reg = reg || (REGIONS[REGION] ? REGION : 'bodensee'); document.querySelectorAll('.dov').forEach(e => e.remove());
   const L = logGet(), R = REGIONS[reg], got = R.fish.filter(f => L[f.k]), nC = R.fish.reduce((a, f) => a + Object.values((L[f.k] || {}).cr || {}).reduce((x, y) => x + y, 0), 0);
   const close = () => { ov.remove(); document.removeEventListener('keydown', esc); }, esc = e => { if (e.key === 'Escape') close(); };
-  const card = f => { const e = L[f.k]; return h('div', { class: 'dcard' + (e ? '' : ' unk') }, h('div', { class: 'dpic', html: fishSVG(f.k) }),
-    h('div', { class: 'dnm' }, e ? f.n : '???'), e ? h('div', { class: 'dcnt' }, '× ' + e.n) : h('div', { class: 'dcnt muted' }, 'noch nicht gefangen'),
+  const card = f => { const e = L[f.k]; return h('div', { class: 'dcard' + (e ? '' : ' unk') + (f.secret ? ' secret' : '') }, h('div', { class: 'dpic', html: !e && f.secret ? '<div class="qmark">?</div>' : fishSVG(f.k) }),
+    h('div', { class: 'dnm' }, e ? (f.secret ? '✨ ' : '') + f.n : f.secret ? '??? (Geheimnis)' : '???'), e ? h('div', { class: 'dcnt' }, '× ' + e.n) : h('div', { class: 'dcnt muted' }, f.secret ? f.hint : 'noch nicht gefangen'),
     e ? h('div', { class: 'drec' }, recSpan(e, true), recSpan(e, false)) : null); };
   const ov = h('div', { class: 'dov', onclick: e => { if (e.target === ov) close(); } }, h('div', { class: 'dbox' },
     h('div', { class: 'dhead' }, h('h2', null, '📖 Fangtagebuch'), h('button', { class: 'dx', onclick: close }, '✕')),
     h('div', { class: 'dtabs' }, Object.entries(REGIONS).map(([k, r]) => h('button', { class: k === reg ? 'on' : '', onclick: () => diary(k) }, r.ic + ' ' + r.name))),
-    h('p', { class: 'dsum' }, `Entdeckt: ${got.length} / ${R.fish.length} Arten · ${got.reduce((a, f) => a + L[f.k].n, 0)} Fänge · ${nC} Kronen`),
+    h('p', { class: 'dsum' }, (nF => `Entdeckt: ${got.length} / ${R.fish.length} Arten · ${nF} ${nF === 1 ? 'Fang' : 'Fänge'} · ${nC} ${nC === 1 ? 'Krone' : 'Kronen'}`)(got.reduce((a, f) => a + L[f.k].n, 0))),
     [7, 6, 5, 4, 3, 2, 1, 0].map(t => h('div', { class: 'drow' }, h('span', { class: 'tier', style: 'background:' + TIER_COL[t] }, TIERS[t]), R.fish.filter(f => f.rar === t).map(card))),
     h('div', { class: 'dleg' }, ['gG', 'sG', 'sK', 'gK'].map(c => h('span', null, h('span', { html: crownSVG(c, CROWNS[c][3] ? 14 : 20) }), ' ' + CROWNS[c][0] + ': ' + CROWNS[c][1])))));
   document.addEventListener('keydown', esc); document.body.append(ov);
@@ -462,6 +463,10 @@ const DRAW = {
   seeforelle: () => bony({ tx: 44, ht: 9, top: [[70, 18], [105, 23], [145, 21], [170, 13]], bot: [[168, 14], [125, 22], [80, 17]], snout: [188, 51], mouth: 'big', tail: 'square', tailLen: 26, tailH: 22,
     c: { back: '#4c5f6e', side: '#c9d3da', belly: '#f6f1ea', fin: '#8597a5' }, dorsal: [{ rr: 108, fr: 126, h: 16, shape: 'front' }], adipose: 62, anal: [{ rr: 68, fr: 84, h: 11, shape: 'front' }], pelvic: 112, eye: { x: 172, y: 45, r: 5 }, gill: 154,
     pat: { spots: { n: 30, x1: 60, x2: 160, y1: .05, y2: .6, r: 3, col: '#22303a', shape: 'x' } } }),
+  albino: () => bony({ tx: 28, ht: 6, top: [[50, 13], [90, 18], [130, 20], [165, 16], [180, 10]], bot: [[178, 14], [150, 22], [110, 22], [60, 14]], snout: [190, 54], mouth: 'big', tail: 'round', tailLen: 16, tailH: 14, tailRays: false,
+    c: { back: '#e8cfc0', side: '#f6e7da', belly: '#fffaf4', fin: '#efcdb8', line: 'rgba(120,70,60,.45)' }, dorsal: [{ rr: 126, fr: 136, h: 9, shape: 'round' }], anal: [{ rr: 30, fr: 118, h: 9, shape: 'long' }], pelvic: 120, eye: { x: 170, y: 46, r: 2.8, iris: '#e03131' }, gill: 152, lateral: false, barbCol: '#d9a38f',
+    barbels: [[178, 46, 10, -10, 8, -22, 2.4], [182, 58, 2, 8, -6, 14, 1.4], [178, 60, 0, 7, -8, 12, 1.3]], pat: { mottle: { n: 22, r: 6, col: '#f1b8a8', op: .35 } },
+    over: `<g opacity=".9"><path d="M120 14 l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2z" fill="#fff3bf"/><path d="M60 82 l1.5 -4 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5z" fill="#fff3bf"/></g>` }),
   wels: () => bony({ tx: 28, ht: 6, top: [[50, 13], [90, 18], [130, 20], [165, 16], [180, 10]], bot: [[178, 14], [150, 22], [110, 22], [60, 14]], snout: [190, 54], mouth: 'big', tail: 'round', tailLen: 16, tailH: 14, tailRays: false,
     c: { back: '#24282e', side: '#4b525c', belly: '#c9c4b6', fin: '#2f343a' }, dorsal: [{ rr: 126, fr: 136, h: 9, shape: 'round' }], anal: [{ rr: 30, fr: 118, h: 9, shape: 'long' }], pelvic: 120, eye: { x: 170, y: 46, r: 2.4 }, gill: 152, lateral: false,
     barbels: [[178, 46, 10, -10, 8, -22, 2.4], [182, 58, 2, 8, -6, 14, 1.4], [178, 60, 0, 7, -8, 12, 1.3]], pat: { mottle: { n: 30, r: 6, col: '#15181c', op: .45 } } }),
@@ -551,16 +556,26 @@ const JUNK = [
   { n: 'ein Gummientchen', tg: 'Das Entchen hat sich in der Schnur verfangen!', t: 'Quietsch! Leider kein Fisch. 🦆', svg: SV(`<ellipse cx="96" cy="66" rx="46" ry="24" fill="#ffd43b" stroke="#f59f00" stroke-width="3"/><circle cx="126" cy="36" r="20" fill="#ffd43b" stroke="#f59f00" stroke-width="3"/><path d="M144 38 q16 0 18 6 q-8 6 -20 2z" fill="#fd7e14"/><circle cx="130" cy="30" r="3.5" fill="#212529"/><path d="M70 58 q14 10 30 0" stroke="#f59f00" stroke-width="3" fill="none"/>`) },
   { n: 'ein Büschel Seegras', tg: 'Die Angel hat sich im Seegras verheddert!', t: 'Glitschig, grün und null Kilo.', svg: SV(`<path d="M70 92 q-14 -30 4 -50 q12 -16 0 -34" stroke="#2b8a3e" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M96 92 q10 -36 -6 -58 q-8 -14 8 -28" stroke="#37b24d" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M120 92 q-6 -26 10 -44 q10 -12 2 -30" stroke="#2f9e44" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M140 92 q8 -20 -4 -36" stroke="#40c057" stroke-width="6" fill="none" stroke-linecap="round"/>`) },
 ];
-function lakeSVG(state) {
+// Eimer auf dem Steg: Rückseite (Öffnung) und Vorderseite getrennt, damit ein Fisch hineinfallen kann
+const BUCKET_BACK = `<path d="M50 64 Q75 44 100 64" stroke="#868e96" stroke-width="2.5" fill="none"/><ellipse cx="75" cy="66" rx="27" ry="6" fill="#1c4f6e"/><ellipse cx="75" cy="67" rx="22" ry="3.5" fill="#4dabf7" opacity=".7"/>`;
+const BUCKET_FRONT = `<path d="M48 66 L54 97 L96 97 L102 66 Q75 74 48 66Z" fill="#adb5bd" stroke="#5c636a" stroke-width="2"/><path d="M51 80 Q75 86 99 80" stroke="#868e96" stroke-width="3" fill="none"/><ellipse cx="75" cy="66" rx="27" ry="6" fill="none" stroke="#5c636a" stroke-width="2.5"/><path d="M58 70 L62 92" stroke="#fff" stroke-width="3" opacity=".45" stroke-linecap="round"/>`;
+function lakeSVG(state, noFront) {
+  const cast = state === 'cast', T = '.35s'; // Auswerfen: Rute schwingt, Schnur und Schwimmer fliegen mit
+  const line = state === 'none' ? '' : cast
+    ? `<path d="M330 10 Q330 10 330 10" stroke="#eee" stroke-width="1.6" fill="none"><animate attributeName="d" begin="${T}" dur=".8s" fill="freeze" keyTimes="0;.45;1" values="M330 10 Q330 10 330 10;M330 10 Q390 0 440 26;M330 10 Q440 60 520 150"/></path>`
+    : `<path d="M330 10 Q440 60 520 150" stroke="#eee" stroke-width="1.6" fill="none"/>`;
+  const bob = state === 'none' ? '' : `<g${cast ? ' transform="translate(-190 -142)"' : ''}>${cast ? `<animateTransform attributeName="transform" type="translate" begin="${T}" dur=".8s" fill="freeze" keyTimes="0;.45;1" values="-190 -142;-80 -126;0 0"/><set attributeName="opacity" to="1" begin="${T}"/>` : ''}
+      <g class="bob ${state}"${cast ? ' opacity="0"' : ''}>${cast ? `<set attributeName="opacity" to="1" begin="${T}"/>` : ''}<circle cx="520" cy="152" r="12" fill="#fff" stroke="#333" stroke-width="2"/><path d="M508 152 a12 12 0 0 1 24 0z" fill="#e03131"/></g></g>
+    ${cast ? `<ellipse cx="520" cy="154" rx="8" ry="2" fill="none" stroke="#fff" stroke-width="3" opacity="0"><animate attributeName="rx" values="8;60" begin="1.12s" dur=".7s" fill="freeze"/><animate attributeName="opacity" values="0;.9;0" begin="1.12s" dur=".7s" fill="freeze"/></ellipse>` : ''}`;
   return `<svg viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg">
     <circle cx="700" cy="50" r="30" fill="#ffd43b"/>
     <path d="M0 114 h800" stroke="#a5d8ff" stroke-width="4"/>
     <g class="wave"><path d="M-40 150 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#74c0fc" stroke-width="3" fill="none" opacity=".7"/>
       <path d="M-20 220 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#74c0fc" stroke-width="3" fill="none" opacity=".5"/></g>
     <rect x="0" y="96" width="170" height="22" fill="#8b5a3c"/><rect x="20" y="118" width="10" height="70" fill="#6b4226"/><rect x="140" y="118" width="10" height="70" fill="#6b4226"/>
-    <path d="M110 96 L330 10" stroke="#5c3d2e" stroke-width="7" stroke-linecap="round"/>
-    ${state === 'none' ? '' : `<path d="M330 10 Q440 60 520 150" stroke="#eee" stroke-width="1.6" fill="none"/>
-    <g class="bob ${state}"><circle cx="520" cy="152" r="12" fill="#fff" stroke="#333" stroke-width="2"/><path d="M508 152 a12 12 0 0 1 24 0z" fill="#e03131"/></g>`}
+    ${BUCKET_BACK}${noFront ? '' : BUCKET_FRONT}
+    <g>${cast ? '<animateTransform attributeName="transform" type="rotate" dur=".5s" keyTimes="0;.45;.8;1" values="0 110 96;-28 110 96;8 110 96;0 110 96"/>' : ''}<path d="M110 96 L330 10" stroke="#5c3d2e" stroke-width="7" stroke-linecap="round"/></g>
+    ${line}${bob}
   </svg>`;
 }
 /* ---------- Fragen: Fragensatz oder Mathe-Kopfrechnen ---------- */
@@ -629,7 +644,7 @@ function scrFish(U, left) {
 function scrCasting(U) {
   const lake = h('div', { class: 'lake', html: lakeSVG('cast') });
   show(h('div', { class: 'hdr' }, h('div', { class: 'kg' }, fmtKg(U.kg)), h('div', { class: 'clock', id: 'uclock' })), lake, h('p', { class: 'center muted' }, 'Da beisst etwas an … 🐟'));
-  setTimeout(() => { const b = lake.querySelector('.bob'); if (b) b.setAttribute('class', 'bob bite'); }, 900);
+  setTimeout(() => { const b = lake.querySelector('.bob'); if (b) b.setAttribute('class', 'bob bite'); }, 1250);
 }
 function scrQuestion(U, d) {
   const I = d.img && window.IMGS && IMGS[d.img];
@@ -645,17 +660,26 @@ function scrQuestion(U, d) {
 // Fang-Animation: Fisch wird aus dem Wasser gezogen und hängt dann an der Angel
 function catchSVG(f) {
   const sc = 0.5 + f.rar * 0.05, W = 200 * sc, Hh = 100 * sc, mx = 186 * sc, my = 50 * sc; // Maul des Fisches = Ende der Schnur
-  const kt = 'keyTimes="0;.22;.62;1" dur="1.4s" fill="freeze"';
-  const drops = [[-22, -30], [-8, -44], [10, -38], [24, -26], [0, -52]].map(([dx, dy], i) =>
+  const D = 2.9, k = a => a.map(t => (t / D).toFixed(3)).join(';'), A = `dur="${D}s" fill="freeze"`;
+  const tk = k([0, .31, .87, 1.4, 1.7, 2.05, 2.4, 2.65, 2.9]); // Zeitpunkte
+  const pos = '520 190;520 190;495 105;440 40;440 40;260 14;75 8;75 52;75 50';
+  const rot = '15;15;-55;-30;-30;-15;-80;-90;-90';
+  const scl = '1;1;1;1;1;.75;.42;.3;.3';
+  const drops = [[-22, -30], [-8, -44], [10, -38], [24, -26], [0, -52]].map(([dx, dy]) =>
     `<circle cx="520" cy="150" r="5" fill="#d0ebff" opacity="0"><animate attributeName="cx" values="520;${520 + dx * 2}" begin=".3s" dur=".6s" fill="freeze"/><animate attributeName="cy" values="150;${150 + dy};${165}" begin=".3s" dur=".6s" fill="freeze"/><animate attributeName="opacity" values="0;1;0" begin=".3s" dur=".6s" fill="freeze"/></circle>`).join('');
-  return lakeSVG('none').replace('</svg>', `
+  const splash = [[-16, -18], [-6, -26], [6, -24], [16, -16]].map(([dx, dy]) =>
+    `<circle cx="75" cy="64" r="3.5" fill="#a5d8ff" opacity="0"><animate attributeName="cx" values="75;${75 + dx * 2}" begin="2.62s" dur=".5s" fill="freeze"/><animate attributeName="cy" values="64;${64 + dy};${80}" begin="2.62s" dur=".5s" fill="freeze"/><animate attributeName="opacity" values="0;1;0" begin="2.62s" dur=".5s" fill="freeze"/></circle>`).join('');
+  return lakeSVG('none', true).replace('</svg>', `
     <ellipse cx="520" cy="152" rx="10" ry="3" fill="none" stroke="#fff" stroke-width="3" opacity="0"><animate attributeName="rx" values="10;70" begin=".25s" dur=".8s" fill="freeze"/><animate attributeName="opacity" values="0;.9;0" begin=".25s" dur=".8s" fill="freeze"/></ellipse>
     ${drops}
-    <line x1="330" y1="10" x2="520" y2="152" stroke="#eee" stroke-width="1.8"><animate attributeName="x2" values="520;520;495;440" ${kt}/><animate attributeName="y2" values="152;172;105;40" ${kt}/></line>
-    <g><animateTransform attributeName="transform" type="translate" values="520 190;520 190;495 105;440 40" ${kt}/>
-      <g><animateTransform attributeName="transform" type="rotate" values="15;15;-55;-30" ${kt}/>
-        <g><animateTransform attributeName="transform" type="rotate" values="0;-6;6;-3;0" begin="1.4s" dur=".8s" fill="freeze"/>
-        <svg x="${-mx}" y="${-my}" width="${W}" height="${Hh}" viewBox="0 0 200 100" overflow="visible">${fishSVG(f.k).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</svg></g></g></g>
+    <line x1="330" y1="10" x2="520" y2="152" stroke="#eee" stroke-width="1.8"><animate attributeName="x2" values="520;520;495;440;440;260;75;75;75" keyTimes="${tk}" ${A}/><animate attributeName="y2" values="152;172;105;40;40;14;8;8;8" keyTimes="${tk}" ${A}/><animate attributeName="opacity" values="1;0" begin="2.4s" dur=".25s" fill="freeze"/></line>
+    <g><animateTransform attributeName="transform" type="translate" values="${pos}" keyTimes="${tk}" ${A}/>
+      <g><animateTransform attributeName="transform" type="rotate" values="${rot}" keyTimes="${tk}" ${A}/>
+        <g><animateTransform attributeName="transform" type="scale" values="${scl}" keyTimes="${tk}" ${A}/>
+          <g><animateTransform attributeName="transform" type="rotate" values="0;-6;6;-3;0" begin="1.4s" dur=".3s"/>
+          <svg x="${-mx}" y="${-my}" width="${W}" height="${Hh}" viewBox="0 0 200 100" overflow="visible">${fishSVG(f.k).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</svg></g></g></g></g>
+    <g>${BUCKET_FRONT}<animateTransform attributeName="transform" type="rotate" values="0 75 97;-5 75 97;4 75 97;-2 75 97;0 75 97" begin="2.62s" dur=".5s"/></g>
+    ${splash}
     <path d="M0 152 h800 v148 h-800z" fill="#1f6f9e" opacity=".35" pointer-events="none"/>
   </svg>`);
 }
@@ -672,7 +696,7 @@ function scrCatch(U, r, again) {
           h('div', { class: 'catch late' + tcls(f.rar) }, tierBadge(f.rar), h('div', { class: 'nm' }, (f.rar === 7 ? (fishOf(f.k).shark ? '🦈 ' : '🌟 ') : f.rar === 6 ? '🎉 ' : '') + f.n), h('div', { class: 'w' }, '+ ' + fmtKg(f.kg)),
             f.crown ? h('div', { class: 'crownmsg' }, h('span', { html: crownSVG(f.crown, 30) }), CROWNS[f.crown][0] + '! (' + CROWNS[f.crown][1] + ')') : null,
             info.first ? h('div', { class: 'newmsg' }, '📖 Neu im Fangtagebuch!') : info.max ? h('div', { class: 'newmsg' }, '⬆️ Neuer Rekord: grösster Fang dieser Art!') : info.min ? h('div', { class: 'newmsg' }, '⬇️ Neuer Rekord: kleinster Fang dieser Art!') : null,
-            h('p', { class: 'muted', style: 'margin:6px 0 0' }, f.rar === 7 ? 'UNGLAUBLICH! Ein Monster-Fang!' : f.rar >= 5 ? 'Was für ein Brocken!' : f.rar >= 3 ? 'Schöner Fang!' : f.kg < 0.1 ? 'Ein kleiner Zappler.' : 'Gefangen!'))),
+            h('p', { class: 'muted', style: 'margin:6px 0 0' }, f.k === 'albino' ? 'LEGENDÄR! Den hat noch kaum jemand gesehen!' : f.rar === 7 ? 'UNGLAUBLICH! Ein Monster-Fang!' : f.rar >= 5 ? 'Was für ein Brocken!' : f.rar >= 3 ? 'Schöner Fang!' : f.kg < 0.1 ? 'Ein kleiner Zappler.' : 'Gefangen!'))),
         h('div', { class: 'center' }, btn));
       setTimeout(() => btn.disabled = false, 1500);
     }, 600);
