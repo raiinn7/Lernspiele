@@ -223,7 +223,7 @@ function lexikon() { // immer ausgeklappt
   return h('div', { class: 'card lex', style: 'margin-top:14px' }, h('div', { class: 'lexhead' }, h('b', null, '🐟 Lexikon ' + REGIONS[REGION].name + ': ' + FISH.filter(f => !f.secret).length + ' Arten, Stufen F bis Z')),
     h('div', { class: 'lexwrap' },
       h('div', { class: 'lexgrid' }, [7, 6, 5, 4, 3, 2, 1, 0].map(t => h('div', { class: 'lexrow' }, h('span', { class: 'tier', style: 'background:' + TIER_COL[t] }, TIERS[t]),
-        FISH.filter(f => f.rar === t && !f.secret).map(f => h('span', { class: 'lexfish' + (logGet()[f.k] ? ' got' : '') }, svgEl(fishSVG(f.k)), f.n, h('small', null, String(f.min).replace('.', ',') + '–' + String(f.max).replace('.', ',') + ' kg · ' + pct(f.p))))))),
+        FISH.filter(f => f.rar === t && !f.secret).map(f => h('span', { class: 'lexfish' + (!TEACHER && logGet()[f.k] ? ' got' : '') }, svgEl(fishSVG(f.k)), f.n, h('small', null, String(f.min).replace('.', ',') + '–' + String(f.max).replace('.', ',') + ' kg · ' + pct(f.p))))))),
       chances()));
 }
 function rollFish() {
@@ -256,9 +256,9 @@ function diary(reg) {
   reg = reg || (REGIONS[REGION] ? REGION : 'bodensee'); document.querySelectorAll('.dov').forEach(e => e.remove());
   const L = logGet(), R = REGIONS[reg], got = R.fish.filter(f => L[f.k]), nC = R.fish.reduce((a, f) => a + Object.values((L[f.k] || {}).cr || {}).reduce((x, y) => x + y, 0), 0);
   const close = () => { ov.remove(); document.removeEventListener('keydown', esc); }, esc = e => { if (e.key === 'Escape') close(); };
-  const card = f => { const e = L[f.k]; return h('div', { class: 'dcard' + (e ? '' : ' unk') + (f.secret ? ' secret' : '') }, h('div', { class: 'dpic', html: !e && f.secret ? '<div class="qmark">?</div>' : fishSVG(f.k) }),
-    h('div', { class: 'dtop' }, h('span', { class: 'dnm' }, e ? (f.secret ? '✨ ' : '') + f.n : '???'), h('span', { class: 'dcnt' }, 'Gefangen: ' + (e ? e.n : 0))),
-    !e && f.secret ? h('div', { class: 'dhint' }, f.hint) : null,
+  const card = f => { const e = L[f.k], see = e || TEACHER; return h('div', { class: 'dcard' + (see ? '' : ' unk') + (f.secret ? ' secret' : '') }, h('div', { class: 'dpic', html: !see && f.secret ? '<div class="qmark">?</div>' : fishSVG(f.k) }),
+    h('div', { class: 'dtop' }, h('span', { class: 'dnm' }, see ? (f.secret ? '✨ ' : '') + f.n : '???'), h('span', { class: 'dcnt' }, TEACHER && !e ? String(f.min).replace('.', ',') + '–' + String(f.max).replace('.', ',') + ' kg' : 'Gefangen: ' + (e ? e.n : 0))),
+    f.secret && (!e || TEACHER) ? h('div', { class: 'dhint' }, TEACHER ? 'Geheimfisch · ' + String(f.p).replace('.', ',') + ' % · SuS sehen nur «???» und: ' + f.hint : f.hint) : null,
     e ? h('div', { class: 'drec' }, recSpan(e, true), recSpan(e, false)) : null); };
   const ov = h('div', { class: 'dov', onclick: e => { if (e.target === ov) close(); } }, h('div', { class: 'dbox' },
     h('div', { class: 'dhead' }, h('h2', null, '📖 Fangtagebuch'), h('button', { class: 'dx', onclick: close }, '✕')),
@@ -875,7 +875,7 @@ function uniqueName(n, cid) {
   for (let i = 2; ; i++) if (!taken.has((n + ' ' + i).toLowerCase())) return n + ' ' + i;
 }
 function hostSetup() {
-  loadCfg(); const re = () => { local('angeln-cfg', CFG); hostSetup(); };
+  diaryBtn(); loadCfg(); const re = () => { local('angeln-cfg', CFG); hostSetup(); };
   const bsel = h('select', { class: 'sel' }, [['live', 'immer sichtbar'], ['hidden', 'erst am Schluss (mehr Spannung)']].map(([k, t]) => h('option', { value: k, selected: CFG.board === k }, t)));
   bsel.onchange = () => { CFG.board = bsel.value; local('angeln-cfg', CFG); };
   show(h('div', { class: 'top' }, h('a', { class: 'back', href: HOME }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, 'Angelfieber')),
@@ -925,7 +925,7 @@ function sync(p) {
   send(p, { t: 'lobby' });
 }
 function lobby() {
-  H.phase = 'lobby'; if (H.game) { clearInterval(H.game.timer); H.game = null; }
+  H.phase = 'lobby'; diaryBtn(); if (H.game) { clearInterval(H.game.timer); H.game = null; }
   [...H.players.values()].forEach(p => { if (!p.online) H.players.delete(p.cid); p.kg = 0; p.n = 0; p.list = []; p.q = null; });
   H.players.forEach(p => send(p, { t: 'lobby' }));
   H.render = () => {
@@ -954,7 +954,7 @@ function drawBoard() {
   if (fd) fd.replaceChildren(...G.feed.map(f => h('div', { class: 'feeditem' + tcls(f.fish.rar) }, h('span', { class: 'tier', style: 'width:30px;height:30px;font-size:17px;background:' + TIER_COL[f.fish.rar] }, TIERS[f.fish.rar]), svgEl(fishSVG(f.fish.k)), h('span', null, h('b', null, f.name), ' fängt ' + (f.fish.acc || f.fish.n) + ' – ' + fmtKg(f.fish.kg) + (f.fish.rar >= 6 ? ' 🎉 ' + TIERS[f.fish.rar] + '-Tier!' : '')), f.fish.crown ? h('span', { title: CROWNS[f.fish.crown][0], html: crownSVG(f.fish.crown, 24) }) : null)));
 }
 function startGame() {
-  H.phase = 'game'; H.render = null;
+  H.phase = 'game'; H.render = null; document.getElementById('diaryBtn')?.remove();
   const G = H.game = { left: CFG.mins * 60, running: true, feed: [], end: Date.now() + CFG.mins * 60000 };
   show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => endGame() }, '⏹ Spiel beenden'), h('span', { class: 'ttl' }, 'Angelfieber · Code ' + H.code)),
     h('div', { class: 'hdr' }, h('h1', { style: 'margin:0' }, '🎣 Angelfieber'), h('div', { class: 'clock', id: 'clock' }, fmt(G.left))),
