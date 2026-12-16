@@ -571,7 +571,6 @@ Promise.all([netCheck(), window.SETS_READY]).then(() => {
     return sConnect();
   }
   if (TEACHER && q.get('solo') !== '1') return hostSetup();
-  if (!TEACHER) return show(h('div', { class: 'top' }, h('a', { class: 'back', href: '/' }, '← Alle Lernspiele')), h('div', { class: 'splash' }, h('div', { class: 'emo' }, '🎣🚧'), h('h1', null, 'Angelfieber'), h('p', { class: 'muted' }, 'Dieses Spiel ist noch in Arbeit. Bald kannst du hier alleine angeln!')));
   soloSetup();
 });
 </script>
