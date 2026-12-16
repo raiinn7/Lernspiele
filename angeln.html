@@ -82,7 +82,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .dbox{background:#fff;border-radius:18px;max-width:900px;width:100%;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .dhead{display:flex;align-items:center;justify-content:space-between}.dhead h2{margin:0}.dx{border:0;background:#f1f3f5;border-radius:999px;width:40px;height:40px;font-size:20px;cursor:pointer}
 .dtabs{display:flex;gap:8px;margin:12px 0 6px}.dtabs button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:600 15px "Segoe UI",system-ui,sans-serif;cursor:pointer}.dtabs button.on{border-color:var(--acc);background:#e3f2f4}
-.dsum{margin:4px 0 10px;font-weight:700;color:#0b7285}.drow{display:grid;grid-template-columns:40px 1fr 1fr;gap:10px;align-items:stretch;margin:8px 0}.drow>.tier{align-self:center}.dcard.secret{background:linear-gradient(135deg,#2b1a3a,#4a2c5e);border-color:#be4bdb;color:#f3d9fa}.dcard.secret .dnm{color:#f3d9fa}.dcard.secret .dcnt{color:#e5c6f0;font-style:italic;font-weight:600}.dcard.secret .drec{color:#f3d9fa}.qmark{width:96px;height:48px;display:flex;align-items:center;justify-content:center;font:900 38px Georgia,serif;color:#e599f7;text-shadow:0 0 12px #be4bdb;animation:qglow 2s ease-in-out infinite}@keyframes qglow{50%{opacity:.5}}
+.dsum{margin:4px 0 10px;font-weight:700;color:#0b7285}.drow{display:grid;grid-template-columns:40px 1fr 1fr;gap:10px;align-items:stretch;margin:8px 0}.drow>.tier{align-self:center}.dcard.secret{background:#eceff1;border-color:#e599f7;box-shadow:0 0 0 2px rgba(230,73,128,.12)}.dcard.secret .dcnt{color:#868e96;font-style:italic;font-weight:600}.qmark{width:96px;height:48px;display:flex;align-items:center;justify-content:center;font:900 40px Georgia,serif;color:#e64980;text-shadow:0 0 10px #f783ac,0 0 22px #e64980;animation:qglow 2s ease-in-out infinite}@keyframes qglow{50%{opacity:.5}}
 .dcard{flex:1;display:grid;grid-template-columns:96px 1fr;grid-template-rows:auto auto auto auto;column-gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:#f8fafb}
 .dpic{grid-row:1/5}.dpic svg{width:96px;height:48px}.dcard.unk .dpic svg{filter:brightness(0);opacity:.18}.dcard.unk .dnm{color:#adb5bd}
 .dnm{font-weight:800}.dcnt{font-size:14px;font-weight:700}.drec{font-size:18px;font-weight:700;color:#343a40;display:flex;gap:18px;align-items:center;margin-top:2px}.drc{display:inline-flex;align-items:center;gap:5px}.drc .arr{font-size:22px;line-height:1}
@@ -174,7 +174,7 @@ const REGIONS = { // pro Stufe genau 2 Arten
     F('aal', 'Aal', 'einen Aal', 2.5, 1.5, 6, 5, '#5c5a3c', '#3f3d28', { eel: true }),
     F('seeforelle', 'Seeforelle', 'eine Seeforelle', 1, 5, 20, 6, '#9aa7b3', '#6c7a87', { long: true, spots: true, belly: '#e9d3c6' }),
     F('wels', 'Riesenwels', 'einen Riesenwels', 0.2, 20, 75, 7, '#4b505a', '#33373f', { long: true, whisk: true }),
-    F('albino', 'Albino-Wels', 'den sagenhaften Albino-Wels', 0.05, 30, 90, 7, '#f3e3d3', '#e6c9b0', { secret: true, hint: 'Man munkelt von einem hellen Riesen in der Tiefe …' }), // Geheimfisch: nicht im Lexikon
+    F('albino', 'Albino-Wels', 'den sagenhaften Albino-Wels', 0.05, 30, 90, 7, '#f3e3d3', '#e6c9b0', { secret: true, hint: 'Ein heller Riese aus der Tiefe …' }), // Geheimfisch: nicht im Lexikon
     F('stoer', 'Stör', 'einen Stör', 1, 10, 60, 6, '#7b8794', '#5a6470', { long: true, scutes: true }), // vereinzelt im Bodensee gefangen
   ] },
   rotesmeer: { name: 'Rotes Meer', ic: '🪸', fish: [
@@ -257,7 +257,7 @@ function diary(reg) {
   const L = logGet(), R = REGIONS[reg], got = R.fish.filter(f => L[f.k]), nC = R.fish.reduce((a, f) => a + Object.values((L[f.k] || {}).cr || {}).reduce((x, y) => x + y, 0), 0);
   const close = () => { ov.remove(); document.removeEventListener('keydown', esc); }, esc = e => { if (e.key === 'Escape') close(); };
   const card = f => { const e = L[f.k]; return h('div', { class: 'dcard' + (e ? '' : ' unk') + (f.secret ? ' secret' : '') }, h('div', { class: 'dpic', html: !e && f.secret ? '<div class="qmark">?</div>' : fishSVG(f.k) }),
-    h('div', { class: 'dnm' }, e ? (f.secret ? '✨ ' : '') + f.n : f.secret ? '??? (Geheimnis)' : '???'), e ? h('div', { class: 'dcnt' }, '× ' + e.n) : h('div', { class: 'dcnt muted' }, f.secret ? f.hint : 'noch nicht gefangen'),
+    h('div', { class: 'dnm' }, e ? (f.secret ? '✨ ' : '') + f.n : '???'), e ? h('div', { class: 'dcnt' }, '× ' + e.n) : h('div', { class: 'dcnt muted' }, f.secret ? f.hint : 'noch nicht gefangen'),
     e ? h('div', { class: 'drec' }, recSpan(e, true), recSpan(e, false)) : null); };
   const ov = h('div', { class: 'dov', onclick: e => { if (e.target === ov) close(); } }, h('div', { class: 'dbox' },
     h('div', { class: 'dhead' }, h('h2', null, '📖 Fangtagebuch'), h('button', { class: 'dx', onclick: close }, '✕')),
