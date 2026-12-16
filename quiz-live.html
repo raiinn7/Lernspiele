@@ -142,7 +142,7 @@ button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:di
 <script>window.Peer || document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script>
 'use strict';
-const VERSION = 'V18';
+const VERSION = 'V19';
 const KICK_WAIT = 5000; // ms, bis entfernte SuS wieder beitreten dürfen
 // Lehrperson = Seite unter /lehrer/ geöffnet (passwortgeschützt). Nur dann gibt es «Spiel leiten».
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
@@ -276,7 +276,8 @@ function soloRender() {
       setTimeout(() => { S.lock = false; S.pos = 0; S.order = shuffle(S.pool); soloRender(); }, 2600);
     } })));
     return show(topbar(soloSetup, 'Alleine üben'),
-      h('div', { class: 'row', style: 'justify-content:space-between' }, h('div', { class: 'dots' }, S.order.map((x, i) => h('span', { class: 'dot' + (i < S.pos ? ' on' : '') }))), h('b', null, S.pos + ' / ' + S.total)), box);
+      h('div', { class: 'row', style: 'justify-content:space-between' }, h('div', { class: 'dots' }, S.order.map((x, i) => h('span', { class: 'dot' + (i < S.pos ? ' on' : '') }))), h('b', null, S.pos + ' / ' + S.total)), box),
+      readLock(box.querySelectorAll('.ppt'), 'solo' + S.order.join() + S.pos, box);
   }
   const opts = optsFor(id);
   const btns = opts.map(o => h('button', { class: 'term', onclick: () => {
@@ -288,6 +289,7 @@ function soloRender() {
   show(topbar(soloSetup, 'Alleine üben'),
     h('div', { class: 'row', style: 'justify-content:space-between' }, h('div', { class: 'dots' }, S.order.map((x, i) => h('span', { class: 'dot' + (i < S.pos ? ' on' : '') }))), h('b', null, S.pos + ' / ' + S.total)),
     qa(promptBox('prompt', c), h('div', { class: 'terms' }, btns), c));
+  readLock(btns, 'solo' + S.order.join() + S.pos, btns[0].parentNode);
 }
 
 /* =====================================================================
@@ -798,6 +800,7 @@ function clientRace(d) {
   } })) : null);
   if (loc && locked) box.querySelectorAll('.ppt').forEach(b => b.disabled = true);
   const hint = d.team ? h('p', { class: 'muted', style: 'margin:0 0 10px' }, loc ? 'Bildfrage: Alle sehen das Bild. Besprecht euch – wer sicher ist, tippt auf den Punkt.' : 'Hast du die richtige Antwort? Dann tippe sie an. Sonst sag es deinem Team: ' + d.mates.join(', ')) : null;
+  setTimeout(() => readLock(locked ? [] : [...btns, ...box.querySelectorAll('.ppt')], 'race' + d.pos + '|' + (pc.q || ''), btns[0] ? btns[0].parentNode : null), 0);
   show(topbar(() => { clientLeave(); home(); }, C.name),
     h('div', { class: 'row', style: 'justify-content:space-between' }, chip, h('b', { style: 'font-size:20px' }, d.pos + ' / ' + d.total)),
     h('div', { class: 'dots', style: 'margin-top:10px' }, Array.from({ length: d.total }, (x, i) => h('span', { class: 'dot' + (i < d.pos ? ' on' : '') }))),
@@ -819,6 +822,7 @@ function clientKq(d) {
   show(topbar(() => { clientLeave(); home(); }, C.name),
     h('div', { class: 'kmeta' }, h('span', null, 'Frage ' + (d.i + 1) + ' / ' + d.n)),
     h('div', { class: 'tbar' }, bar), qa(box, h('div', { class: 'kgrid' }, tiles), pc));
+  readLock([...tiles, ...box.querySelectorAll('.ppt')], 'kq' + d.i + d.prompt, tiles[0].parentNode);
   C.kTimer = setInterval(() => { const l = Math.max(0, end - Date.now()); bar.style.width = (100 * l / d.dur) + '%'; if (!l) { clearInterval(C.kTimer); tiles.forEach(b => b.disabled = true); box.querySelectorAll('.ppt').forEach(b => b.disabled = true); } }, 100);
 }
 function clientKres(d) {

@@ -86,6 +86,19 @@ function replyWatch(rejoin, ms) {
   const fire = () => { t = null; try { rejoin(); } catch (e) { } if (++n < 6) t = setTimeout(fire, ms); };
   return { arm() { clearTimeout(t); n = 0; t = setTimeout(fire, ms); }, got() { clearTimeout(t); t = null; n = 0; }, stop() { clearTimeout(t); t = null; } };
 }
+/* Lesesperre: Bei jeder neuen Frage sind die Antworten zuerst 4 s ausgegraut (gegen blindes Drücken).
+   key = Kennung der Frage; wird dieselbe Frage neu gezeichnet, läuft die Sperre einfach weiter. */
+const READ_MS = 4000, RL = { key: null, until: 0 };
+(function () { try { const st = document.createElement('style'); st.textContent = '.rlock{opacity:.45!important;cursor:not-allowed!important}.rlbar{height:8px;background:#e9eef1;border-radius:4px;overflow:hidden;margin:0 0 10px}.rlbar i{display:block;height:100%;background:#74c0fc;animation:rlfill linear forwards}@keyframes rlfill{from{width:0}to{width:100%}}'; document.head.appendChild(st); } catch (e) { } })();
+function readLock(els, key, barBefore) {
+  if (key !== RL.key) { RL.key = key; RL.until = Date.now() + READ_MS; }
+  const left = RL.until - Date.now(); els = [...els].filter(Boolean);
+  if (left <= 50 || !els.length) return;
+  els.forEach(b => { if (!b.disabled) { b.disabled = true; b.classList.add('rlock'); } });
+  let bar = null;
+  if (barBefore && barBefore.parentNode) { bar = document.createElement('div'); bar.className = 'rlbar'; bar.innerHTML = `<i style="animation-duration:${left}ms"></i>`; barBefore.parentNode.insertBefore(bar, barBefore); }
+  setTimeout(() => { els.forEach(b => { if (b.classList.contains('rlock')) { b.classList.remove('rlock'); b.disabled = false; } }); if (bar) bar.remove(); }, left);
+}
 function makePeer(id) { return NET.kind === 'ws' ? new WsPeer(id) : new Peer(id, peerOpts()); }
 const netReady = () => !!EMBED || NET.kind === 'ws' || typeof Peer !== 'undefined';
 
