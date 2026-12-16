@@ -113,7 +113,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V6';
+const VERSION = 'V7';
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -148,38 +148,47 @@ const TIER_COL = ['#868e96', '#7048e8', '#1c7ed6', '#37b24d', '#e03131', '#f7670
 const F = (k, n, acc, p, min, max, rar, col, fin, o) => Object.assign({ k, n, acc, p, min, max, rar, col, fin }, o || {});
 const REGIONS = {
   bodensee: { name: 'Bodensee', ic: '🏔️', fish: [
-    F('laube', 'Laube', 'eine Laube', 14, 0.01, 0.06, 0, '#d0d8df', '#a9b6c1', { small: true }),
-    F('rotauge', 'Rotauge', 'ein Rotauge', 16, 0.1, 0.4, 0, '#a5b4c2', '#e8590c'),
+    F('laube', 'Laube', 'eine Laube', 12, 0.01, 0.06, 0, '#d0d8df', '#a9b6c1', { small: true }),
+    F('rotauge', 'Rotauge', 'ein Rotauge', 13, 0.1, 0.4, 0, '#a5b4c2', '#e8590c'),
+    F('quagga', 'Quaggamuschel', 'eine Quaggamuschel', 5, 0.005, 0.02, 0, '#6b5b3e', '#d9c9a3', { art: 'muschel' }),
     F('egli', 'Egli', 'ein Egli', 10, 0.1, 0.8, 1, '#9bb35f', '#f76707', { stripes: true }),
     F('rotfeder', 'Rotfeder', 'eine Rotfeder', 8, 0.2, 0.9, 1, '#c9b27a', '#e03131'),
     F('kaulbarsch', 'Kaulbarsch', 'einen Kaulbarsch', 6, 0.02, 0.15, 1, '#b5a77a', '#8f8256', { small: true, spots: true }),
-    F('felchen', 'Felchen', 'einen Felchen', 10, 0.3, 1.2, 2, '#c3ced8', '#8aa0b4'),
-    F('brachsmen', 'Brachsmen', 'einen Brachsmen', 7, 0.5, 4, 2, '#b8b08f', '#7d7660', { deep: true }),
-    F('schleie', 'Schleie', 'eine Schleie', 5, 0.5, 2.5, 3, '#7d8f3c', '#5c6b28'),
-    F('truesche', 'Trüsche', 'eine Trüsche', 4, 0.3, 2, 3, '#8c7a4e', '#6b5c36', { long: true, spots: true, whisk: true }),
-    F('saibling', 'Seesaibling', 'einen Seesaibling', 4, 0.3, 2, 3, '#7a8f9a', '#e8590c', { spots: true, belly: '#f08c5a' }),
+    F('felchen', 'Felchen', 'einen Felchen', 9, 0.3, 1.2, 2, '#c3ced8', '#8aa0b4'),
+    F('brachsmen', 'Brachsmen', 'einen Brachsmen', 5, 0.5, 4, 2, '#b8b08f', '#7d7660', { deep: true }),
+    F('signalkrebs', 'Signalkrebs', 'einen Signalkrebs', 3, 0.05, 0.2, 2, '#8c4a2f', '#e9ecef', { art: 'krebs' }),
+    F('schleie', 'Schleie', 'eine Schleie', 4, 0.5, 2.5, 3, '#7d8f3c', '#5c6b28'),
+    F('truesche', 'Trüsche', 'eine Trüsche', 3, 0.3, 2, 3, '#8c7a4e', '#6b5c36', { long: true, spots: true, whisk: true }),
+    F('saibling', 'Seesaibling', 'einen Seesaibling', 3, 0.3, 2, 3, '#7a8f9a', '#e8590c', { spots: true, belly: '#f08c5a' }),
+    F('natter', 'Ringelnatter', 'eine Ringelnatter', 3, 0.1, 0.4, 3, '#5c6b4a', '#ffd43b', { art: 'natter' }),
     F('karpfen', 'Karpfen', 'einen Karpfen', 5, 2, 15, 4, '#cfa52a', '#a07d12', { scales: true }),
     F('zander', 'Zander', 'einen Zander', 4, 1, 8, 4, '#8a9670', '#6b7553', { long: true, stripes: true }),
     F('hecht', 'Hecht', 'einen Hecht', 3.5, 2, 18, 5, '#5f8540', '#476430', { long: true, spots: true }),
     F('aal', 'Aal', 'einen Aal', 1.5, 0.5, 3, 5, '#5c5a3c', '#3f3d28', { eel: true }),
-    F('seeforelle', 'Seeforelle', 'eine Seeforelle', 2, 5, 20, 6, '#9aa7b3', '#6c7a87', { long: true, spots: true, belly: '#e9d3c6' }),
+    F('seeforelle', 'Seeforelle', 'eine Seeforelle', 1.2, 5, 20, 6, '#9aa7b3', '#6c7a87', { long: true, spots: true, belly: '#e9d3c6' }),
+    F('biber', 'Biber', 'einen Biber', 0.8, 15, 30, 6, '#7a4e2d', '#3d2a1c', { art: 'biber' }),
     F('wels', 'Riesenwels', 'einen Riesenwels', 0.2, 15, 70, 7, '#4b505a', '#33373f', { long: true, whisk: true }),
   ] },
   rotesmeer: { name: 'Rotes Meer', ic: '🪸', fish: [
-    F('anemone', 'Clownfisch', 'einen Clownfisch', 16, 0.05, 0.25, 0, '#f76707', '#e8590c', { small: true, bands: '#fff' }),
-    F('preussen', 'Preussenfisch', 'einen Preussenfisch', 14, 0.03, 0.12, 0, '#343a40', '#212529', { small: true, deep: true, dots: '#fff' }),
-    F('falter', 'Falterfisch', 'einen Falterfisch', 12, 0.1, 0.4, 1, '#ffd43b', '#f59f00', { deep: true, mask: true }),
-    F('wimpel', 'Wimpelfisch', 'einen Wimpelfisch', 12, 0.2, 0.6, 1, '#f8f9fa', '#ffd43b', { deep: true, bands: '#212529', banner: true }),
+    F('anemone', 'Clownfisch', 'einen Clownfisch', 13, 0.05, 0.25, 0, '#f76707', '#e8590c', { small: true, bands: '#fff' }),
+    F('preussen', 'Preussenfisch', 'einen Preussenfisch', 11, 0.03, 0.12, 0, '#343a40', '#212529', { small: true, deep: true, dots: '#fff' }),
+    F('seeigel', 'Seeigel', 'einen Seeigel', 6, 0.05, 0.2, 0, '#2b1d3a', '#5f3dc4', { art: 'seeigel' }),
+    F('falter', 'Falterfisch', 'einen Falterfisch', 10, 0.1, 0.4, 1, '#ffd43b', '#f59f00', { deep: true, mask: true }),
+    F('wimpel', 'Wimpelfisch', 'einen Wimpelfisch', 9, 0.2, 0.6, 1, '#f8f9fa', '#ffd43b', { deep: true, bands: '#212529', banner: true }),
+    F('seegurke', 'Seegurke', 'eine Seegurke', 5, 0.1, 0.5, 1, '#6d4c41', '#a1887f', { art: 'seegurke' }),
     F('doktor', 'Doktorfisch', 'einen Doktorfisch', 9, 0.3, 1, 2, '#ced4da', '#f59f00', { deep: true, lines: '#1c7ed6' }),
     F('kaiser', 'Kaiserfisch', 'einen Kaiserfisch', 8, 0.4, 1.5, 2, '#1c7ed6', '#ffd43b', { deep: true, lines: '#ffd43b' }),
-    F('papagei', 'Papageifisch', 'einen Papageifisch', 7, 1, 6, 3, '#20c997', '#be4bdb', { scales: true }),
-    F('kugel', 'Kugelfisch', 'einen Kugelfisch', 6, 0.5, 3, 3, '#e9d8a6', '#c9b37a', { puffer: true, spots: true }),
-    F('feuer', 'Rotfeuerfisch', 'einen Rotfeuerfisch', 5, 0.3, 1.2, 4, '#fa5252', '#e03131', { bands: '#fff', spines: true }),
-    F('zacken', 'Zackenbarsch', 'einen Zackenbarsch', 4, 2, 20, 4, '#8d6e63', '#6d4c41', { spots: true }),
+    F('papagei', 'Papageifisch', 'einen Papageifisch', 5, 1, 6, 3, '#20c997', '#be4bdb', { scales: true }),
+    F('kugel', 'Kugelfisch', 'einen Kugelfisch', 5, 0.5, 3, 3, '#e9d8a6', '#c9b37a', { puffer: true, spots: true }),
+    F('sepia', 'Pharao-Sepia', 'eine Pharao-Sepia', 3, 0.5, 3, 3, '#c8a27a', '#e9c9a0', { art: 'sepia' }),
+    F('feuer', 'Rotfeuerfisch', 'einen Rotfeuerfisch', 4, 0.3, 1.2, 4, '#fa5252', '#e03131', { bands: '#fff', spines: true }),
+    F('zacken', 'Zackenbarsch', 'einen Zackenbarsch', 3, 2, 20, 4, '#8d6e63', '#6d4c41', { spots: true }),
+    F('oktopus', 'Oktopus', 'einen Oktopus', 2, 1, 6, 4, '#e8590c', '#ffa94d', { art: 'oktopus' }),
     F('napoleon', 'Napoleonfisch', 'einen Napoleonfisch', 2.5, 15, 90, 5, '#3bc9db', '#1098ad', { deep: true, lines: '#0b7285' }),
     F('barrakuda', 'Barrakuda', 'einen Barrakuda', 2.5, 3, 25, 5, '#adb5bd', '#868e96', { long: true, stripes: true }),
-    F('mond', 'Mondfisch', 'einen Mondfisch', 1, 60, 300, 6, '#adb5bd', '#868e96', { mola: true }),
-    F('adlerrochen', 'Adlerrochen', 'einen Adlerrochen', 1, 40, 200, 6, '#495057', '#343a40', { ray: true }),
+    F('mond', 'Mondfisch', 'einen Mondfisch', 0.7, 60, 300, 6, '#adb5bd', '#868e96', { mola: true }),
+    F('adlerrochen', 'Adlerrochen', 'einen Adlerrochen', 0.7, 40, 200, 6, '#495057', '#343a40', { ray: true }),
+    F('schildkroete', 'Grüne Meeresschildkröte', 'eine Grüne Meeresschildkröte', 0.6, 60, 180, 6, '#6b8e4e', '#4a6b35', { art: 'schildkroete' }),
     F('hammerhai', 'Hammerhai', 'einen Hammerhai', 0.1, 230, 450, 7, '#8796a5', '#6b7a89', { shark: true, hammer: true }),
     F('tigerhai', 'Tigerhai', 'einen Tigerhai', 0.07, 250, 600, 7, '#8a8f7a', '#6c705e', { shark: true, tiger: true }),
     F('weissspitzen', 'Weissspitzen-Hochseehai', 'einen Weissspitzen-Hochseehai', 0.08, 35, 170, 7, '#868e96', '#f8f9fa', { shark: true }),
@@ -209,7 +218,7 @@ function regionPick(re) {
       h('span', { class: 'ric' }, r.ic), h('b', null, r.name), h('small', null, r.fish.length + ' Arten')))));
 }
 function lexikon() { // immer ausgeklappt
-  return h('div', { class: 'card lex', style: 'margin-top:14px' }, h('div', { class: 'lexhead' }, h('b', null, '🐟 Fischlexikon ' + REGIONS[REGION].name + ': ' + FISH.length + ' Arten, Stufen F bis Z')),
+  return h('div', { class: 'card lex', style: 'margin-top:14px' }, h('div', { class: 'lexhead' }, h('b', null, '🐟 Lexikon ' + REGIONS[REGION].name + ': ' + FISH.length + ' Arten, Stufen F bis Z')),
     h('div', { class: 'lexwrap' },
       h('div', { class: 'lexgrid' }, [7, 6, 5, 4, 3, 2, 1, 0].map(t => h('div', { class: 'lexrow' }, h('span', { class: 'tier', style: 'background:' + TIER_COL[t] }, TIERS[t]),
         FISH.filter(f => f.rar === t).map(f => h('span', { class: 'lexfish' }, svgEl(fishSVG(f.k)), f.n, h('small', null, String(f.min).replace('.', ',') + '–' + String(f.max).replace('.', ',') + ' kg · ' + pct(f.p))))))),
@@ -247,10 +256,28 @@ function sharkSVG(f, w) {
     <path d="M100 62 Q94 82 80 88 Q100 82 114 64Z" fill="${f.fin}"/>
     <path d="M132 44 v12 M137 43 v14 M142 43 v13" stroke="rgba(0,0,0,.35)" stroke-width="2"/>${f.tiger ? '<path d="M50 44 l6 8 M66 40 l6 10 M82 38 l6 11 M98 37 l5 11 M114 38 l4 10" stroke="#3d3f33" stroke-width="3" opacity=".55"/>' : ''}${head}</svg>`;
 }
+const ART = { // andere Wassertiere (viewBox 0 0 200 100)
+  muschel: f => `<path d="M60 70 Q70 24 120 24 Q160 30 150 62 Q120 82 60 70Z" fill="${f.col}" stroke="#2b2b2b" stroke-width="2.5"/><path d="M70 66 Q90 40 140 34 M76 68 Q100 50 146 48 M90 72 Q112 62 148 58" stroke="${f.fin}" stroke-width="2.5" fill="none" opacity=".8"/>`,
+  krebs: f => `<path d="M40 50 l-24 -10 l4 10 l-4 10z" fill="${f.col}"/><ellipse cx="90" cy="50" rx="50" ry="17" fill="${f.col}" stroke="#4a2414" stroke-width="2"/><path d="M60 38 v24 M74 36 v28 M88 35 v30" stroke="#4a2414" stroke-width="2" opacity=".6"/>
+    <path d="M132 40 q24 -20 44 -14 q-6 10 -20 12 q10 2 18 -4 q0 14 -22 12z" fill="${f.col}" stroke="#4a2414" stroke-width="2"/><path d="M132 60 q24 20 44 14 q-6 -10 -20 -12 q10 -2 18 4 q0 -14 -22 -12z" fill="${f.col}" stroke="#4a2414" stroke-width="2"/>
+    <circle cx="158" cy="31" r="4" fill="${f.fin}"/><circle cx="158" cy="69" r="4" fill="${f.fin}"/><path d="M138 46 q30 -30 56 -38 M138 54 q30 30 56 38" stroke="#4a2414" stroke-width="1.5" fill="none"/><circle cx="134" cy="45" r="3" fill="#111"/><circle cx="134" cy="55" r="3" fill="#111"/>`,
+  natter: f => `<path d="M20 60 q20 -30 40 0 t40 0 t40 0 q14 -24 30 -10" stroke="${f.col}" stroke-width="14" fill="none" stroke-linecap="round"/><ellipse cx="178" cy="46" rx="16" ry="10" fill="${f.col}" stroke="#2b3324" stroke-width="2"/><path d="M162 42 q4 8 0 14" stroke="${f.fin}" stroke-width="6" fill="none"/><circle cx="184" cy="42" r="2.6" fill="#111"/><path d="M194 48 l6 -2 M194 48 l6 3" stroke="#e03131" stroke-width="1.6"/>`,
+  biber: f => `<ellipse cx="28" cy="62" rx="26" ry="10" fill="${f.fin}" transform="rotate(-12 28 62)"/><path d="M30 60 l40 0" stroke="${f.fin}" stroke-width="8"/><ellipse cx="96" cy="56" rx="48" ry="28" fill="${f.col}" stroke="#3d2a1c" stroke-width="2"/><circle cx="148" cy="46" r="20" fill="${f.col}" stroke="#3d2a1c" stroke-width="2"/>
+    <circle cx="140" cy="28" r="5" fill="${f.col}" stroke="#3d2a1c" stroke-width="2"/><circle cx="154" cy="40" r="3.2" fill="#111"/><ellipse cx="166" cy="48" rx="4" ry="3" fill="#111"/><rect x="156" y="56" width="8" height="9" rx="1" fill="#fff3bf" stroke="#3d2a1c" stroke-width="1.2"/><path d="M80 80 v8 M114 80 v8" stroke="#3d2a1c" stroke-width="6" stroke-linecap="round"/>`,
+  seeigel: f => { let sp = ''; for (let a = 0; a < 360; a += 15) { const r = a * Math.PI / 180; sp += `<path d="M${100 + Math.cos(r) * 22} ${52 + Math.sin(r) * 22} L${100 + Math.cos(r) * 46} ${52 + Math.sin(r) * 46}" stroke="${f.col}" stroke-width="2.5" stroke-linecap="round"/>`; } return sp + `<circle cx="100" cy="52" r="24" fill="${f.col}"/><circle cx="100" cy="52" r="5" fill="${f.fin}"/>`; },
+  seegurke: f => `<path d="M30 56 Q40 34 100 36 Q166 36 172 54 Q166 72 100 70 Q40 72 30 56Z" fill="${f.col}" stroke="#3e2723" stroke-width="2"/>${[50, 70, 90, 110, 130, 150].map((x, i) => `<circle cx="${x}" cy="${44 + (i % 2) * 18}" r="5" fill="${f.fin}"/>`).join('')}<path d="M172 54 l10 -6 M172 54 l12 0 M172 54 l10 6" stroke="#d7ccc8" stroke-width="2.5" stroke-linecap="round"/>`,
+  sepia: f => `<path d="M44 50 q-20 -6 -30 -20 M44 52 q-22 0 -34 -4 M44 54 q-20 6 -30 20 M46 50 q-14 -14 -16 -30 M46 54 q-14 14 -16 30" stroke="${f.col}" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="108" cy="52" rx="64" ry="26" fill="${f.fin}" opacity=".85"/><ellipse cx="108" cy="52" rx="56" ry="20" fill="${f.col}" stroke="#6b4a2b" stroke-width="2"/>
+    <path d="M80 42 q10 6 20 0 q10 6 20 0 q10 6 20 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/><circle cx="62" cy="46" r="7" fill="#fff" stroke="#222" stroke-width="2"/><path d="M58 46 q4 -3 8 0 q-4 3 -8 0z" fill="#222"/>`,
+  oktopus: f => `${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${70 + i * 8} 60 q${-10 + i * 3} 18 ${-16 + i * 4} 30 q8 2 ${6 + i} -6" stroke="${f.col}" stroke-width="7" fill="none" stroke-linecap="round"/>`).join('')}<ellipse cx="100" cy="40" rx="34" ry="30" fill="${f.col}" stroke="#a33b06" stroke-width="2"/>
+    <circle cx="88" cy="46" r="6" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="112" cy="46" r="6" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="89" cy="47" r="2.8" fill="#222"/><circle cx="113" cy="47" r="2.8" fill="#222"/><circle cx="92" cy="24" r="4" fill="${f.fin}"/><circle cx="110" cy="20" r="3" fill="${f.fin}"/>`,
+  schildkroete: f => `<path d="M70 32 q-26 -22 -44 -18 q10 16 40 26z M70 68 q-26 22 -44 18 q10 -16 40 -26z M130 34 q20 -20 34 -18 q-6 14 -28 24z M130 66 q20 20 34 18 q-6 -14 -28 -24z" fill="${f.fin}"/><ellipse cx="170" cy="50" rx="18" ry="13" fill="${f.fin}"/><circle cx="180" cy="46" r="3" fill="#111"/>
+    <ellipse cx="100" cy="50" rx="48" ry="34" fill="${f.col}" stroke="#3b5226" stroke-width="2.5"/><path d="M100 22 l18 12 v18 l-18 12 l-18 -12 v-18z M62 50 h20 M118 50 h20 M100 16 v6 M100 78 v6" stroke="#3b5226" stroke-width="2.5" fill="none"/><path d="M76 30 l6 6 M124 30 l-6 6 M76 70 l6 -6 M124 70 l-6 -6" stroke="#3b5226" stroke-width="2.5"/>`,
+};
 let SVGID = 0;
 function fishSVG(k, w) {
   const f = fishOf(k);
   if (f.shark) return sharkSVG(f, w);
+  if (f.art) return `<svg viewBox="0 0 200 100" ${w ? 'width="' + w + '"' : ''} xmlns="http://www.w3.org/2000/svg">${ART[f.art](f)}</svg>`;
   if (f.mola) return molaSVG(f, w);
   if (f.ray) return raySVG(f, w);
   const L = f.eel ? 170 : f.long ? 150 : f.puffer ? 96 : f.deep ? (f.small ? 76 : 100) : f.small ? 90 : 120, cx = 100, cy = 50, rx = L / 2,
