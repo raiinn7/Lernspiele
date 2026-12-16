@@ -48,21 +48,31 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .fig .sweat{opacity:0;transition:opacity .3s}.fig.worried .sweat{opacity:1;animation:drip 1s infinite}
 @keyframes drip{0%{transform:translateY(0);opacity:1}100%{transform:translateY(14px);opacity:0}}
 .fig .m-happy,.fig .m-sad{display:none}.fig.win .m-strain,.fig.lose .m-strain{display:none}.fig.win .m-happy{display:inline}.fig.lose .m-sad{display:inline}
+.legs-siu,.b-happy,.b-sad{display:none}.fig.win .b-strain,.fig.lose .b-strain,.fig.worried .b-strain{display:none}.fig.win .b-happy{display:inline}.fig.lose .b-sad,.fig.worried .b-sad{display:inline}
 .jump{transform-box:fill-box;transform-origin:50% 100%}.arms-siu{opacity:0}
-/* Sieger: «Siuuu»-Jubel – hochspringen, in der Luft umdrehen, landen, Arme nach unten ausbreiten */
-.fig.win .jump{animation:siu 1.3s ease-in-out .2s forwards}
-@keyframes siu{0%{transform:none}30%{transform:translateY(-120px)}50%{transform:translateY(-135px) scaleX(-1)}78%{transform:translateY(0) scaleX(-1)}86%{transform:translateY(10px) scaleX(-1.05)}100%{transform:scaleX(-1)}}
-.fig.win .arms-pull{animation:fadeo .1s .3s forwards}.fig.win .arms-siu{animation:fadei .15s .95s forwards}.fig.win .lean{transform:rotate(14deg)}
+/* Sieger: «Siuuu» wie Ronaldo – in die Knie, hochspringen, in der Luft umdrehen, breitbeinig landen, Arme nach unten ausbreiten */
+.fig.win .jump{animation:siu 1.7s cubic-bezier(.3,0,.3,1) .25s forwards}
+@keyframes siu{0%{transform:none}12%{transform:translateY(8px) scale(1.05,.86)}30%{transform:translateY(-90px) scale(.96,1.07)}42%{transform:translateY(-112px) scale(.12,1.02)}54%{transform:translateY(-98px) scale(-1,1)}70%{transform:translateY(0) scale(-1,1)}76%{transform:translateY(10px) scale(-1.12,.84)}86%{transform:translateY(-4px) scale(-.97,1.05)}100%{transform:translateY(0) scale(-1,1)}}
+.fig.win .arms-pull{animation:fadeo .08s .55s forwards}.fig.win .arms-siu{animation:fadei .1s .55s forwards}
+.fig.win .legs-siu{display:inline;opacity:0;animation:fadei .05s 1.44s forwards}.fig.win .legs{animation:fadeo .05s 1.44s forwards}
+.fig.win .lean{transform:rotate(9deg);animation:proud .45s 1.75s ease-in-out 4 alternate}@keyframes proud{to{transform:rotate(15deg) translateY(-3px)}}
+.fig .dust{transform-box:fill-box;transform-origin:50% 50%}.fig.win .dust{animation:dust .7s 1.44s ease-out forwards}@keyframes dust{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(2.2,1.4)}}
+.fig.win .shadow{animation:shj 1.7s .25s forwards}@keyframes shj{0%,24%{opacity:1}30%,66%{opacity:0}72%,100%{opacity:1}}
 @keyframes fadeo{to{opacity:0}}@keyframes fadei{to{opacity:1}}
-.siu{position:absolute;top:30%;font-size:46px;font-weight:900;color:#fff;background:#e03131;border-radius:18px;padding:6px 22px;transform:scale(0) rotate(-8deg);animation:siupop .4s 1.35s forwards;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:nowrap}
-@keyframes siupop{to{transform:scale(1) rotate(-8deg)}}
+.siu{position:absolute;top:17%;font-size:50px;font-weight:900;color:#fff;background:linear-gradient(135deg,#e03131,#f76707);border:4px solid #fff;border-radius:20px;padding:6px 24px;transform:scale(0) rotate(-8deg);animation:siupop .45s cubic-bezier(.3,1.6,.5,1) 1.5s forwards,siuwob .5s 2s ease-in-out 3 alternate;box-shadow:0 8px 24px rgba(0,0,0,.3);white-space:nowrap}
+@keyframes siupop{to{transform:scale(1) rotate(-8deg)}}@keyframes siuwob{from{transform:scale(1) rotate(-8deg)}to{transform:scale(1.08) rotate(-4deg)}}
+.confetti{position:absolute;top:30%;width:10px;height:16px;border-radius:2px;opacity:0;animation:conf 1.8s 1.5s ease-out forwards}
+@keyframes conf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--cx),var(--cy)) rotate(var(--cr))}}
 .rope{transition:transform .6s ease-in,opacity .6s}.rope.drop{transform:translateY(125px);opacity:.75}
 .fig{transform-box:fill-box;transform-origin:50% 100%}
-/* Verlierer fliegt im Bogen kopfüber in die Schlammpfütze */
-.fig.lose{animation:fly 1.4s cubic-bezier(.4,0,.6,1) .5s forwards}
-@keyframes fly{0%{transform:none}35%{transform:translate(30px,-170px) rotate(45deg)}75%{transform:translate(55px,-12px) rotate(100deg)}88%{transform:translate(50px,10px) rotate(94deg)}100%{transform:translate(50px,6px) rotate(96deg)}}
-.mudfront{opacity:0}.arena.splashed .mudfront{animation:fadei .2s 1.6s forwards}
-.arena.splashed .mudblob{animation:blob .7s 1.6s ease-out forwards}@keyframes blob{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+/* Verlierer: stolpert nach vorne, wird hochgerissen und landet kopfüber im Schlammloch – die Beine zappeln */
+.fig.lose{--fx:165px;--fx2:132px;--fy1:58px;--fy2:118px;--fy3:96px;--fy:104px;transform-origin:50% 50%;animation:fly 1.7s cubic-bezier(.45,0,.55,1) .35s forwards}
+@keyframes fly{0%{transform:none}14%{transform:translate(24px,4px) rotate(16deg)}38%{transform:translate(80px,-120px) rotate(80deg)}58%{transform:translate(var(--fx2),-40px) rotate(150deg)}72%{transform:translate(var(--fx),var(--fy1)) rotate(172deg)}80%{transform:translate(var(--fx),var(--fy2)) rotate(176deg)}90%{transform:translate(var(--fx),var(--fy3)) rotate(169deg)}100%{transform:translate(var(--fx),var(--fy)) rotate(172deg)}}
+.fig .legs{transform-box:fill-box;transform-origin:50% 0}.fig.lose .legs{animation:kick .22s 2.15s ease-in-out 10 alternate}@keyframes kick{from{transform:rotate(-10deg)}to{transform:rotate(12deg)}}
+.fig.lose .shadow{opacity:0}
+.arena.splashed .mudblob{animation:blob .8s 1.55s ease-out forwards}@keyframes blob{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+.mudbub{opacity:0}.arena.splashed .mudbub{animation:bub 1.1s ease-out 3 forwards}@keyframes bub{0%{opacity:.9;transform:translateY(0) scale(.5)}100%{opacity:0;transform:translateY(-26px) scale(1.2)}}
+.arena.splashed .mudwave{animation:mwave .9s 1.55s ease-out forwards}@keyframes mwave{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.4)}}.mudwave{opacity:0;transform-box:fill-box;transform-origin:50% 50%}
 .fig .mud{opacity:0;transition:opacity .4s 1.5s}.fig.lose .mud{opacity:1}
 .rope{animation:none}.rope.shake{animation:ropeShake .3s}@keyframes ropeShake{25%{transform:translateY(-3px)}75%{transform:translateY(3px)}}
 .countdown{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:180px;font-weight:900;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.35)}
@@ -100,7 +110,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V9';
+const VERSION = 'V10';
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -129,53 +139,123 @@ function sess(k, v) { try { if (v === undefined) return JSON.parse(sessionStorag
 const fmt = s => Math.floor(s / 60) + ':' + String(Math.max(0, s) % 60).padStart(2, '0');
 const svgEl = str => { const t = document.createElement('template'); t.innerHTML = str.trim(); return t.content.firstChild; };
 
-/* ---------- Figuren (eigene Zeichnungen) ----------
-   Nullpunkt = Hände am Seil, Figur schaut nach rechts (+x). Rechte Seite wird gespiegelt. */
+/* ---------- Figuren (detaillierte Zeichnungen) ----------
+   Nullpunkt = Hände am Seil, Figur schaut nach rechts (+x). Rechte Seite wird gespiegelt.
+   Gruppen: legs/legs-siu (Beine ziehen / Siu-Stand), lean (Oberkörper), arms-pull/arms-siu, headg, Münder m-strain/m-happy/m-sad,
+   Augenbrauen b-strain/b-happy/b-sad, sweat, mud, dust (Landestaub). */
 const FIGS = {
-  baer: { name: 'Bär', emo: '🐻', body: '#8b5a3c', dark: '#5e3a24', belly: '#d9a77c' },
-  pinguin: { name: 'Pinguin', emo: '🐧', body: '#2b2f3a', dark: '#15181f', belly: '#ffffff' },
-  frosch: { name: 'Frosch', emo: '🐸', body: '#4caf50', dark: '#2e7d32', belly: '#d7efb5' },
-  fuchs: { name: 'Fuchs', emo: '🦊', body: '#e8742a', dark: '#b4511a', belly: '#fff3e6' },
-  roboter: { name: 'Roboter', emo: '🤖', body: '#8fa3b5', dark: '#5c6f80', belly: '#dbe4ec' },
+  baer: { name: 'Bär', emo: '🐻', body: '#8b5a3c', dark: '#5e3a24', belly: '#d9a77c', hi: '#b98058' },
+  pinguin: { name: 'Pinguin', emo: '🐧', body: '#2b2f3a', dark: '#15181f', belly: '#ffffff', hi: '#4f5668' },
+  frosch: { name: 'Frosch', emo: '🐸', body: '#4caf50', dark: '#2e7d32', belly: '#d7efb5', hi: '#86d98a' },
+  fuchs: { name: 'Fuchs', emo: '🦊', body: '#e8742a', dark: '#b4511a', belly: '#fff3e6', hi: '#ffa45c' },
+  roboter: { name: 'Roboter', emo: '🤖', body: '#8fa3b5', dark: '#5c6f80', belly: '#dbe4ec', hi: '#eef3f7' },
 };
+let FIGID = 0;
 function figure(kind) {
-  const F = FIGS[kind] || FIGS.baer, c = F.body, d = F.dark, b = F.belly;
-  const hx = -92, hy = -64; // Kopf
-  let ears = '', face = '', extra = '', head = `<circle cx="${hx}" cy="${hy}" r="40" fill="${c}" stroke="${d}" stroke-width="3"/>`;
-  if (kind === 'baer') ears = `<circle cx="${hx - 26}" cy="${hy - 32}" r="14" fill="${c}" stroke="${d}" stroke-width="3"/><circle cx="${hx + 22}" cy="${hy - 34}" r="14" fill="${c}" stroke="${d}" stroke-width="3"/><circle cx="${hx + 22}" cy="${hy - 34}" r="6" fill="${b}"/>`,
-    face = `<ellipse cx="${hx + 22}" cy="${hy + 12}" rx="20" ry="14" fill="${b}"/><ellipse cx="${hx + 34}" cy="${hy + 6}" rx="7" ry="5" fill="#2a1a10"/>`;
-  if (kind === 'fuchs') ears = `<path d="M${hx - 30} ${hy - 22} L${hx - 22} ${hy - 66} L${hx - 2} ${hy - 34}Z" fill="${c}" stroke="${d}" stroke-width="3"/><path d="M${hx + 6} ${hy - 36} L${hx + 30} ${hy - 68} L${hx + 34} ${hy - 22}Z" fill="${c}" stroke="${d}" stroke-width="3"/>`,
-    face = `<path d="M${hx + 4} ${hy + 4} Q${hx + 30} ${hy - 2} ${hx + 52} ${hy + 10} Q${hx + 30} ${hy + 30} ${hx + 4} ${hy + 22}Z" fill="${b}"/><circle cx="${hx + 50}" cy="${hy + 10}" r="6" fill="#222"/>`,
-    extra = `<path d="M-140 40 Q-200 10 -205 -40 Q-170 -10 -128 18Z" fill="${c}" stroke="${d}" stroke-width="3"/><path d="M-196 -28 Q-205 -40 -205 -40 Q-188 -36 -182 -22Z" fill="#fff"/>`;
-  if (kind === 'pinguin') face = `<ellipse cx="${hx + 10}" cy="${hy + 8}" rx="26" ry="28" fill="${b}"/><path d="M${hx + 30} ${hy + 2} L${hx + 56} ${hy + 10} L${hx + 30} ${hy + 18}Z" fill="#f59f00" stroke="#c77700" stroke-width="2"/>`;
-  if (kind === 'frosch') { head = `<ellipse cx="${hx}" cy="${hy + 6}" rx="44" ry="32" fill="${c}" stroke="${d}" stroke-width="3"/>`; ears = `<circle cx="${hx - 12}" cy="${hy - 26}" r="16" fill="${c}" stroke="${d}" stroke-width="3"/><circle cx="${hx + 20}" cy="${hy - 26}" r="16" fill="${c}" stroke="${d}" stroke-width="3"/>`; }
-  if (kind === 'roboter') { head = `<rect x="${hx - 38}" y="${hy - 36}" width="76" height="70" rx="12" fill="${c}" stroke="${d}" stroke-width="3"/>`; ears = `<line x1="${hx}" y1="${hy - 36}" x2="${hx}" y2="${hy - 58}" stroke="${d}" stroke-width="4"/><circle cx="${hx}" cy="${hy - 62}" r="7" fill="#ff6b6b"/>`; }
-  // Augen (schauen zum Seil), Mund je nach Stimmung
-  const ey = kind === 'frosch' ? hy - 26 : hy - 10, e1 = kind === 'frosch' ? hx - 12 : hx + 4, e2 = kind === 'frosch' ? hx + 20 : hx + 24;
-  const eye = x => kind === 'roboter' ? `<rect x="${x - 7}" y="${ey - 6}" width="14" height="12" rx="3" fill="#e9fbff" stroke="${d}" stroke-width="2"/><rect x="${x}" y="${ey - 3}" width="5" height="6" fill="#1971c2"/>`
-    : `<circle cx="${x}" cy="${ey}" r="9" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="${x + 3}" cy="${ey}" r="4.5" fill="#222"/>`;
-  const my = kind === 'frosch' ? hy + 14 : hy + 22, mx = kind === 'pinguin' ? hx + 14 : hx + 16;
-  const mouth = `<g class="m-strain"><rect x="${mx - 12}" y="${my - 5}" width="24" height="10" rx="3" fill="#fff" stroke="#222" stroke-width="2"/><line x1="${mx - 4}" y1="${my - 5}" x2="${mx - 4}" y2="${my + 5}" stroke="#222" stroke-width="1.5"/><line x1="${mx + 4}" y1="${my - 5}" x2="${mx + 4}" y2="${my + 5}" stroke="#222" stroke-width="1.5"/></g>
-    <path class="m-happy" d="M${mx - 14} ${my - 4} Q${mx} ${my + 14} ${mx + 14} ${my - 4}Z" fill="#7a1f1f" stroke="#222" stroke-width="2"/>
-    <path class="m-sad" d="M${mx - 12} ${my + 6} Q${mx} ${my - 6} ${mx + 12} ${my + 6}" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>`;
-  const feet = kind === 'pinguin' ? '#f59f00' : d;
-  return `<g class="fig-inner">
-  <g class="legs"><path d="M-70 70 L-38 128" stroke="${d}" stroke-width="16" stroke-linecap="round"/><path d="M-96 74 L-78 130" stroke="${d}" stroke-width="16" stroke-linecap="round"/>
-    <ellipse cx="-30" cy="132" rx="18" ry="8" fill="${feet}"/><ellipse cx="-72" cy="134" rx="18" ry="8" fill="${feet}"/></g>
-  <g class="lean">${extra}
-    <ellipse cx="-86" cy="22" rx="46" ry="60" fill="${c}" stroke="${d}" stroke-width="3" transform="rotate(-18 -86 22)"/>
-    <ellipse cx="-80" cy="30" rx="28" ry="40" fill="${b}" transform="rotate(-18 -80 30)"/>
-    <g class="arms-pull"><path d="M-62 -8 Q-30 -14 -4 -2" stroke="${d}" stroke-width="14" fill="none" stroke-linecap="round"/>
-    <path d="M-70 8 Q-34 10 -4 4" stroke="${c}" stroke-width="14" fill="none" stroke-linecap="round"/>
-    <circle cx="0" cy="0" r="10" fill="${feet === d ? c : d}" stroke="${d}" stroke-width="2"/></g>
-    <g class="arms-siu"><path d="M-62 -6 Q-36 14 -18 44" stroke="${d}" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="-18" cy="46" r="10" fill="${feet === d ? c : d}" stroke="${d}" stroke-width="2"/>
-    <path d="M-104 -2 Q-134 18 -150 46" stroke="${c}" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="-150" cy="48" r="10" fill="${feet === d ? c : d}" stroke="${d}" stroke-width="2"/></g>
-    <g class="headg">${ears}${head}${face}${eye(e1)}${eye(e2)}${mouth}
-      <path class="sweat" d="M${hx - 34} ${hy - 20} q6 10 0 14 q-6 -4 0 -14Z" fill="#74c0fc"/></g>
-    <g class="mud"><ellipse cx="-80" cy="60" rx="30" ry="12" fill="#6b4423" opacity=".85"/><circle cx="-104" cy="-40" r="8" fill="#6b4423"/><circle cx="-70" cy="-90" r="6" fill="#6b4423"/><circle cx="-50" cy="20" r="7" fill="#6b4423"/></g>
+  const F = FIGS[kind] || FIGS.baer, c = F.body, d = F.dark, b = F.belly, id = 'fg' + (++FIGID);
+  const hx = -92, hy = -64, robo = kind === 'roboter', frog = kind === 'frosch', peng = kind === 'pinguin', fox = kind === 'fuchs', bear = kind === 'baer';
+  const lim = (pth, w, col) => `<path d="${pth}" stroke="${d}" stroke-width="${w + 5}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${pth}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const grad = `<radialGradient id="${id}b" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="${F.hi || c}"/><stop offset=".65" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></radialGradient>
+    <radialGradient id="${id}h" cx=".42" cy=".32" r=".75"><stop offset="0" stop-color="${F.hi || c}"/><stop offset=".7" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></radialGradient>
+    <linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9eef3"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${d}"/></linearGradient>`;
+  const fill = robo ? `url(#${id}m)` : `url(#${id}b)`, hfill = robo ? `url(#${id}m)` : `url(#${id}h)`;
+  // ----- Hände und Füsse je Figur
+  const handCol = fox ? '#2b1d16' : peng ? d : robo ? '#6c7f90' : c;
+  const hand = (x, y, r) => robo ? `<g><path d="M${x - 6} ${y - 9} h12 l6 6 v6 l-6 6 h-12z" fill="#7d90a2" stroke="${d}" stroke-width="2.5"/><path d="M${x + 5} ${y - 9} l8 -4 M${x + 5} ${y + 9} l8 4" stroke="${d}" stroke-width="3" stroke-linecap="round"/></g>`
+    : peng ? `<ellipse cx="${x}" cy="${y}" rx="${r * .9}" ry="${r * 1.2}" fill="${d}" stroke="#0b0d12" stroke-width="2.5"/>`
+    : frog ? `<g fill="${c}" stroke="${d}" stroke-width="2.5"><circle cx="${x}" cy="${y}" r="${r}"/>${[-40, 0, 40].map(a => { const t = a * Math.PI / 180; return `<circle cx="${x + Math.cos(t) * r * 1.1}" cy="${y + Math.sin(t) * r * 1.1}" r="${r * .42}" fill="#b2f2bb"/>`; }).join('')}</g>`
+    : `<g><circle cx="${x}" cy="${y}" r="${r}" fill="${handCol}" stroke="${d}" stroke-width="2.5"/>${bear ? `<path d="M${x + 6} ${y - 7} l5 -2 M${x + 8} ${y} l5 0 M${x + 6} ${y + 7} l5 2" stroke="#f1e3c6" stroke-width="2.2" stroke-linecap="round"/>` : ''}</g>`;
+  const footCol = peng ? '#f59f00' : fox ? '#2b1d16' : robo ? '#5c6f80' : frog ? c : d;
+  const foot = (x, y) => robo ? `<rect x="${x - 22}" y="${y - 9}" width="40" height="17" rx="5" fill="${footCol}" stroke="#2f3d49" stroke-width="2.5"/><path d="M${x - 16} ${y + 8} h28" stroke="#2f3d49" stroke-width="3"/>`
+    : peng ? `<path d="M${x - 20} ${y + 6} Q${x - 18} ${y - 8} ${x} ${y - 7} L${x + 16} ${y - 6} L${x + 22} ${y + 2} L${x + 12} ${y + 4} L${x + 14} ${y + 9} L${x - 20} ${y + 8}Z" fill="${footCol}" stroke="#c77700" stroke-width="2.5" stroke-linejoin="round"/>`
+    : frog ? `<path d="M${x - 16} ${y + 6} Q${x - 10} ${y - 8} ${x + 4} ${y - 6} L${x + 24} ${y - 8} L${x + 18} ${y} L${x + 26} ${y + 4} L${x + 16} ${y + 6} L${x + 20} ${y + 10} L${x - 16} ${y + 9}Z" fill="${c}" stroke="${d}" stroke-width="2.5" stroke-linejoin="round"/>`
+    : `<ellipse cx="${x}" cy="${y}" rx="20" ry="9" fill="${footCol}" stroke="${fox ? '#120c08' : '#2a1a10'}" stroke-width="2.5"/>${bear ? `<ellipse cx="${x + 2}" cy="${y + 1}" rx="9" ry="4" fill="#c9a27a"/>` : ''}`;
+  const legCol = fox ? '#2b1d16' : peng ? d : robo ? '#7d90a2' : frog ? c : d;
+  // Beine: Zieh-Stellung (gebeugt, Füsse vorne eingestemmt) und Siu-Stand (breit, gestreckt)
+  const legsPull = `<g class="legs">${lim('M-96 70 Q-92 104 -76 130', 17, legCol)}${foot(-72, 134)}${lim('M-70 66 Q-52 100 -34 128', 17, legCol)}${foot(-28, 132)}</g>`;
+  const legsSiu = `<g class="legs-siu">${lim('M-100 72 Q-118 104 -136 132', 17, legCol)}${foot(-140, 134)}${lim('M-72 70 Q-58 104 -44 132', 17, legCol)}${foot(-40, 134)}</g>`;
+  // ----- Körper
+  const torso = robo
+    ? `<g transform="rotate(-18 -86 22)"><rect x="-130" y="-34" width="88" height="112" rx="16" fill="${fill}" stroke="${d}" stroke-width="3.5"/>
+        <rect x="-114" y="-8" width="56" height="44" rx="6" fill="#2b3a46" stroke="${d}" stroke-width="2.5"/>
+        <circle cx="-100" cy="6" r="5" fill="#ff6b6b"/><circle cx="-86" cy="6" r="5" fill="#ffd43b"/><circle cx="-72" cy="6" r="5" fill="#51cf66"/>
+        <rect x="-106" y="18" width="40" height="7" rx="3" fill="#74c0fc"/><path d="M-124 -26 h0 M-50 -26 h0 M-124 70 h0 M-50 70 h0" stroke="${d}" stroke-width="7" stroke-linecap="round"/>
+        <path d="M-122 50 h64" stroke="${d}" stroke-width="2" opacity=".5"/></g>`
+    : `<ellipse cx="-86" cy="22" rx="46" ry="60" fill="${fill}" stroke="${d}" stroke-width="3.5" transform="rotate(-18 -86 22)"/>
+       <ellipse cx="-80" cy="30" rx="29" ry="42" fill="${b}" transform="rotate(-18 -80 30)"/>
+       ${bear ? `<path d="M-104 -30 l6 -8 l2 9 l6 -7 l1 9" stroke="${d}" stroke-width="2.5" fill="none" stroke-linejoin="round"/>` : ''}
+       ${fox ? `<path d="M-92 8 q8 6 0 12 q8 6 0 12" stroke="#e9d8c6" stroke-width="2.5" fill="none"/>` : ''}
+       ${frog ? [[-110, 0, 7], [-60, -6, 5], [-104, 50, 6], [-56, 56, 5], [-124, 28, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${d}" opacity=".55"/>`).join('') : ''}
+       ${peng ? `<path d="M-80 -10 Q-60 30 -76 76" stroke="#dde3ea" stroke-width="3" fill="none" opacity=".7"/>` : ''}`;
+  const extra = fox ? `<path d="M-128 46 C-176 50 -214 20 -210 -36 C-196 -18 -176 -4 -150 2 C-142 20 -136 34 -128 46Z" fill="url(#${id}b)" stroke="${d}" stroke-width="3"/>
+      <path d="M-210 -36 C-200 -22 -192 -16 -178 -12 C-186 -24 -196 -34 -210 -36Z" fill="#fff" stroke="${d}" stroke-width="2"/><path d="M-196 2 q-6 -8 -8 -18 M-176 16 q-8 -6 -12 -16 M-156 28 q-8 -4 -12 -14" stroke="${d}" stroke-width="2" fill="none" opacity=".6"/>`
+    : bear ? `<circle cx="-128" cy="60" r="11" fill="${c}" stroke="${d}" stroke-width="3"/>`
+    : peng ? `<path d="M-120 70 L-140 86 L-112 82Z" fill="${d}"/>` : '';
+  // ----- Arme
+  const armCol = peng ? d : robo ? '#7d90a2' : fox ? c : c, armBack = peng ? '#1d2028' : robo ? '#6c7f90' : d;
+  const armsPull = peng
+    ? `<g class="arms-pull"><path d="M-70 -12 Q-30 -22 -2 -6 Q-30 -2 -72 6Z" fill="${armBack}" stroke="#0b0d12" stroke-width="2.5"/><path d="M-78 4 Q-36 2 -4 6 Q-36 16 -76 20Z" fill="${d}" stroke="#0b0d12" stroke-width="2.5"/>${hand(-2, 2, 9)}</g>`
+    : `<g class="arms-pull">${lim('M-64 -8 Q-32 -16 -6 -4', 14, armBack)}${hand(-10, -3, 10)}${lim('M-72 8 Q-36 10 -6 4', 14, armCol)}${hand(0, 2, 11)}${robo ? `<path d="M-50 -10 v10 M-40 -11 v10 M-46 6 v10 M-36 6 v10" stroke="${d}" stroke-width="2.5"/>` : ''}${fox ? lim('M-26 3 L-8 4', 14, '#2b1d16') : ''}</g>`;
+  const armsSiu = peng
+    ? `<g class="arms-siu"><path d="M-66 -4 Q-40 20 -26 56 Q-48 30 -76 10Z" fill="${d}" stroke="#0b0d12" stroke-width="2.5"/><path d="M-106 -2 Q-136 22 -152 56 Q-128 36 -100 16Z" fill="${d}" stroke="#0b0d12" stroke-width="2.5"/></g>`
+    : `<g class="arms-siu">${lim('M-64 -6 Q-42 18 -24 50', 14, armCol)}${hand(-22, 54, 11)}${lim('M-104 -2 Q-132 20 -150 50', 14, armBack)}${hand(-152, 54, 11)}</g>`;
+  // ----- Kopf
+  let head, ears = '', face = '', back = '';
+  if (bear) {
+    ears = `<circle cx="${hx - 26}" cy="${hy - 32}" r="15" fill="${c}" stroke="${d}" stroke-width="3"/><circle cx="${hx + 22}" cy="${hy - 34}" r="15" fill="${c}" stroke="${d}" stroke-width="3"/><circle cx="${hx + 22}" cy="${hy - 34}" r="7.5" fill="#e8b89a"/><circle cx="${hx - 26}" cy="${hy - 32}" r="7" fill="#e8b89a"/>`;
+    head = `<circle cx="${hx}" cy="${hy}" r="41" fill="${hfill}" stroke="${d}" stroke-width="3.5"/><path d="M${hx - 34} ${hy - 4} l-8 4 l6 3 M${hx - 30} ${hy + 14} l-8 4 l7 2" stroke="${d}" stroke-width="2.5" fill="none" stroke-linejoin="round"/>`;
+    face = `<ellipse cx="${hx + 24}" cy="${hy + 12}" rx="22" ry="16" fill="${b}" stroke="${d}" stroke-width="2"/><path d="M${hx + 30} ${hy + 1} q10 -3 13 4 q-2 7 -9 7 q-6 -2 -4 -11z" fill="#2a1a10"/><ellipse cx="${hx + 36}" cy="${hy + 3}" rx="3" ry="1.6" fill="#fff" opacity=".7"/>`;
+  } else if (fox) {
+    ears = `<path d="M${hx - 32} ${hy - 20} L${hx - 24} ${hy - 72} L${hx - 2} ${hy - 34}Z" fill="${c}" stroke="${d}" stroke-width="3" stroke-linejoin="round"/><path d="M${hx - 26} ${hy - 30} L${hx - 23} ${hy - 58} L${hx - 10} ${hy - 36}Z" fill="#fff3e6"/><path d="M${hx - 27} ${hy - 58} L${hx - 24} ${hy - 72} L${hx - 18} ${hy - 60}Z" fill="#2b1d16"/>
+      <path d="M${hx + 4} ${hy - 38} L${hx + 32} ${hy - 74} L${hx + 36} ${hy - 22}Z" fill="${c}" stroke="${d}" stroke-width="3" stroke-linejoin="round"/><path d="M${hx + 12} ${hy - 36} L${hx + 30} ${hy - 60} L${hx + 31} ${hy - 30}Z" fill="#fff3e6"/><path d="M${hx + 27} ${hy - 60} L${hx + 32} ${hy - 74} L${hx + 34} ${hy - 58}Z" fill="#2b1d16"/>`;
+    head = `<path d="M${hx - 40} ${hy + 4} C${hx - 42} ${hy - 30} ${hx - 10} ${hy - 44} ${hx + 18} ${hy - 36} C${hx + 38} ${hy - 30} ${hx + 44} ${hy - 6} ${hx + 40} ${hy + 10} C${hx + 30} ${hy + 34} ${hx - 6} ${hy + 44} ${hx - 26} ${hy + 30} C${hx - 34} ${hy + 24} ${hx - 40} ${hy + 16} ${hx - 40} ${hy + 4}Z" fill="${hfill}" stroke="${d}" stroke-width="3.5"/>`;
+    face = `<path d="M${hx - 8} ${hy + 8} Q${hx + 26} ${hy - 6} ${hx + 60} ${hy + 8} Q${hx + 40} ${hy + 28} ${hx + 6} ${hy + 30} Q${hx - 16} ${hy + 30} ${hx - 22} ${hy + 18}Z" fill="#fff3e6" stroke="${d}" stroke-width="2"/><ellipse cx="${hx + 59}" cy="${hy + 8}" rx="6.5" ry="5.5" fill="#1b1310"/><ellipse cx="${hx + 60}" cy="${hy + 6}" rx="2.2" ry="1.4" fill="#fff" opacity=".7"/>
+      <path d="M${hx - 36} ${hy + 14} l-10 4 l8 4 l-6 6" stroke="${d}" stroke-width="2.2" fill="#fff3e6" stroke-linejoin="round"/>`;
+  } else if (peng) {
+    head = `<circle cx="${hx}" cy="${hy}" r="40" fill="${hfill}" stroke="#0b0d12" stroke-width="3.5"/><path d="M${hx - 6} ${hy - 40} q4 -12 -2 -18 M${hx + 2} ${hy - 40} q8 -10 6 -18" stroke="#0b0d12" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    face = `<path d="M${hx - 14} ${hy - 6} C${hx - 16} ${hy - 30} ${hx + 6} ${hy - 34} ${hx + 16} ${hy - 22} C${hx + 30} ${hy - 32} ${hx + 40} ${hy - 14} ${hx + 36} ${hy + 4} C${hx + 34} ${hy + 26} ${hx + 10} ${hy + 36} ${hx - 6} ${hy + 30} C${hx - 20} ${hy + 22} ${hx - 22} ${hy + 6} ${hx - 14} ${hy - 6}Z" fill="#fff"/>
+      <ellipse cx="${hx - 4}" cy="${hy + 16}" rx="6" ry="4" fill="#ffc9c9" opacity=".8"/>
+      <path d="M${hx + 30} ${hy + 2} Q${hx + 50} ${hy + 2} ${hx + 62} ${hy + 10} Q${hx + 48} ${hy + 12} ${hx + 30} ${hy + 10}Z" fill="#f59f00" stroke="#c77700" stroke-width="2" stroke-linejoin="round"/><path d="M${hx + 30} ${hy + 10} Q${hx + 46} ${hy + 12} ${hx + 58} ${hy + 12} Q${hx + 46} ${hy + 20} ${hx + 30} ${hy + 18}Z" fill="#e8890c" stroke="#c77700" stroke-width="2" stroke-linejoin="round"/>`;
+  } else if (frog) {
+    head = `<ellipse cx="${hx}" cy="${hy + 6}" rx="46" ry="32" fill="${hfill}" stroke="${d}" stroke-width="3.5"/><ellipse cx="${hx + 4}" cy="${hy + 26}" rx="30" ry="12" fill="${b}"/>`;
+    ears = `<circle cx="${hx - 14}" cy="${hy - 24}" r="17" fill="${hfill}" stroke="${d}" stroke-width="3"/><circle cx="${hx + 20}" cy="${hy - 26}" r="17" fill="${hfill}" stroke="${d}" stroke-width="3"/>`;
+    face = `<circle cx="${hx - 24}" cy="${hy + 10}" r="4" fill="${d}" opacity=".5"/><circle cx="${hx - 10}" cy="${hy - 2}" r="3" fill="${d}" opacity=".5"/><ellipse cx="${hx + 30}" cy="${hy + 10}" rx="5" ry="3.5" fill="#ffa8a8" opacity=".7"/><circle cx="${hx + 38}" cy="${hy - 2}" r="1.6" fill="${d}"/><circle cx="${hx + 42}" cy="${hy - 1}" r="1.6" fill="${d}"/>`;
+  } else { // Roboter
+    head = `<rect x="${hx - 40}" y="${hy - 38}" width="80" height="72" rx="14" fill="${hfill}" stroke="${d}" stroke-width="3.5"/><rect x="${hx - 30}" y="${hy - 26}" width="66" height="50" rx="9" fill="#1d2a35" stroke="${d}" stroke-width="2.5"/>
+      <path d="M${hx - 26} ${hy - 22} h20" stroke="#fff" stroke-width="2.5" opacity=".25" stroke-linecap="round"/><circle cx="${hx - 44}" cy="${hy - 2}" r="8" fill="#7d90a2" stroke="${d}" stroke-width="2.5"/><circle cx="${hx - 44}" cy="${hy - 2}" r="3" fill="${d}"/>
+      ${[[-34, -32], [32, -32], [-34, 28], [32, 28]].map(([x, y]) => `<circle cx="${hx + x}" cy="${hy + y}" r="2.4" fill="${d}"/>`).join('')}`;
+    ears = `<line x1="${hx}" y1="${hy - 38}" x2="${hx + 6}" y2="${hy - 62}" stroke="${d}" stroke-width="4"/><circle cx="${hx + 6}" cy="${hy - 66}" r="7" fill="#ff6b6b" stroke="#c92a2a" stroke-width="2"><animate attributeName="fill" values="#ff6b6b;#ffe3e3;#ff6b6b" dur="1.2s" repeatCount="indefinite"/></circle>`;
+  }
+  // ----- Augen, Brauen, Münder
+  const ey = frog ? hy - 26 : robo ? hy - 8 : hy - 10, e1 = frog ? hx - 14 : robo ? hx - 6 : hx + 4, e2 = frog ? hx + 20 : robo ? hx + 18 : hx + 24, er = frog ? 10 : 9;
+  const eye = x => robo ? `<rect x="${x - 7}" y="${ey - 7}" width="14" height="14" rx="4" fill="#3bc9db" opacity=".95"/><rect x="${x - 3}" y="${ey - 3}" width="6" height="6" rx="2" fill="#e3fafc"/>`
+    : `<circle cx="${x}" cy="${ey}" r="${er}" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="${x + 3}" cy="${ey + 1}" r="${er * .52}" fill="${frog ? '#2b2b2b' : '#222'}"/><circle cx="${x + 5}" cy="${ey - 2}" r="${er * .2}" fill="#fff"/>`;
+  const bc = robo ? '#3bc9db' : peng ? '#0b0d12' : d, bw = robo ? 3.5 : 4.5;
+  const brows = `<g class="b-strain"><path d="M${e1 - 10} ${ey - 16} L${e1 + 8} ${ey - 10}" stroke="${bc}" stroke-width="${bw}" stroke-linecap="round"/><path d="M${e2 - 8} ${ey - 10} L${e2 + 10} ${ey - 16}" stroke="${bc}" stroke-width="${bw}" stroke-linecap="round"/></g>
+    <g class="b-happy"><path d="M${e1 - 9} ${ey - 13} Q${e1} ${ey - 22} ${e1 + 9} ${ey - 14}" stroke="${bc}" stroke-width="${bw}" fill="none" stroke-linecap="round"/><path d="M${e2 - 9} ${ey - 14} Q${e2} ${ey - 22} ${e2 + 9} ${ey - 13}" stroke="${bc}" stroke-width="${bw}" fill="none" stroke-linecap="round"/></g>
+    <g class="b-sad"><path d="M${e1 - 10} ${ey - 10} L${e1 + 8} ${ey - 17}" stroke="${bc}" stroke-width="${bw}" stroke-linecap="round"/><path d="M${e2 - 8} ${ey - 17} L${e2 + 10} ${ey - 10}" stroke="${bc}" stroke-width="${bw}" stroke-linecap="round"/></g>`;
+  const my = frog ? hy + 16 : peng ? hy + 26 : fox ? hy + 22 : robo ? hy + 12 : hy + 26, mx = peng ? hx + 14 : fox ? hx + 30 : robo ? hx + 6 : frog ? hx + 14 : hx + 22;
+  const tc = robo ? '#3bc9db' : '#222';
+  const mouth = robo
+    ? `<g class="m-strain"><path d="M${mx - 14} ${my} l5 -4 l5 4 l5 -4 l5 4 l5 -4" stroke="${tc}" stroke-width="3" fill="none" stroke-linejoin="round"/></g>
+       <g class="m-happy"><ellipse cx="${mx}" cy="${my}" rx="10" ry="8" fill="none" stroke="${tc}" stroke-width="3.5"/></g>
+       <g class="m-sad"><path d="M${mx - 12} ${my + 4} Q${mx} ${my - 6} ${mx + 12} ${my + 4}" stroke="${tc}" stroke-width="3" fill="none"/></g>`
+    : `<g class="m-strain"><rect x="${mx - 13}" y="${my - 6}" width="26" height="12" rx="4" fill="#fff" stroke="#222" stroke-width="2.2"/><path d="M${mx - 13} ${my} h26 M${mx - 4} ${my - 6} v12 M${mx + 4} ${my - 6} v12" stroke="#222" stroke-width="1.4"/></g>
+       <g class="m-happy"><ellipse cx="${mx}" cy="${my + 2}" rx="11" ry="12" fill="#6b1515" stroke="#222" stroke-width="2.4"/><ellipse cx="${mx}" cy="${my + 8}" rx="6" ry="4" fill="#ff8787"/></g>
+       <g class="m-sad"><path d="M${mx - 12} ${my + 6} Q${mx - 4} ${my - 4} ${mx} ${my} Q${mx + 4} ${my - 4} ${mx + 12} ${my + 6}" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/><path d="M${e2 + 6} ${ey + 10} q3 6 0 9 q-3 -3 0 -9z" fill="#74c0fc"/></g>`;
+  return `<g class="fig-inner"><defs>${grad}</defs>
+  <ellipse class="shadow" cx="-60" cy="140" rx="70" ry="8" fill="rgba(0,0,0,.18)"/>
+  <ellipse class="dust" cx="-80" cy="136" rx="30" ry="8" fill="#d9c7a3" opacity="0"/>
+  ${legsPull}${legsSiu}
+  <g class="lean">${extra}${torso}
+    ${armsPull}${armsSiu}
+    <g class="headg">${back}${ears}${head}${face}${eye(e1)}${eye(e2)}${brows}${mouth}
+      <path class="sweat" d="M${hx - 36} ${hy - 22} q7 11 0 15 q-7 -4 0 -15Z" fill="#74c0fc" stroke="#1c7ed6" stroke-width="1"/></g>
+    <g class="mud"><path d="M-130 40 q10 -14 24 -4 q14 -12 28 0 q12 -8 22 6 q-4 14 -20 12 q-10 10 -24 2 q-16 6 -30 -16z" fill="#6b4423" opacity=".9"/><circle cx="-104" cy="-40" r="9" fill="#6b4423"/><circle cx="-70" cy="-92" r="7" fill="#6b4423"/><circle cx="-50" cy="20" r="8" fill="#6b4423"/><path d="M-120 -80 q8 10 0 18" stroke="#6b4423" stroke-width="6" stroke-linecap="round"/><circle cx="-60" cy="-50" r="5" fill="#6b4423"/></g>
   </g></g>`;
 }
-function figIcon(kind, flip) { return svgEl(`<svg viewBox="-215 -140 240 290" xmlns="http://www.w3.org/2000/svg"><g ${flip ? 'transform="translate(-190,0) scale(-1,1)"' : ''}>${figure(kind)}</g></svg>`); }
+
+function figIcon(kind, flip) { return svgEl(`<svg viewBox="-215 -140 240 290" xmlns="http://www.w3.org/2000/svg"><g ${flip ? 'transform="translate(-190,0) scale(-1,1)"' : ''}><g class="fig">${figure(kind)}</g></g></svg>`); }
 
 /* ---------- Fragen: Fragensatz oder Mathe-Kopfrechnen ---------- */
 let SET = null, CARDS = [];
@@ -345,8 +425,11 @@ const VW = 1300, CX = 650, ROPE_Y = 230, DIST = 270, TRAVEL = 200;
 function arenaSVG() {
   const L = H.cfg.figL, R = H.cfg.figR;
   return `<svg class="scene" viewBox="0 0 ${VW} 430" xmlns="http://www.w3.org/2000/svg">
-  <ellipse cx="${CX}" cy="376" rx="150" ry="26" fill="#7a5230"/><ellipse cx="${CX - 30}" cy="370" rx="90" ry="12" fill="#946640"/><ellipse cx="${CX + 60}" cy="380" rx="40" ry="6" fill="#5e3d22"/>
-  <text x="${CX}" y="420" text-anchor="middle" font-size="20" font-weight="700" fill="#4a3420">Schlamm</text>
+  <defs><radialGradient id="mudg" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#8a5d36"/><stop offset=".7" stop-color="#6b4423"/><stop offset="1" stop-color="#4a2e16"/></radialGradient>
+    <linearGradient id="mudf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e3b1d"/><stop offset="1" stop-color="#3d2510"/></linearGradient></defs>
+  <ellipse cx="${CX}" cy="372" rx="156" ry="28" fill="#4a7a2c" opacity=".35"/>
+  <ellipse cx="${CX}" cy="370" rx="150" ry="24" fill="url(#mudg)" stroke="#3d2510" stroke-width="3"/>
+  <ellipse cx="${CX - 40}" cy="364" rx="60" ry="7" fill="#a07246" opacity=".55"/><ellipse cx="${CX + 70}" cy="375" rx="30" ry="4" fill="#3d2510" opacity=".5"/>
   <line x1="${CX - TRAVEL}" y1="300" x2="${CX - TRAVEL}" y2="420" stroke="#fff" stroke-width="6" stroke-dasharray="14 10"/>
   <line x1="${CX + TRAVEL}" y1="300" x2="${CX + TRAVEL}" y2="420" stroke="#fff" stroke-width="6" stroke-dasharray="14 10"/>
   <rect x="${CX - DRAW * TRAVEL}" y="286" width="${2 * DRAW * TRAVEL}" height="64" fill="#ffe066" opacity=".45"/>
@@ -361,7 +444,12 @@ function arenaSVG() {
     <g transform="translate(${CX - DIST} ${ROPE_Y})"><g class="fig" id="figL"><g class="jump">${figure(L)}</g></g></g>
     <g transform="translate(${CX + DIST} ${ROPE_Y}) scale(-1 1)"><g class="fig" id="figR"><g class="jump">${figure(R)}</g></g></g>
   </g>
-  <g class="mudfront"><path d="M${CX - 150} 376 Q${CX} 420 ${CX + 150} 376 Q${CX} 398 ${CX - 150} 376Z" fill="#6b4423"/><ellipse cx="${CX}" cy="392" rx="140" ry="14" fill="#7a5230"/></g>
+  <g class="mudfront"><path d="M${CX - 150} 370 A150 24 0 0 0 ${CX + 150} 370 C${CX + 150} 404 ${CX + 112} 428 ${CX} 430 C${CX - 112} 428 ${CX - 150} 404 ${CX - 150} 370Z" fill="url(#mudf)" stroke="#2e1b0b" stroke-width="3"/>
+    <path d="M${CX - 150} 370 A150 24 0 0 0 ${CX + 150} 370" fill="none" stroke="#a07246" stroke-width="4" opacity=".8"/>
+    <path d="M${CX - 96} 390 q4 12 0 18 M${CX - 30} 394 q3 14 0 22 M${CX + 44} 393 q4 10 0 16 M${CX + 104} 388 q3 9 0 14" stroke="#7a5230" stroke-width="5" stroke-linecap="round" fill="none" opacity=".8"/>
+    <text x="${CX}" y="418" text-anchor="middle" font-size="18" font-weight="800" fill="#d9b88f" opacity=".85">SCHLAMM</text></g>
+  <ellipse class="mudwave" cx="${CX}" cy="368" rx="150" ry="22" fill="none" stroke="#a07246" stroke-width="6"/>
+  ${[[-50, 0], [10, .4], [60, .8]].map(([dx, dl]) => `<circle class="mudbub" cx="${CX + dx}" cy="364" r="6" fill="#8a5d36" stroke="#3d2510" stroke-width="2" style="animation-delay:${2 + dl}s"/>`).join('')}
   ${[[-60, -90], [-20, -120], [30, -110], [70, -80], [-90, -50], [100, -40]].map(([dx, dy], i) => `<circle class="mudblob" cx="${CX + (i - 2.5) * 30}" cy="370" r="${9 + (i % 3) * 3}" fill="#6b4423" opacity="0" style="--dx:${dx}px;--dy:${dy}px"/>`).join('')}
   </svg>`;
 }
@@ -416,7 +504,9 @@ function endGame(winner) {
     document.getElementById('fig' + winner)?.classList.add('win'); document.getElementById('fig' + lose)?.classList.add('lose');
     document.getElementById('fig' + lose)?.classList.remove('worried');
     document.getElementById('rope')?.classList.add('drop');
-    const ar = document.querySelector('.arena'); if (ar) { ar.classList.add('splashed'); ar.append(h('div', { class: 'siu', style: winner === 'L' ? 'left:24%' : 'right:24%' }, 'SIUUUU! 🙌')); }
+    const ar = document.querySelector('.arena'); if (ar) { ar.classList.add('splashed'); ar.append(h('div', { class: 'siu', style: winner === 'L' ? 'left:15%' : 'right:15%' }, 'SIUUUU! 🙌'));
+      const cols = ['#e03131', '#f59f00', '#37b24d', '#1c7ed6', '#ae3ec9', '#ffd43b'];
+      for (let i = 0; i < 36; i++) ar.append(h('i', { class: 'confetti', style: `${winner === 'L' ? 'left' : 'right'}:${16 + Math.random() * 10}%;background:${cols[i % cols.length]};--cx:${(Math.random() * 2 - 1) * 220}px;--cy:${120 + Math.random() * 220}px;--cr:${Math.random() * 720 - 360}deg;animation-delay:${1.5 + Math.random() * .3}s` })); }
   }
   drawArena();
   const arena = document.querySelector('.arena');
