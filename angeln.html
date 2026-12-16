@@ -125,7 +125,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V12';
+const VERSION = 'V13';
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -512,6 +512,115 @@ const DRAW = {
     c: { back: '#495057', side: '#adb5bd', belly: '#f1f3f5', fin: '#868e96' }, dorsal: [{ rr: 122, fr: 134, h: 13, shape: 'front', spines: 4 }, { rr: 58, fr: 70, h: 12, shape: 'front' }], anal: [{ rr: 58, fr: 70, h: 10, shape: 'front' }], pelvic: 118, eye: { x: 172, y: 46, r: 4.2 }, gill: 156,
     pat: { bars: { xs: [52, 66, 80, 94, 108, 122, 136, 150], col: '#343a40', w: 4, len: -2, op: .5, slant: 6 } } }),
 };
+
+/* Detaillierte Zeichnungen Rotes Meer (viewBox 0 0 200 100, Kopf/Maul rechts) */
+Object.assign(DRAW, {
+  hammerhai: () => { // von oben gesehen: der «Hammer» ist so am besten erkennbar
+    const id = 'hh' + (++SVGID2);
+    return `<defs><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c4cf"/><stop offset=".5" stop-color="#6f7f8f"/><stop offset="1" stop-color="#b9c4cf"/></linearGradient>
+      <linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8796a5"/><stop offset="1" stop-color="#5f6f7f"/></linearGradient></defs>
+      <path d="M44 50 Q26 46 6 30 Q18 46 14 52 Q22 54 4 70 Q30 58 46 54Z" fill="url(#${id}f)" stroke="#4a5866" stroke-width="1.2"/>
+      <path d="M140 54 Q118 70 96 90 Q112 86 124 80 Q136 70 148 58Z M140 46 Q118 30 96 10 Q112 14 124 20 Q136 30 148 42Z" fill="url(#${id}f)" stroke="#4a5866" stroke-width="1.2"/>
+      <path d="M78 53 Q70 62 62 66 Q72 64 82 56Z M78 47 Q70 38 62 34 Q72 36 82 44Z" fill="#7d8c9b" stroke="#4a5866" stroke-width="1"/>
+      <path d="M40 50 C60 40 110 36 150 40 C164 42 172 44 176 46 L176 54 C172 56 164 58 150 60 C110 64 60 60 40 50Z" fill="url(#${id}b)" stroke="#4a5866" stroke-width="1.4"/>
+      <path d="M100 50 L132 47 L136 50 L132 53Z" fill="#4f5d6b" opacity=".7"/><path d="M52 50 L64 49 L66 50 L64 51Z" fill="#4f5d6b" opacity=".6"/>
+      <path d="M155 41 l-2 5 M151 41 l-2 5 M147 41 l-2 5 M155 59 l-2 -5 M151 59 l-2 -5 M147 59 l-2 -5" stroke="#3d4955" stroke-width="1.1"/>
+      <path d="M170 46 C170 30 174 16 180 14 C186 13 190 18 190 26 C190 36 192 44 192 50 C192 56 190 64 190 74 C190 82 186 87 180 86 C174 84 170 70 170 54Z" fill="url(#${id}b)" stroke="#4a5866" stroke-width="1.4"/>
+      <path d="M190 24 Q186 34 188 50 Q186 66 190 76" stroke="#5c6a78" stroke-width="1" fill="none" opacity=".6"/>
+      <circle cx="181" cy="17.5" r="3.2" fill="#111"/><circle cx="181" cy="82.5" r="3.2" fill="#111"/><circle cx="182" cy="16.6" r=".9" fill="#fff"/><circle cx="182" cy="81.6" r=".9" fill="#fff"/>`;
+  },
+  tigerhai: () => {
+    const id = 'th' + (++SVGID2);
+    const body = 'M40 46 C60 36 100 30 140 33 C162 35 178 40 190 47 C192 50 190 53 186 55 C176 60 160 64 140 66 C100 69 60 62 40 54Z';
+    let st = ''; [[60, 10], [72, 12], [84, 14], [96, 15], [108, 15], [120, 14], [132, 12]].forEach(([x, l], i) => st += `<path d="M${x} ${38 - i * .6} q-3 ${l / 2} 1 ${l}" stroke="#3d4031" stroke-width="${3.2 - i * .25}" stroke-linecap="round" fill="none" opacity=".55"/>`);
+    return `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f6450"/><stop offset=".5" stop-color="#8f9479"/><stop offset=".62" stop-color="#d9d9c8"/><stop offset="1" stop-color="#f4f3ea"/></linearGradient><clipPath id="${id}c"><path d="${body}"/></clipPath></defs>
+      <path d="M44 48 L8 10 Q18 34 22 50 Q16 60 12 74 L44 54Z" fill="#6c705e" stroke="#3f4234" stroke-width="1.3"/><path d="M8 10 Q20 22 26 34" stroke="#3f4234" stroke-width="1" fill="none"/>
+      <path d="M108 33 Q112 14 120 4 Q128 18 132 33Z" fill="#6c705e" stroke="#3f4234" stroke-width="1.3"/><path d="M62 39 L66 30 L72 38Z" fill="#6c705e" stroke="#3f4234" stroke-width="1"/>
+      <path d="M70 60 L66 66 L76 61Z" fill="#6c705e"/><path d="M96 63 L86 74 L100 64Z" fill="#6c705e" stroke="#3f4234" stroke-width="1"/>
+      <path d="${body}" fill="url(#${id}g)" stroke="#3f4234" stroke-width="1.5"/><g clip-path="url(#${id}c)">${st}</g>
+      <path d="M136 56 Q124 72 108 86 Q126 80 140 62Z" fill="#7a7e69" stroke="#3f4234" stroke-width="1.2"/>
+      <path d="M150 43 q-2 7 0 14 M155 43 q-2 7 0 14 M160 43 q-2 6 0 13 M165 44 q-1.5 6 0 12 M170 45 q-1.5 5 0 10" stroke="#3f4234" stroke-width="1.2" fill="none"/>
+      <circle cx="178" cy="44" r="2.6" fill="#111"/><circle cx="178.7" cy="43.3" r=".8" fill="#fff"/>
+      <path d="M188 53 Q180 58 168 57" stroke="#2b2b22" stroke-width="1.6" fill="none"/><path d="M186 54 l-1 2.4 l-1.6 -2 M181 55.6 l-.8 2.4 l-1.8 -1.8 M176 56.4 l-.8 2.2 l-1.8 -1.6" stroke="#fff" stroke-width=".9" fill="none"/>`;
+  },
+  mond: () => { // Mondfisch: hoher Körper, abgeschnittenes Hinterende (Clavus), sehr hohe Rücken- und Afterflosse
+    const id = 'mo' + (++SVGID2);
+    const body = 'M66 36 C74 24 96 18 122 18 C148 18 168 28 178 42 C182 48 182 54 178 60 C168 74 148 82 122 82 C96 82 74 76 66 64 Q62 58 66 54 Q60 50 66 46 Q62 40 66 36Z';
+    let sp = ''; for (let i = 0; i < 24; i++) sp += `<circle cx="${74 + (i * 37) % 96}" cy="${26 + (i * 53) % 50}" r="${1.1 + (i % 3) * .5}" fill="#fff" opacity=".35"/>`;
+    return `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#66737f"/><stop offset=".55" stop-color="#a7b2bc"/><stop offset="1" stop-color="#e6ebef"/></linearGradient><clipPath id="${id}c"><path d="${body}"/></clipPath></defs>
+      <path d="M92 26 Q86 12 84 1 Q100 8 114 21Z" fill="#7d8b98" stroke="#4c5864" stroke-width="1.3"/>
+      <path d="M92 74 Q86 88 84 99 Q100 92 114 79Z" fill="#9aa6b1" stroke="#4c5864" stroke-width="1.3"/>
+      <path d="M66 36 Q54 40 52 50 Q54 60 66 64 Q60 58 64 54 Q56 50 64 46 Q58 42 66 36Z" fill="#8a97a3" stroke="#4c5864" stroke-width="1.2"/>
+      <path d="${body}" fill="url(#${id}g)" stroke="#4c5864" stroke-width="1.6"/><g clip-path="url(#${id}c)">${sp}<path d="M152 70 Q130 78 98 76" stroke="#fff" stroke-width="3" opacity=".25" fill="none"/></g>
+      <path d="M154 48 Q146 52 148 58 Q155 57 158 51Z" fill="#8f9ca8" stroke="#4c5864" stroke-width="1"/>
+      <path d="M158 38 Q152 50 158 62" stroke="#4c5864" stroke-width="1.3" fill="none" opacity=".7"/>
+      <circle cx="168" cy="42" r="4" fill="#f1f3f5" stroke="#222" stroke-width="1.2"/><circle cx="168.8" cy="42" r="2.3" fill="#111"/><circle cx="169.4" cy="41" r=".7" fill="#fff"/>
+      <ellipse cx="180" cy="50" rx="2.2" ry="2.8" fill="#55606b"/><path d="M181 50 q-3 1.5 -6 0" stroke="#222" stroke-width="1.4" fill="none"/>`;
+  },
+  schildkroete: () => { // Grüne Meeresschildkröte, schwimmend von der Seite
+    const id = 'sk' + (++SVGID2);
+    const shell = 'M44 56 C46 36 72 20 106 19 C138 18 160 32 164 52 C150 58 120 62 100 62 C76 62 56 60 44 56Z';
+    const scutes = `<path d="M70 26 Q66 40 70 58 M100 20 Q96 40 100 61 M130 22 Q128 40 132 59 M50 46 Q80 40 104 40 Q136 39 162 44" stroke="#3b2a14" stroke-width="2" fill="none" opacity=".55"/>`;
+    let rays = ''; for (let i = 0; i < 30; i++) { const x = 52 + (i * 37) % 108, y = 24 + (i * 53) % 34; rays += `<ellipse cx="${x}" cy="${y}" rx="${4 + (i % 3) * 2}" ry="${1.6 + (i % 2)}" fill="#d9b46a" opacity=".45" transform="rotate(${-30 + (i * 23) % 60} ${x} ${y})"/>`; }
+    return `<defs><radialGradient id="${id}g" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#9a7a3e"/><stop offset=".7" stop-color="#6b5226"/><stop offset="1" stop-color="#4a3818"/></radialGradient><clipPath id="${id}c"><path d="${shell}"/></clipPath></defs>
+      <path d="M58 58 Q36 66 22 82 Q44 80 66 62Z" fill="#7f8f5a" stroke="#3d4a22" stroke-width="1.3"/>
+      <path d="M46 56 Q36 58 30 62 Q40 62 50 60Z" fill="#7f8f5a" stroke="#3d4a22" stroke-width="1"/>
+      <path d="M48 56 C60 66 130 68 160 56 C150 64 120 70 100 70 C76 70 56 66 48 56Z" fill="#e8d9a8" stroke="#8a7a4a" stroke-width="1.2"/>
+      <path d="${shell}" fill="url(#${id}g)" stroke="#3b2a14" stroke-width="1.6"/><g clip-path="url(#${id}c)">${rays}${scutes}</g>
+      <path d="M48 52 Q100 60 162 50" stroke="#c9b27a" stroke-width="2" fill="none" opacity=".7"/>
+      <path d="M128 60 Q150 74 150 96 Q140 90 124 66Z" fill="#7f8f5a" stroke="#3d4a22" stroke-width="1.3"/><path d="M132 66 Q144 78 146 90" stroke="#3d4a22" stroke-width="1" fill="none"/>
+      <path d="M160 50 C166 44 176 42 184 44 C190 46 192 50 190 54 C188 58 180 60 172 58 C166 57 162 56 160 54Z" fill="#8a9b62" stroke="#3d4a22" stroke-width="1.4"/>
+      <path d="M170 46 l4 4 l-5 3 M177 45 l3 5 l-4 3 M164 50 l5 1" stroke="#f0e2a0" stroke-width="1.2" fill="none"/>
+      <circle cx="181" cy="48" r="2.6" fill="#111"/><circle cx="181.7" cy="47.4" r=".8" fill="#fff"/><path d="M191 53 q-4 2 -8 1" stroke="#2b2b22" stroke-width="1.4" fill="none"/>`;
+  },
+  oktopus: () => { // Krake: Mantel links, Augen mit Querpupille, Arme mit Saugnäpfen nach rechts
+    const id = 'ok' + (++SVGID2);
+    const arms = [[78, 54, 'q30 30 70 16 q20 -6 26 -22 q-12 6 -22 4'], [84, 56, 'q36 18 70 2 q18 -10 28 -6'], [80, 60, 'q20 30 50 30 q18 0 22 -14'], [88, 50, 'q40 -2 70 -18 q16 -8 26 0'], [74, 60, 'q0 28 26 36 q16 4 20 -8']];
+    let a = '', su = '';
+    arms.forEach(([x, y, d], i) => { a += `<path d="M${x} ${y} ${d}" stroke="${i % 2 ? '#b0412b' : '#c4532f'}" stroke-width="${9 - i * .6}" fill="none" stroke-linecap="round"/>`; });
+    return `<defs><radialGradient id="${id}g" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#e07a4f"/><stop offset=".7" stop-color="#b8472a"/><stop offset="1" stop-color="#8a2f1c"/></radialGradient></defs>
+      ${a}${su}
+      <path d="M90 50 C80 24 56 10 36 16 C16 22 12 44 26 56 C40 66 70 64 90 58Z" fill="url(#${id}g)" stroke="#7a2a18" stroke-width="1.5"/>
+      ${[[40, 28], [56, 22], [32, 44], [62, 40], [48, 52], [74, 50]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#f2a07a" opacity=".55"/>`).join('')}
+      <path d="M78 40 Q92 34 98 44 Q92 52 80 50Z" fill="#c95a33" stroke="#7a2a18" stroke-width="1.2"/>
+      <ellipse cx="88" cy="43" rx="6" ry="5" fill="#f6d365" stroke="#5c2414" stroke-width="1.2"/><rect x="84" y="42" width="8" height="2.4" rx="1.2" fill="#111"/>
+      <path d="M96 56 q6 4 4 10" stroke="#7a2a18" stroke-width="1.2" fill="none"/>`;
+  },
+  seeigel: () => { // Diadem-Seeigel: lange schwarze Stacheln, blaue Punkte, oranger Ring
+    const id = 'si' + (++SVGID2); let sp = '';
+    for (let i = 0; i < 40; i++) { const a = (-178 + i * 4.4) * Math.PI / 180, L = 34 + ((i * 29) % 30), x0 = 100 + Math.cos(a) * 20, y0 = 66 + Math.sin(a) * 14; sp += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} L${(100 + Math.cos(a) * (20 + L)).toFixed(1)} ${(66 + Math.sin(a) * (14 + L)).toFixed(1)}" stroke="url(#${id}s)" stroke-width="${1.6 + (i % 3) * .4}" stroke-linecap="round"/>`; }
+    return `<defs><linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b2b38"/><stop offset="1" stop-color="#6a6a86"/></linearGradient><radialGradient id="${id}b" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#3d3550"/><stop offset="1" stop-color="#120e1a"/></radialGradient></defs>
+      <ellipse cx="100" cy="88" rx="60" ry="7" fill="#e9dcb8"/><ellipse cx="100" cy="88" rx="44" ry="4" fill="#d8c79a"/>
+      ${sp}<path d="M70 82 Q70 50 100 48 Q130 50 130 82 Q100 90 70 82Z" fill="url(#${id}b)" stroke="#000" stroke-width="1.2"/>
+      ${[[84, 64], [92, 58], [108, 58], [116, 64], [100, 70], [88, 74], [112, 74]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#4dabf7"/>`).join('')}
+      <ellipse cx="100" cy="51" rx="7" ry="3.5" fill="#f76707" stroke="#c2410c" stroke-width="1"/><ellipse cx="100" cy="50.4" rx="3" ry="1.4" fill="#1b1b1b"/>`;
+  },
+  muraene: () => { // Riesenmuräne: dicker Körper, Leopardenflecken, offenes Maul mit Zähnen
+    const id = 'mu' + (++SVGID2);
+    const body = 'M6 64 C24 54 50 48 80 50 C110 52 136 40 156 34 C172 30 184 32 190 40 C194 46 192 52 188 56 C180 62 168 64 156 64 C132 66 108 70 80 70 C50 70 26 74 6 70Z';
+    let sp = ''; for (let i = 0; i < 60; i++) { const x = 12 + (i * 37) % 170, y = 40 + (i * 53) % 32; sp += `<path d="M${x} ${y} q2 -3 5 -1 q2 3 -1 5 q-4 1 -4 -4z" fill="#2a2410" opacity=".8"/>`; }
+    return `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d7a3c"/><stop offset=".6" stop-color="#b8b06a"/><stop offset="1" stop-color="#d9d0a0"/></linearGradient><clipPath id="${id}c"><path d="${body}"/></clipPath></defs>
+      <path d="M8 62 C30 46 60 40 90 42 C112 43 132 34 150 28 L154 34 C134 40 112 50 88 50 C60 49 30 54 8 66Z" fill="#6b6a2a" stroke="#3d3a14" stroke-width="1.1"/>
+      <path d="${body}" fill="url(#${id}g)" stroke="#3d3a14" stroke-width="1.6"/><g clip-path="url(#${id}c)">${sp}</g>
+      <path d="M192 47 Q178 47 162 54 Q176 62 190 58 Q186 54 192 47Z" fill="#5c1f1f" stroke="#2b1010" stroke-width="1.2"/>
+      <path d="M188 48 l1.4 3.4 l1.6 -3 M182 49 l1.4 3.6 l1.6 -3.2 M176 50.4 l1.4 3.4 l1.4 -3 M170 52 l1.2 3 l1.4 -2.6 M185 58 l1.2 -3.4 l1.6 3 M179 59.4 l1.2 -3.4 l1.4 3 M173 59.6 l1 -3 l1.4 2.8" stroke="#fff" stroke-width="1" fill="none"/>
+      <circle cx="176" cy="40" r="3.4" fill="#f1e7a0" stroke="#222" stroke-width="1.1"/><circle cx="176.6" cy="40" r="1.9" fill="#111"/><circle cx="177.1" cy="39.2" r=".6" fill="#fff"/>
+      <path d="M188 38 l4 -5 M184 37 l2 -5" stroke="#5c5a24" stroke-width="2" stroke-linecap="round"/><ellipse cx="160" cy="58" rx="3" ry="4" fill="#2a2410" opacity=".8"/>`;
+  },
+  blaupunkt: () => { // Blaupunkt-Stechrochen von oben: ovale Scheibe, leuchtend blaue Punkte, Schwanz mit blauen Streifen und Stachel
+    const id = 'bp' + (++SVGID2);
+    const disc = 'M66 50 C66 24 92 12 124 14 C154 16 176 30 178 50 C176 70 154 84 124 86 C92 88 66 76 66 50Z';
+    let sp = ''; for (let i = 0; i < 34; i++) { const a = i * 2.39, r = 6 + (i * 11) % 34; const x = 120 + Math.cos(a) * r * 1.35, y = 50 + Math.sin(a) * r * .95; sp += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${1.8 + (i % 4) * .6}" fill="#1c7ed6" stroke="#a5d8ff" stroke-width=".7"/>`; }
+    return `<defs><radialGradient id="${id}g" cx=".55" cy=".45" r=".65"><stop offset="0" stop-color="#d9a868"/><stop offset=".75" stop-color="#b97f3e"/><stop offset="1" stop-color="#8a5a26"/></radialGradient><clipPath id="${id}c"><path d="${disc}"/></clipPath></defs>
+      <path d="M70 50 Q40 51 6 56" stroke="#9a6a32" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M66 48.5 Q40 50 10 54.2" stroke="#1c7ed6" stroke-width="1.4" fill="none"/><path d="M66 51.5 Q40 53 10 57.4" stroke="#1c7ed6" stroke-width="1.4" fill="none"/>
+      <path d="M40 53 l-8 -3 l2 3 z" fill="#e9d8a6" stroke="#7a5a2a" stroke-width=".6"/>
+      <path d="M74 38 Q62 40 62 50 Q62 60 74 62Z" fill="#a8743a" stroke="#6b4a20" stroke-width="1"/>
+      <path d="${disc}" fill="url(#${id}g)" stroke="#6b4a20" stroke-width="1.6"/><g clip-path="url(#${id}c)">${sp}<path d="M100 50 Q140 44 176 50" stroke="#6b4a20" stroke-width="1" opacity=".4" fill="none"/></g>
+      <ellipse cx="150" cy="42" rx="5" ry="4" fill="#c08a48" stroke="#6b4a20" stroke-width="1"/><ellipse cx="150" cy="58" rx="5" ry="4" fill="#c08a48" stroke="#6b4a20" stroke-width="1"/>
+      <circle cx="151" cy="42" r="2.4" fill="#111"/><circle cx="151" cy="58" r="2.4" fill="#111"/><circle cx="151.8" cy="41.3" r=".7" fill="#fff"/><circle cx="151.8" cy="57.3" r=".7" fill="#fff"/>
+      <ellipse cx="142" cy="42" rx="2.6" ry="1.6" fill="#5a3a14"/><ellipse cx="142" cy="58" rx="2.6" ry="1.6" fill="#5a3a14"/>`;
+  },
+});
 
 let SVGID = 0;
 function fishSVG(k, w) {
