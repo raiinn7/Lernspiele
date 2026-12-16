@@ -407,7 +407,7 @@ function hostLobby() {
         ids.length < 4 ? h('p', { class: 'err' }, 'Wähle mindestens ein Thema.') : null,
         h('div', { class: 'row', style: 'margin-top:14px' }, start,
           H.lastK ? h('button', { class: 'btn ghost', onclick: () => printReport(H.lastK) }, '📄 Auswertung letztes Blitz-Quiz (PDF)') : null))),
-    h('p', { class: 'foot' }, 'Lass dieses Fenster offen, solange gespielt wird. Quiz Live ' + VERSION + ' · Verbindung: ' + (NET.kind === 'ws' ? 'Vercel-Server' + (NET.redis ? ' mit Redis' : ' (ohne Redis!)') : 'PeerJS (Reserve)')));
+    h('p', { class: 'foot' }, 'Lass dieses Fenster offen, solange gespielt wird. Verbindung: ' + (NET.kind === 'ws' ? 'Vercel-Server' + (NET.redis ? ' mit Redis' : ' (ohne Redis!)') : 'PeerJS (Reserve)')));
 }
 function sel(vals, cur, on, suf) {
   const s = h('select', { class: 'sel' }, vals.map(v => h('option', { value: v, selected: v === cur }, v + (suf || ''))));

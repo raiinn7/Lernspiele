@@ -133,8 +133,7 @@ function setup() {
         mode('class', '🖥️ Klassenmodus am Beamer', 'Teams sind abwechselnd dran. Wer ein Paar findet, bekommt einen Punkt und darf nochmals.')) : null,
       O.mode === 'class' ? h('div', { class: 'row', style: 'margin-top:12px' }, h('b', null, 'Anzahl Teams: '), teamSel) : null,
       O.mode === 'solo' && best ? h('p', { class: 'muted' }, 'Dein Rekord bei dieser Grösse: ' + best.moves + ' Züge in ' + fmt(best.ms)) : null,
-      h('div', { class: 'row', style: 'margin-top:16px' }, go)),
-    h('p', { class: 'foot' }, 'Memory ' + VERSION));
+      h('div', { class: 'row', style: 'margin-top:16px' }, go)));
 }
 
 /* ---------- Spiel ---------- */

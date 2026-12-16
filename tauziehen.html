@@ -240,8 +240,7 @@ function setup() {
       h('div', { class: 'card' }, h('h2', null, 'Figuren'),
         h('p', { class: 'muted', style: 'margin:0 0 6px' }, 'Linkes Team (blau)'), figPick('L'),
         h('p', { class: 'muted', style: 'margin:14px 0 6px' }, 'Rechtes Team (orange)'), figPick('R'))),
-    h('div', { class: 'row', style: 'margin-top:18px' }, h('button', { class: 'btn big', disabled: !ok, onclick: () => { save(); openRoom(); } }, 'Spiel eröffnen')),
-    h('p', { class: 'foot' }, 'Tauziehen ' + VERSION));
+    h('div', { class: 'row', style: 'margin-top:18px' }, h('button', { class: 'btn big', disabled: !ok, onclick: () => { save(); openRoom(); } }, 'Spiel eröffnen')));
 }
 
 function openRoom() {
@@ -308,7 +307,7 @@ function lobby() {
           h('button', { class: 'btn big', disabled: !ok, onclick: startGame }, 'Start!'))),
       h('div', { class: 'teams' }, col('L'), col('R')),
       h('p', { class: 'muted' }, n + ' SuS dabei. Sofort-Sieg bei ' + needNow() + ' richtigen Antworten Vorsprung pro Person' + (H.cfg.need ? '' : ' (automatisch nach Teamgrösse)') + '. Name antippen, um jemanden ins andere Team zu schieben.' + (!ok ? ' In jedem Team muss mindestens 1 Person sein.' : '')),
-      h('p', { class: 'foot' }, 'Lass dieses Fenster offen, solange gespielt wird. Tauziehen ' + VERSION + ' · Verbindung: ' + (NET.kind === 'ws' ? 'Vercel-Server' : 'PeerJS')));
+      h('p', { class: 'foot' }, 'Lass dieses Fenster offen, solange gespielt wird. Verbindung: ' + (NET.kind === 'ws' ? 'Vercel-Server' : 'PeerJS')));
   };
   H.render();
 }
