@@ -96,7 +96,9 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 @keyframes pulse{50%{box-shadow:0 0 0 10px rgba(255,212,59,.15)}}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opts button{background:#fff;border:2px solid var(--line);border-radius:12px;padding:16px;font-size:21px;font-weight:700;min-height:70px}
-.opts button:hover:not(:disabled){border-color:var(--acc)}
+.opts button:hover:not(:disabled){border-color:var(--acc)}.opts button:disabled:not(.ok):not(.bad){opacity:.45;cursor:not-allowed}
+.readbar{height:8px;background:#e9eef1;border-radius:4px;overflow:hidden;margin:0 0 10px}.readbar i{display:block;height:100%;width:0;background:#74c0fc;animation:readfill 4s linear forwards}.readbar.done{visibility:hidden}@keyframes readfill{to{width:100%}}
+.tangle{font-weight:800;color:#c2410c;margin:8px 0 0}
 .opts button.ok{background:var(--okbg);border-color:var(--ok)}.opts button.bad{background:var(--badbg);border-color:var(--bad)}
 .splash{max-width:640px;margin:40px auto;text-align:center}.splash .emo{font-size:64px}
 .foot{margin-top:22px;font-size:13px;color:var(--muted)}
@@ -110,7 +112,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V4';
+const VERSION = 'V5';
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -219,12 +221,12 @@ function fishSVG(k, w) {
 const BOOT = `<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"><path d="M70 20 h40 v45 h40 q14 0 14 14 v6 h-94z" fill="#7a5230" stroke="#4a3018" stroke-width="3"/><path d="M70 85 h94" stroke="#3a2412" stroke-width="6"/><path d="M78 30 h24 M78 40 h24" stroke="#c9a27a" stroke-width="3"/><path d="M150 40 q6 -10 2 -20" stroke="#4fa36b" stroke-width="4" fill="none"/></svg>`;
 const SV = b => `<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">${b}</svg>`;
 const JUNK = [
-  { n: 'ein alter Schuh', t: 'Der hat wohl schon bessere Tage gesehen.', svg: BOOT },
-  { n: 'eine stinkende Socke', t: 'Puuuh! Wer hat die denn hier verloren? 🤢', svg: SV(`<path d="M80 10 h34 v50 q0 8 8 10 l26 8 q14 5 8 18 q-4 8 -18 4 l-50 -14 q-10 -3 -10 -14z" fill="#e9ecef" stroke="#868e96" stroke-width="3"/><path d="M80 10 h34 v12 h-34z" fill="#fa5252"/><path d="M80 26 h34 v6 h-34z" fill="#fa5252"/><path d="M140 72 q10 4 12 12 q-6 6 -16 2z" fill="#c9b27a" opacity=".7"/><path d="M60 30 q-8 -10 0 -20 M48 40 q-8 -10 0 -20 M60 56 q-8 -10 0 -20" stroke="#82c91e" stroke-width="3" fill="none" stroke-linecap="round"/>`) },
-  { n: 'eine leere PET-Flasche', t: 'Gehört ins Recycling – nicht in den See! ♻️', svg: SV(`<g transform="rotate(-15 100 50)"><rect x="40" y="36" width="100" height="30" rx="14" fill="#a5d8ff" fill-opacity=".55" stroke="#4dabf7" stroke-width="3"/><path d="M140 42 q12 0 16 6 v6 q-4 6 -16 6z" fill="#a5d8ff" fill-opacity=".55" stroke="#4dabf7" stroke-width="3"/><rect x="156" y="44" width="12" height="14" rx="2" fill="#1c7ed6"/><rect x="66" y="38" width="40" height="26" fill="#40c057" opacity=".85"/><path d="M50 44 v14" stroke="#fff" stroke-width="3" opacity=".7"/></g>`) },
-  { n: 'eine rostige Büchse', t: 'Immerhin: Der See ist jetzt ein bisschen sauberer.', svg: SV(`<rect x="70" y="18" width="60" height="70" rx="6" fill="#adb5bd" stroke="#495057" stroke-width="3"/><ellipse cx="100" cy="18" rx="30" ry="7" fill="#ced4da" stroke="#495057" stroke-width="3"/><rect x="70" y="40" width="60" height="26" fill="#e8590c" opacity=".75"/><circle cx="82" cy="78" r="6" fill="#a0522d" opacity=".7"/><circle cx="118" cy="30" r="5" fill="#a0522d" opacity=".7"/><circle cx="110" cy="82" r="4" fill="#a0522d" opacity=".7"/>`) },
-  { n: 'ein Gummientchen', t: 'Quietsch! Leider kein Fisch. 🦆', svg: SV(`<ellipse cx="96" cy="66" rx="46" ry="24" fill="#ffd43b" stroke="#f59f00" stroke-width="3"/><circle cx="126" cy="36" r="20" fill="#ffd43b" stroke="#f59f00" stroke-width="3"/><path d="M144 38 q16 0 18 6 q-8 6 -20 2z" fill="#fd7e14"/><circle cx="130" cy="30" r="3.5" fill="#212529"/><path d="M70 58 q14 10 30 0" stroke="#f59f00" stroke-width="3" fill="none"/>`) },
-  { n: 'ein Büschel Seegras', t: 'Glitschig, grün und null Kilo.', svg: SV(`<path d="M70 92 q-14 -30 4 -50 q12 -16 0 -34" stroke="#2b8a3e" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M96 92 q10 -36 -6 -58 q-8 -14 8 -28" stroke="#37b24d" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M120 92 q-6 -26 10 -44 q10 -12 2 -30" stroke="#2f9e44" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M140 92 q8 -20 -4 -36" stroke="#40c057" stroke-width="6" fill="none" stroke-linecap="round"/>`) },
+  { n: 'ein alter Schuh', tg: 'Der Haken steckt im Schuh fest – zuerst die Schnur entwirren!', t: 'Der hat wohl schon bessere Tage gesehen.', svg: BOOT },
+  { n: 'eine stinkende Socke', tg: 'Die Angel hat sich in der stinkenden Socke verheddert!', t: 'Puuuh! Wer hat die denn hier verloren? 🤢', svg: SV(`<path d="M80 10 h34 v50 q0 8 8 10 l26 8 q14 5 8 18 q-4 8 -18 4 l-50 -14 q-10 -3 -10 -14z" fill="#e9ecef" stroke="#868e96" stroke-width="3"/><path d="M80 10 h34 v12 h-34z" fill="#fa5252"/><path d="M80 26 h34 v6 h-34z" fill="#fa5252"/><path d="M140 72 q10 4 12 12 q-6 6 -16 2z" fill="#c9b27a" opacity=".7"/><path d="M60 30 q-8 -10 0 -20 M48 40 q-8 -10 0 -20 M60 56 q-8 -10 0 -20" stroke="#82c91e" stroke-width="3" fill="none" stroke-linecap="round"/>`) },
+  { n: 'eine leere PET-Flasche', tg: 'Die Schnur hat sich um die Flasche gewickelt!', t: 'Gehört ins Recycling – nicht in den See! ♻️', svg: SV(`<g transform="rotate(-15 100 50)"><rect x="40" y="36" width="100" height="30" rx="14" fill="#a5d8ff" fill-opacity=".55" stroke="#4dabf7" stroke-width="3"/><path d="M140 42 q12 0 16 6 v6 q-4 6 -16 6z" fill="#a5d8ff" fill-opacity=".55" stroke="#4dabf7" stroke-width="3"/><rect x="156" y="44" width="12" height="14" rx="2" fill="#1c7ed6"/><rect x="66" y="38" width="40" height="26" fill="#40c057" opacity=".85"/><path d="M50 44 v14" stroke="#fff" stroke-width="3" opacity=".7"/></g>`) },
+  { n: 'eine rostige Büchse', tg: 'Der Haken klemmt in der rostigen Büchse fest!', t: 'Immerhin: Der See ist jetzt ein bisschen sauberer.', svg: SV(`<rect x="70" y="18" width="60" height="70" rx="6" fill="#adb5bd" stroke="#495057" stroke-width="3"/><ellipse cx="100" cy="18" rx="30" ry="7" fill="#ced4da" stroke="#495057" stroke-width="3"/><rect x="70" y="40" width="60" height="26" fill="#e8590c" opacity=".75"/><circle cx="82" cy="78" r="6" fill="#a0522d" opacity=".7"/><circle cx="118" cy="30" r="5" fill="#a0522d" opacity=".7"/><circle cx="110" cy="82" r="4" fill="#a0522d" opacity=".7"/>`) },
+  { n: 'ein Gummientchen', tg: 'Das Entchen hat sich in der Schnur verfangen!', t: 'Quietsch! Leider kein Fisch. 🦆', svg: SV(`<ellipse cx="96" cy="66" rx="46" ry="24" fill="#ffd43b" stroke="#f59f00" stroke-width="3"/><circle cx="126" cy="36" r="20" fill="#ffd43b" stroke="#f59f00" stroke-width="3"/><path d="M144 38 q16 0 18 6 q-8 6 -20 2z" fill="#fd7e14"/><circle cx="130" cy="30" r="3.5" fill="#212529"/><path d="M70 58 q14 10 30 0" stroke="#f59f00" stroke-width="3" fill="none"/>`) },
+  { n: 'ein Büschel Seegras', tg: 'Die Angel hat sich im Seegras verheddert!', t: 'Glitschig, grün und null Kilo.', svg: SV(`<path d="M70 92 q-14 -30 4 -50 q12 -16 0 -34" stroke="#2b8a3e" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M96 92 q10 -36 -6 -58 q-8 -14 8 -28" stroke="#37b24d" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M120 92 q-6 -26 10 -44 q10 -12 2 -30" stroke="#2f9e44" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M140 92 q8 -20 -4 -36" stroke="#40c057" stroke-width="6" fill="none" stroke-linecap="round"/>`) },
 ];
 function lakeSVG(state) {
   return `<svg viewBox="0 0 800 300" xmlns="http://www.w3.org/2000/svg">
@@ -264,7 +266,8 @@ function mathTask(ops, lv) {
 
 
 /* ---------- Fragen-Einstellungen (Lehrperson und alleine) ---------- */
-const CFG0 = { src: 'set', topics: null, ops: ['+', '−', '·', ':'], lv: 1, mins: 3, board: 'live' };
+const CFG0 = { src: 'set', topics: null, ops: ['+', '−', '·', ':'], lv: 1, mins: 3, board: 'live', cool: 4 };
+const READ_LOCK = 4; // s: so lange sind die Antworten bei jeder Frage ausgegraut (gegen blindes Drücken)
 let CFG = null;
 function loadCfg() { CFG = Object.assign({}, CFG0, local('angeln-cfg') || {}); if (!CFG.topics || !CFG.topics.every(t => SET.topics[t])) CFG.topics = Object.keys(SET.topics); }
 function questionCard(re) {
@@ -280,7 +283,9 @@ function questionCard(re) {
       h('p', { class: nCards >= 4 ? 'muted' : 'err' }, nCards + ' Fragen' + (nCards < 4 ? ' – wähle mehr Themen.' : ''))]
       : [h('div', { class: 'ops' }, [['+', 'Plus'], ['−', 'Minus'], ['·', 'Mal'], [':', 'Geteilt']].map(([o, t]) => h('label', null, h('input', { type: 'checkbox', checked: C.ops.includes(o), onchange: e => { C.ops = e.target.checked ? [...C.ops, o] : C.ops.filter(x => x !== o); re(); } }), o + ' ' + t))),
         h('div', { class: 'row', style: 'margin-top:6px' }, h('b', null, 'Stufe:'), (() => { const s = h('select', { class: 'sel' }, Object.entries(MATH_LV).map(([k, v]) => h('option', { value: k, selected: +k === C.lv }, v))); s.onchange = () => { C.lv = +s.value; local('angeln-cfg', C); }; return s; })())],
-    h('div', { class: 'row', style: 'margin-top:14px' }, h('b', null, 'Spielzeit:'), (() => { const s = h('select', { class: 'sel' }, [1, 2, 3, 4, 5, 7, 10].map(m => h('option', { value: m, selected: m === C.mins }, m + (m === 1 ? ' Minute' : ' Minuten')))); s.onchange = () => { C.mins = +s.value; local('angeln-cfg', C); }; return s; })()));
+    h('div', { class: 'row', style: 'margin-top:14px' }, h('b', null, 'Spielzeit:'), (() => { const s = h('select', { class: 'sel' }, [1, 2, 3, 4, 5, 7, 10].map(m => h('option', { value: m, selected: m === C.mins }, m + (m === 1 ? ' Minute' : ' Minuten')))); s.onchange = () => { C.mins = +s.value; local('angeln-cfg', C); }; return s; })()),
+    h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Wartezeit nach falscher Antwort:'), (() => { const s = h('select', { class: 'sel' }, [2, 4, 6, 8, 10].map(v => h('option', { value: v, selected: v === C.cool }, v + ' Sekunden'))); s.onchange = () => { C.cool = +s.value; local('angeln-cfg', C); }; return s; })()),
+    h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, 'Bei einer falschen Antwort verheddert sich die Angel und man muss kurz warten. Ausserdem sind die Antworten bei jeder Frage ' + READ_LOCK + ' Sekunden ausgegraut, damit zuerst gelesen wird.'));
 }
 const cfgOk = () => CFG.src === 'set' ? CARDS.filter(c => CFG.topics.includes(c.t) && !c.loc).length >= 4 : CFG.ops.length > 0;
 function newQ(deck) {
@@ -309,7 +314,10 @@ function scrQuestion(U, d) {
     h('p', { class: 'center', style: 'font-weight:800;font-size:20px;color:#0b7285;margin:4px 0' }, '🎣 Es zappelt! Beantworte richtig, um den Fisch an Land zu ziehen.'),
     h('div', { class: 'prompt' + (d.math ? ' math' : '') }, h('span', null, d.q + (d.math ? ' = ?' : '')),
       I && d.m ? h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }), h('span', { class: 'pmark', style: `left:${100 * d.m[0] / I.w}%;top:${100 * d.m[1] / I.h}%` })) : null),
-    h('div', { class: 'opts' }, d.opts.map((o, i) => h('button', { onclick: e => { e.currentTarget.dataset.picked = '1'; document.querySelectorAll('.opts button').forEach(b => b.disabled = true); U.onAnswer(i); } }, o))));
+    h('div', { class: 'readbar', id: 'readbar' }, h('i')),
+    h('div', { class: 'opts' }, d.opts.map((o, i) => h('button', { disabled: true, onclick: e => { e.currentTarget.dataset.picked = '1'; document.querySelectorAll('.opts button').forEach(b => b.disabled = true); U.onAnswer(i); } }, o))));
+  const opts = [...document.querySelectorAll('.opts button')]; // erst lesen, dann antworten
+  setTimeout(() => { if (opts[0] && opts[0].isConnected && !opts.some(b => b.dataset.picked)) opts.forEach(b => b.disabled = false); const rb = document.getElementById('readbar'); if (rb) rb.classList.add('done'); }, READ_LOCK * 1000);
 }
 // Fang-Animation: Fisch wird aus dem Wasser gezogen und hängt dann an der Angel
 function catchSVG(f) {
@@ -345,8 +353,13 @@ function scrCatch(U, r, again) {
     return;
   }
   const j = JUNK[Math.floor(Math.random() * JUNK.length)];
-  const card = h('div', { class: 'catch' }, svgEl(j.svg), h('div', { class: 'nm' }, 'Oh nein – nur ' + j.n + '!'), h('p', { class: 'muted', style: 'margin:4px 0' }, j.t), h('p', { class: 'muted', style: 'margin:0' }, 'Richtig wäre «' + r.right + '» gewesen. Der Fisch ist entwischt.'));
-  setTimeout(() => btn.disabled = false, 1500);
+  let left = Math.max(1, Math.round(r.cool || (CFG && CFG.cool) || 4));
+  const tl = h('p', { class: 'tangle' }, '🪢 ' + j.tg + ' Noch ' + left + ' s …');
+  const card = h('div', { class: 'catch' }, svgEl(j.svg), h('div', { class: 'nm' }, 'Oh nein – nur ' + j.n + '!'), h('p', { class: 'muted', style: 'margin:4px 0' }, 'Richtig wäre «' + r.right + '» gewesen. Der Fisch ist entwischt.'), tl);
+  btn.textContent = '🎣 Nochmals auswerfen (' + left + ')';
+  const cd = setInterval(() => { if (!btn.isConnected) return clearInterval(cd); left--;
+    if (left > 0) { btn.textContent = '🎣 Nochmals auswerfen (' + left + ')'; tl.textContent = '🪢 ' + j.tg + ' Noch ' + left + ' s …'; return; }
+    clearInterval(cd); btn.textContent = '🎣 Nochmals auswerfen'; btn.disabled = false; tl.textContent = '✅ Die Schnur ist wieder frei!'; }, 1000);
   app.append(card, h('div', { class: 'center' }, btn));
   card.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
@@ -436,9 +449,10 @@ function hostData(conn, d) {
   }
   const p = H.players.get(conn._cid); if (!p || p.conn !== conn) return;
   const G = H.game; if (H.phase !== 'game' || !G || !G.running) return;
-  if (d.t === 'cast') { p.q = newQ(p.deck); p.seq = (p.seq || 0) + 1; setTimeout(() => { if (G.running) send(p, { t: 'q', q: p.q.q, opts: p.q.opts, img: p.q.img, m: p.q.m, math: !!p.q.math, seq: p.seq }); }, 1300); }
+  if (d.t === 'cast') { p.q = newQ(p.deck); p.seq = (p.seq || 0) + 1; const seq = p.seq; setTimeout(() => { if (G.running && p.q && p.seq === seq) send(p, { t: 'q', q: p.q.q, opts: p.q.opts, img: p.q.img, m: p.q.m, math: !!p.q.math, seq }); }, Math.max(1300, (p.block || 0) - Date.now())); }
   if (d.t === 'ans' && p.q && d.seq === p.seq) {
     const ok = p.q.opts[d.i] === p.q.a, r = { t: 'res', ok, right: p.q.a }; p.q = null;
+    if (!ok) { r.cool = CFG.cool || 4; p.block = Date.now() + r.cool * 1000; }
     if (ok) { r.fish = rollFish(); p.kg = Math.round((p.kg + r.fish.kg) * 100) / 100; p.n++; p.list.push(r.fish); G.feed.unshift({ name: p.name, fish: r.fish }); G.feed.length = Math.min(G.feed.length, 7);
       if (r.fish.rar >= 6) { const m = { t: 'big', name: p.name, fish: r.fish }; players().forEach(o => o !== p && send(o, m)); bigPop(p.name, r.fish); } }
     r.kg = p.kg; r.n = p.n; send(p, r); drawBoard();
@@ -530,7 +544,7 @@ function sConnect() {
 function sOpen() {
   const c = S.peer.connect(PREFIX + S.code, { reliable: true }); S.conn = c;
   c.on('open', () => c.send({ t: 'join', app: 'fish', cid: S.cid, name: S.name }));
-  c.on('data', d => { if (c === S.conn) sData(d); });
+  c.on('data', d => { if (c === S.conn) { sWatch().got(); sData(d); } });
   c.on('close', () => { if (c === S.conn) sRetry(); });
 }
 function sRetry() {
@@ -540,11 +554,12 @@ function sRetry() {
 }
 const sLeft = () => Math.max(0, Math.round((S.end - Date.now()) / 1000));
 function sTime(left) { S.end = Date.now() + left * 1000; clearInterval(S.tick); S.tick = setInterval(() => { const c = document.getElementById('uclock'); if (c) c.textContent = fmt(sLeft()); }, 250); }
+const sWatch = () => S.watch || (S.watch = replyWatch(() => { const c = S.conn; if (c && c.open) c.send({ t: 'join', app: 'fish', cid: S.cid, name: S.name }); }));
 function sData(d) {
   if (!d || typeof d !== 'object') return;
   const U = S.U || (S.U = { name: S.name, kg: 0, n: 0,
-    onCast: () => { S.conn && S.conn.open && S.conn.send({ t: 'cast' }); scrCasting(S.U); },
-    onAnswer: i => { S.conn && S.conn.open && S.conn.send({ t: 'ans', i, seq: S.seq }); } });
+    onCast: () => { S.conn && S.conn.open && S.conn.send({ t: 'cast' }); sWatch().arm(); scrCasting(S.U); },
+    onAnswer: i => { S.conn && S.conn.open && S.conn.send({ t: 'ans', i, seq: S.seq }); sWatch().arm(); } });
   switch (d.t) {
     case 'go': if (typeof d.url === 'string' && /^[a-z-]+\.html\?/.test(d.url)) { S.gone = true; try { S.peer && S.peer.destroy(); } catch (e) { } location.href = d.url; } return; // Spielwechsel der Lehrperson
     case 'hello': S.joined = true; S.name = U.name = d.name; break;

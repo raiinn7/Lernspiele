@@ -736,7 +736,7 @@ function clientConnect() {
 function openConn() {
   const c = C.peer.connect(PREFIX + C.code, { reliable: true }); C.conn = c;
   c.on('open', () => { C.tries = 0; c.send({ t: 'join', cid: C.cid, name: C.name }); });
-  c.on('data', d => { if (c === C.conn) clientData(d); });
+  c.on('data', d => { if (c === C.conn) { cWatch().got(); clientData(d); } });
   c.on('close', () => { if (c === C.conn && !C.kicked) retryLater(); });
   c.on('error', () => { if (c === C.conn && !C.kicked) retryLater(); });
 }
@@ -751,6 +751,7 @@ function retryLater() {
     clientConnect();
   }, 2500);
 }
+const cWatch = () => C.watch || (C.watch = replyWatch(() => { const c = C.conn; if (c && c.open) c.send({ t: 'join', cid: C.cid, name: C.name }); }));
 function clientData(d) {
   if (!d || typeof d !== 'object') return;
   clearInterval(C.kTimer);
@@ -785,14 +786,14 @@ function clientRace(d) {
   const locked = d.lockMs > 0;
   const btns = d.terms.map(t => h('button', { class: 'term', disabled: locked, onclick: () => {
     btns.forEach(b => b.disabled = true);
-    if (C.conn && C.conn.open) C.conn.send({ t: 'pick', a: t.id, seq: d.seq });
+    if (C.conn && C.conn.open) { C.conn.send({ t: 'pick', a: t.id, seq: d.seq }); cWatch().arm(); }
     setTimeout(() => { if (C.last === d) btns.forEach(b => b.disabled = false); }, 3000); // falls keine Antwort kommt
   } }, t.a));
   C.last = d;
   const pc = d.pc || { q: d.prompt }, loc = pc.loc;
   const box = promptBox('prompt', pc, loc ? (pc.names || []).map(n => ({ n, on: () => {
     box.querySelectorAll('.ppt').forEach(b => b.disabled = true);
-    if (C.conn && C.conn.open) C.conn.send({ t: 'pick', p: n, seq: d.seq });
+    if (C.conn && C.conn.open) { C.conn.send({ t: 'pick', p: n, seq: d.seq }); cWatch().arm(); }
     setTimeout(() => { if (C.last === d) box.querySelectorAll('.ppt').forEach(b => b.disabled = false); }, 3000);
   } })) : null);
   if (loc && locked) box.querySelectorAll('.ppt').forEach(b => b.disabled = true);

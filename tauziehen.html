@@ -445,10 +445,12 @@ function sConnect() {
     S.peer.on('error', e => { if (e.type === 'peer-unavailable' && !S.joined) { S.gone = true; return sStatus('🤷', 'Kein Spiel mit diesem Code gefunden.', 'Geh zurück und gib den Code nochmals ein.'); } sRetry(); });
   } else if (S.peer.open) sOpen();
 }
+const sWatch = () => S.watch || (S.watch = replyWatch(() => { const c = S.conn; if (c && c.open) c.send({ t: 'join', app: 'tz', cid: S.cid, name: S.name }); }));
 function sOpen() {
+  sWatch();
   const c = S.peer.connect(PREFIX + S.code, { reliable: true }); S.conn = c;
   c.on('open', () => c.send({ t: 'join', app: 'tz', cid: S.cid, name: S.name }));
-  c.on('data', d => { if (c === S.conn) sData(d); });
+  c.on('data', d => { if (c === S.conn) { S.watch.got(); sData(d); } });
   c.on('close', () => { if (c === S.conn) sRetry(); });
 }
 function sRetry() {
@@ -490,7 +492,7 @@ function sQuestion(d) {
   sTeam(d); S.pos = d.pos;
   const I = d.img && window.IMGS && IMGS[d.img];
   const opts = h('div', { class: 'opts' }, d.opts.map((o, i) => h('button', {
-    onclick: e => { e.currentTarget.dataset.picked = '1'; document.querySelectorAll('.opts button').forEach(b => b.disabled = true); S.conn && S.conn.open && S.conn.send({ t: 'ans', i, seq: d.seq }); }
+    onclick: e => { e.currentTarget.dataset.picked = '1'; document.querySelectorAll('.opts button').forEach(b => b.disabled = true); S.conn && S.conn.open && S.conn.send({ t: 'ans', i, seq: d.seq }); sWatch().arm(); }
   }, o)));
   show(h('div', { class: 'shead ' + S.side }, figIcon(S.fig, S.side === 'R'), S.team, h('span', { style: 'margin-left:auto;font-size:15px;font-weight:600' }, S.name)),
     mini(), h('div', { style: 'display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px' }, h('span', null, '◀ Team links'), h('span', null, '🟨 Mitte = unentschieden bei Zeitende'), h('span', null, 'Team rechts ▶')),

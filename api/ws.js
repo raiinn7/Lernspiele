@@ -25,16 +25,33 @@ if (RURL) {
   sub.on('message', (ch, raw) => {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (m.i === INST) return;
-    const ws = local.get(ch.slice(3)); if (ws) out(ws, m.o);
+    const ws = local.get(ch.slice(3)); if (ws && ws.readyState === 1) out(ws, m.o); else keep(ch.slice(3), m.o);
   });
 }
 
 const local = new Map(); // id -> ws (nur diese Instanz)
 function out(ws, o) { if (ws.readyState === 1) { try { ws.send(typeof o === 'string' ? o : JSON.stringify(o)); } catch (e) { } } }
+// Briefkasten: Ist der Empfänger gerade nicht verbunden (z. B. kurz am Neuverbinden, weil Vercel
+// die Verbindung nach einigen Minuten schliesst), wird die Nachricht 30 s aufbewahrt und beim
+// Wiederverbinden nachgeliefert. Sonst gehen Antworten verloren und die Seite «friert ein».
+const KEEP_MS = 30000, KEEP_MAX = 300;
+const box = new Map(); // ohne Redis: id -> [{t, o}]
+const rOk = () => pub && pub.status === 'ready';
+function keep(to, o) {
+  if (rOk()) { const k = 'qlq:' + to; pub.multi().rpush(k, JSON.stringify(o)).ltrim(k, -KEEP_MAX, -1).pexpire(k, KEEP_MS).exec().catch(() => { }); return; }
+  const a = box.get(to) || []; a.push({ t: Date.now(), o }); if (a.length > KEEP_MAX) a.shift(); box.set(to, a);
+}
+async function deliverKept(id, ws) {
+  if (rOk()) {
+    try { const k = 'qlq:' + id; const r = await pub.multi().lrange(k, 0, -1).del(k).exec(); (r[0][1] || []).forEach(raw => out(ws, raw)); } catch (e) { }
+  }
+  const a = box.get(id); box.delete(id); if (a) a.filter(x => Date.now() - x.t < KEEP_MS).forEach(x => out(ws, x.o));
+}
 function route(to, o) {
   const ws = local.get(to);
-  if (ws) return out(ws, o);
-  if (pub) pub.publish('ql:' + to, JSON.stringify({ i: INST, o })).catch(() => { });
+  if (ws && ws.readyState === 1) return out(ws, o);
+  if (!rOk()) return keep(to, o); // ohne (funktionierendes) Redis: Briefkasten auf dieser Instanz
+  pub.publish('ql:' + to, JSON.stringify({ i: INST, o })).then(n => { if (!n) keep(to, o); }).catch(() => keep(to, o));
 }
 
 const server = http.createServer((req, res) => {
@@ -52,7 +69,8 @@ wss.on('connection', (ws, req) => {
   const old = local.get(id);
   if (old && old !== ws) { old._replaced = true; try { old.close(4000, 'replaced'); } catch (e) { } }
   local.set(id, ws);
-  if (sub && !old) sub.subscribe('ql:' + id).catch(() => { });
+  const subbed = sub && !old ? Promise.race([sub.subscribe('ql:' + id).catch(() => { }), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
+  subbed.then(() => deliverKept(id, ws));
   ws._contacts = new Set();
   let n = 0, t0 = Date.now();
   ws.on('message', raw => {

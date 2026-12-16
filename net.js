@@ -78,6 +78,14 @@ class WsPeer {
     this.destroyed = true; this.open = false; clearInterval(this._ping); try { this.ws && this.ws.close(1000); } catch (e) { }
   }
 }
+/* Sicherung gegen «Einfrieren»: Nach einer Antwort muss die Spielleitung innert 4 s etwas schicken.
+   Kommt nichts (Nachricht unterwegs verloren), meldet sich die Seite neu an – die Spielleitung
+   schickt dann den aktuellen Stand (z. B. die Frage) nochmals. */
+function replyWatch(rejoin, ms) {
+  let t = null, n = 0; ms = ms || 4000;
+  const fire = () => { t = null; try { rejoin(); } catch (e) { } if (++n < 6) t = setTimeout(fire, ms); };
+  return { arm() { clearTimeout(t); n = 0; t = setTimeout(fire, ms); }, got() { clearTimeout(t); t = null; n = 0; }, stop() { clearTimeout(t); t = null; } };
+}
 function makePeer(id) { return NET.kind === 'ws' ? new WsPeer(id) : new Peer(id, peerOpts()); }
 const netReady = () => !!EMBED || NET.kind === 'ws' || typeof Peer !== 'undefined';
 
