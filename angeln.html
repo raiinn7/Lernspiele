@@ -85,7 +85,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .dsum{margin:4px 0 10px;font-weight:700;color:#0b7285}.drow{display:flex;gap:10px;align-items:stretch;margin:8px 0}.drow>.tier{align-self:center}
 .dcard{flex:1;display:grid;grid-template-columns:96px 1fr;grid-template-rows:auto auto auto auto;column-gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:#f8fafb}
 .dpic{grid-row:1/5}.dpic svg{width:96px;height:48px}.dcard.unk .dpic svg{filter:brightness(0);opacity:.18}.dcard.unk .dnm{color:#adb5bd}
-.dnm{font-weight:800}.dcnt{font-size:14px;font-weight:700}.drec{font-size:13px;color:#495057;display:flex;gap:10px}.dcr{display:flex;gap:3px}.dc{opacity:.15;filter:grayscale(1)}.dc.on{opacity:1;filter:none}
+.dnm{font-weight:800}.dcnt{font-size:14px;font-weight:700}.drec{font-size:14px;color:#495057;display:flex;gap:12px;align-items:center}.drc{display:inline-flex;align-items:center;gap:3px}
 .dleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;align-items:center}.dleg span{display:inline-flex;align-items:center;gap:3px}
 .crownmsg{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;margin-top:6px}.newmsg{font-weight:800;color:#0b7285;margin-top:4px}
 @media (max-width:640px){.drow{flex-wrap:wrap}.dcard{flex-basis:100%}}
@@ -125,7 +125,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V10';
+const VERSION = 'V11';
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -246,6 +246,11 @@ function logCatch(f) { // gibt zurück, was neu ist (erster Fang, Rekord, Krone)
   e.n++; e.max = Math.max(e.max, f.kg); e.min = e.n === 1 ? f.kg : Math.min(e.min, f.kg); if (f.crown) { info.newCrown = !e.cr[f.crown]; e.cr[f.crown] = (e.cr[f.crown] || 0) + 1; }
   L[f.k] = e; local(LOGKEY, L); return info;
 }
+function recSpan(e, big) { // Rekord mit Pfeil oder – falls dieser Fang eine Krone hatte – mit der Krone
+  const cr = e.cr || {}, c = big ? (cr.gG ? 'gG' : cr.sG ? 'sG' : '') : (cr.gK ? 'gK' : cr.sK ? 'sK' : '');
+  return h('span', { class: 'drc', title: c ? CROWNS[c][0] + ' (' + CROWNS[c][1] + ')' : (big ? 'grösster Fang' : 'kleinster Fang') },
+    c ? h('span', { html: crownSVG(c, big ? 22 : 15) }) : (big ? '⬆️' : '⬇️'), ' ' + fmtKg(big ? e.max : e.min));
+}
 function diaryBtn() { if (document.getElementById('diaryBtn')) return; document.body.append(h('button', { id: 'diaryBtn', class: 'diarybtn', onclick: () => diary() }, '📖 Fangtagebuch')); }
 function diary(reg) {
   reg = reg || (REGIONS[REGION] ? REGION : 'bodensee'); document.querySelectorAll('.dov').forEach(e => e.remove());
@@ -253,14 +258,13 @@ function diary(reg) {
   const close = () => { ov.remove(); document.removeEventListener('keydown', esc); }, esc = e => { if (e.key === 'Escape') close(); };
   const card = f => { const e = L[f.k]; return h('div', { class: 'dcard' + (e ? '' : ' unk') }, h('div', { class: 'dpic', html: fishSVG(f.k) }),
     h('div', { class: 'dnm' }, e ? f.n : '???'), e ? h('div', { class: 'dcnt' }, '× ' + e.n) : h('div', { class: 'dcnt muted' }, 'noch nicht gefangen'),
-    e ? h('div', { class: 'drec' }, h('span', null, '⬆️ ' + fmtKg(e.max)), h('span', null, '⬇️ ' + fmtKg(e.min))) : null,
-    h('div', { class: 'dcr' }, ['gK', 'sK', 'sG', 'gG'].map(c => h('span', { class: 'dc' + ((e && e.cr && e.cr[c]) ? ' on' : ''), title: CROWNS[c][0] + ' (' + CROWNS[c][1] + ')' + (e && e.cr && e.cr[c] ? ' × ' + e.cr[c] : ''), html: crownSVG(c, 20) })))); };
+    e ? h('div', { class: 'drec' }, recSpan(e, true), recSpan(e, false)) : null); };
   const ov = h('div', { class: 'dov', onclick: e => { if (e.target === ov) close(); } }, h('div', { class: 'dbox' },
     h('div', { class: 'dhead' }, h('h2', null, '📖 Fangtagebuch'), h('button', { class: 'dx', onclick: close }, '✕')),
     h('div', { class: 'dtabs' }, Object.entries(REGIONS).map(([k, r]) => h('button', { class: k === reg ? 'on' : '', onclick: () => diary(k) }, r.ic + ' ' + r.name))),
     h('p', { class: 'dsum' }, `Entdeckt: ${got.length} / ${R.fish.length} Arten · ${got.reduce((a, f) => a + L[f.k].n, 0)} Fänge · ${nC} Kronen`),
     [7, 6, 5, 4, 3, 2, 1, 0].map(t => h('div', { class: 'drow' }, h('span', { class: 'tier', style: 'background:' + TIER_COL[t] }, TIERS[t]), R.fish.filter(f => f.rar === t).map(card))),
-    h('div', { class: 'dleg' }, ['gG', 'sG', 'sK', 'gK'].map(c => h('span', null, h('span', { html: crownSVG(c, 18) }), ' ' + CROWNS[c][0] + ': ' + CROWNS[c][1])),
+    h('div', { class: 'dleg' }, ['gG', 'sG', 'sK', 'gK'].map(c => h('span', null, h('span', { html: crownSVG(c, CROWNS[c][3] ? 14 : 20) }), ' ' + CROWNS[c][0] + ': ' + CROWNS[c][1])),
       h('div', { class: 'muted', style: 'width:100%;font-size:13px' }, 'Kronen gibt es für extrem grosse oder extrem kleine Fänge. Dein Fangtagebuch wird auf diesem Gerät gespeichert.'))));
   document.addEventListener('keydown', esc); document.body.append(ov);
 }
