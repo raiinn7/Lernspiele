@@ -26,8 +26,12 @@ class WsConn {
   send(data) { if (!this.closed) this._p._raw(this.other, { m: data }); }
   close() { if (this.closed) return; this._p._raw(this.other, { c: 'close' }); this._end(); }
   _end() { if (this.closed) return; this.closed = true; this.open = false; clearTimeout(this._bye); clearTimeout(this._ack); this._p.conns.delete(this.other); this.emit('close'); }
-  _hi() { // Anfrage an die Gegenseite; ohne Antwort gilt das Spiel als nicht gefunden
+  _hi(again) { // Anfrage an die Gegenseite; ohne Antwort gilt das Spiel als nicht gefunden
     this._p._raw(this.other, { c: 'hi' }); clearTimeout(this._ack);
+    if (again) { // Nach einer Neuverbindung: Die Spielleitung verbindet sich evtl. gerade selbst neu → geduldig nachfragen statt abbrechen
+      let n = 0; const re = () => { if (this.closed || this._acked) return; if (++n > 10) return this._end(); this._p._raw(this.other, { c: 'hi' }); this._ack = setTimeout(re, 3000); };
+      this._acked = false; this._ack = setTimeout(re, 3000); return;
+    }
     this._ack = setTimeout(() => { if (this.open || this.closed) return; this.closed = true; this._p.conns.delete(this.other); this._p.emit('error', { type: 'peer-unavailable' }); }, 6000);
   }
 }
@@ -45,7 +49,7 @@ class WsPeer {
       this.q.splice(0).forEach(s => ws.send(s));
       clearInterval(this._ping); this._ping = setInterval(() => { if (ws.readyState === 1) ws.send('{"p":1}'); }, 25000);
       if (first) this.emit('open', this.id);
-      else this.conns.forEach(c => c.out ? c._hi() : this._raw(c.other, { c: 'back' })); // nach Neuverbindung wieder anmelden
+      else this.conns.forEach(c => c.out ? c._hi(true) : this._raw(c.other, { c: 'back' })); // nach Neuverbindung wieder anmelden
     };
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m && m.from) this._in(m); };
     ws.onclose = ev => { clearInterval(this._ping); if (this.ws !== ws || this.destroyed) return; if (!opened) this.fails++; this._lost(); };
@@ -66,8 +70,8 @@ class WsPeer {
       this._raw(from, { c: 'ack' });
       if (!c.open) { c.open = true; c.emit('open'); }
     } else if (d.c === 'ack') {
-      if (c && !c.closed) { clearTimeout(c._ack); c.open = true; c.emit('open'); } // auch nach Neuverbindung: App meldet sich neu an
-    } else if (d.c === 'back') { if (c && c.out) c._hi(); }
+      if (c && !c.closed) { clearTimeout(c._ack); c._acked = true; c.open = true; c.emit('open'); } // auch nach Neuverbindung: App meldet sich neu an
+    } else if (d.c === 'back') { if (c && c.out) c._hi(true); }
     else if (d.c === 'close') { if (c) c._end(); }
     else if ('m' in d) { if (c && c.open) c.emit('data', d.m); else if (!c) this._raw(from, { c: 'close' }); }
   }
