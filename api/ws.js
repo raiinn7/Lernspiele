@@ -57,7 +57,7 @@ wss.on('connection', (ws, req) => {
   let n = 0, t0 = Date.now();
   ws.on('message', raw => {
     if (Date.now() - t0 > 1000) { t0 = Date.now(); n = 0; }
-    if (++n > 60) return; // Bremse gegen Fluten
+    if (++n > 2000) return; // Bremse nur gegen echtes Fluten (die Spielleitung schickt bei 25 SuS gut 100 Nachrichten pro Sekunde)
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (!m || m.p) return; // Ping
     if (typeof m.to !== 'string' || !ID_RE.test(m.to)) return;
