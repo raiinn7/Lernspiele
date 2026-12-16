@@ -113,7 +113,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V8';
+const VERSION = 'V9';
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -172,7 +172,7 @@ const REGIONS = { // pro Stufe genau 2 Arten
     F('doktor', 'Doktorfisch', 'einen Doktorfisch', 12, 0.3, 1, 1, '#ced4da', '#f59f00', { deep: true, lines: '#1c7ed6' }),
     F('kaiser', 'Kaiserfisch', 'einen Kaiserfisch', 8.5, 0.4, 1.5, 2, '#1c7ed6', '#ffd43b', { deep: true, lines: '#ffd43b' }),
     F('kugel', 'Kugelfisch', 'einen Kugelfisch', 8.5, 0.5, 3, 2, '#e9d8a6', '#c9b37a', { puffer: true, spots: true }),
-    F('feuer', 'Rotfeuerfisch', 'einen Rotfeuerfisch', 6.5, 0.3, 1.2, 3, '#fa5252', '#e03131', { bands: '#fff', spines: true }),
+    F('feuer', 'Rotfeuerfisch', 'einen Rotfeuerfisch', 6.5, 0.3, 1.2, 3, '#a61e1e', '#fff4e6', { art: 'feuer' }),
     F('oktopus', 'Oktopus', 'einen Oktopus', 6.5, 1, 6, 3, '#e8590c', '#ffa94d', { art: 'oktopus' }),
     F('muraene', 'Riesenmuräne', 'eine Riesenmuräne', 4.5, 5, 30, 4, '#8a8f3c', '#3d4a1c', { art: 'muraene' }),
     F('blaupunkt', 'Blaupunktrochen', 'einen Blaupunktrochen', 4.5, 0.5, 5, 4, '#c9a46c', '#8a6d3b', { ray: true, dot: '#1c7ed6', small: true }),
@@ -254,6 +254,18 @@ const ART = { // andere Wassertiere (viewBox 0 0 200 100)
   natter: f => `<path d="M20 60 q20 -30 40 0 t40 0 t40 0 q14 -24 30 -10" stroke="${f.col}" stroke-width="14" fill="none" stroke-linecap="round"/><ellipse cx="178" cy="46" rx="16" ry="10" fill="${f.col}" stroke="#2b3324" stroke-width="2"/><path d="M162 42 q4 8 0 14" stroke="${f.fin}" stroke-width="6" fill="none"/><circle cx="184" cy="42" r="2.6" fill="#111"/><path d="M194 48 l6 -2 M194 48 l6 3" stroke="#e03131" stroke-width="1.6"/>`,
   biber: f => `<ellipse cx="28" cy="62" rx="26" ry="10" fill="${f.fin}" transform="rotate(-12 28 62)"/><path d="M30 60 l40 0" stroke="${f.fin}" stroke-width="8"/><ellipse cx="96" cy="56" rx="48" ry="28" fill="${f.col}" stroke="#3d2a1c" stroke-width="2"/><circle cx="148" cy="46" r="20" fill="${f.col}" stroke="#3d2a1c" stroke-width="2"/>
     <circle cx="140" cy="28" r="5" fill="${f.col}" stroke="#3d2a1c" stroke-width="2"/><circle cx="154" cy="40" r="3.2" fill="#111"/><ellipse cx="166" cy="48" rx="4" ry="3" fill="#111"/><rect x="156" y="56" width="8" height="9" rx="1" fill="#fff3bf" stroke="#3d2a1c" stroke-width="1.2"/><path d="M80 80 v8 M114 80 v8" stroke="#3d2a1c" stroke-width="6" stroke-linecap="round"/>`,
+  feuer: f => { // Rotfeuerfisch: rotbraun mit feinen weissen Querstreifen, lange gestreifte Rückenstacheln, grosse Fächer-Brustflossen
+    const cid = 'lf' + (++SVGID); let st = '', sp = '', fan = '', mem = [];
+    for (let i = 0; i < 12; i++) st += `<path d="M${56 + i * 9} 24 q-6 28 0 56" stroke="${f.fin}" stroke-width="2.6" fill="none"/>`;
+    for (let i = 0; i < 12; i++) { const x = 66 + i * 7, l = 32 - Math.abs(i - 3) * 2.2, dx = -5 + i * 0.3; sp += `<path d="M${x} 36 l${dx} ${-l}" stroke="${f.col}" stroke-width="2.4" stroke-linecap="round"/><path d="M${x + dx * .35} ${36 - l * .35} l${dx * .12} ${-l * .12} M${x + dx * .7} ${36 - l * .7} l${dx * .12} ${-l * .12}" stroke="${f.fin}" stroke-width="2.6"/>`; }
+    for (let i = 0; i <= 8; i++) { const a = (100 + i * 11) * Math.PI / 180, L = 36 + (i % 2) * 4, x2 = 98 + Math.cos(a) * L * 1.5, y2 = 60 + Math.sin(a) * L; mem.push(x2.toFixed(1) + ' ' + y2.toFixed(1)); fan += `<path d="M98 60 L${x2} ${y2}" stroke="${f.col}" stroke-width="2.6" stroke-dasharray="5 3" stroke-linecap="round"/>`; }
+    return `<path d="M98 60 L${mem.join(' L')}Z" fill="#ffd8a8" opacity=".7"/>${fan}${sp}
+    <path d="M46 52 L20 36 Q28 52 20 68Z" fill="#ffe8cc" stroke="${f.col}" stroke-width="2"/><path d="M26 42 v20 M34 45 v14" stroke="${f.col}" stroke-width="2"/>
+    <clipPath id="${cid}"><path d="M46 52 Q62 28 110 30 Q158 34 172 52 Q158 70 110 74 Q62 76 46 52Z"/></clipPath>
+    <path d="M46 52 Q62 28 110 30 Q158 34 172 52 Q158 70 110 74 Q62 76 46 52Z" fill="${f.col}"/><g clip-path="url(#${cid})">${st}<path d="M60 66 Q110 82 168 58 L168 80 L60 80Z" fill="#fff" opacity=".35"/></g>
+    <path d="M46 52 Q62 28 110 30 Q158 34 172 52 Q158 70 110 74 Q62 76 46 52Z" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="2"/>
+    <path d="M148 35 q2 -12 -4 -18 M155 37 q8 -9 7 -18" stroke="${f.col}" stroke-width="2" fill="none"/>
+    <circle cx="152" cy="45" r="6.5" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="153.5" cy="45" r="3.2" fill="#222"/><path d="M172 54 q-7 4 -13 1" stroke="#222" stroke-width="2" fill="none"/>`; },
   muraene: f => `<path d="M10 60 Q40 40 70 58 T130 54 Q150 50 160 46" stroke="${f.col}" stroke-width="24" fill="none" stroke-linecap="round"/>${[30, 52, 74, 96, 118, 140].map((x, i) => `<circle cx="${x}" cy="${54 + (i % 2) * 6}" r="3" fill="${f.fin}" opacity=".6"/>`).join('')}
     <path d="M150 36 Q178 30 190 42 Q186 50 168 50 Q186 54 188 58 Q170 64 150 58Z" fill="${f.col}" stroke="${f.fin}" stroke-width="2"/><path d="M166 50 l3 4 l3 -4 l3 4 l3 -4" stroke="#fff" stroke-width="1.6" fill="none"/><circle cx="172" cy="40" r="3" fill="#111"/>`,
   seeigel: f => { let sp = ''; for (let a = 0; a < 360; a += 15) { const r = a * Math.PI / 180; sp += `<path d="M${100 + Math.cos(r) * 22} ${52 + Math.sin(r) * 22} L${100 + Math.cos(r) * 46} ${52 + Math.sin(r) * 46}" stroke="${f.col}" stroke-width="2.5" stroke-linecap="round"/>`; } return sp + `<circle cx="100" cy="52" r="24" fill="${f.col}"/><circle cx="100" cy="52" r="5" fill="${f.fin}"/>`; },
