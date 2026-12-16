@@ -122,7 +122,7 @@ function setup() {
     h('h1', null, 'Memory'),
     h('p', { class: 'sub' }, 'Finde die Paare: Zu jedem Begriff gehört die passende Erklärung.'),
     h('div', { class: 'card' },
-      h('label', { style: 'display:block;margin-bottom:12px' }, h('b', null, 'Fragensatz: '), setSel),
+      window.fragenPicker({ current: O.set.id, math: false, onPick: id => { useSet(id); setup(); } }),
       h('h2', null, 'Themen'), tops,
       n < O.pairs && n >= 3 ? h('p', { class: 'muted' }, 'Mit diesen Themen gibt es nur ' + n + ' Paare.') : null,
       n < 3 ? h('p', { class: 'err' }, 'Wähle mehr Themen aus.') : null,

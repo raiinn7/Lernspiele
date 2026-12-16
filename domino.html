@@ -126,7 +126,7 @@ function setup() {
     h('h1', null, '🁫 Domino'),
     h('p', { class: 'sub' }, 'Baue die Domino-Schlange: Lies die offene Frage und lege den Stein an, der links die passende Antwort hat. Auf seiner rechten Seite steht dann die nächste Frage – bis zum Ziel.'),
     h('div', { class: 'card' },
-      h('label', { style: 'display:block;margin-bottom:12px' }, h('b', null, 'Fragensatz: '), setSel),
+      window.fragenPicker({ current: O.set.id, math: false, onPick: id => { useSet(id); setup(); } }),
       h('h2', null, 'Themen'), tops,
       n < O.n && n >= 4 ? h('p', { class: 'muted' }, 'Mit diesen Themen gibt es nur ' + n + ' Steine.') : null,
       n < 4 ? h('p', { class: 'err' }, 'Wähle mehr Themen aus.') : null,

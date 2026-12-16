@@ -142,7 +142,7 @@ button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:di
 <script>window.Peer || document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script>
 'use strict';
-const VERSION = 'V19';
+const VERSION = 'V20';
 const KICK_WAIT = 5000; // ms, bis entfernte SuS wieder beitreten dürfen
 // Lehrperson = Seite unter /lehrer/ geöffnet (passwortgeschützt). Nur dann gibt es «Spiel leiten».
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
@@ -158,9 +158,7 @@ function useSet(id) {
   if (typeof SOLO !== 'undefined') SOLO.topics = new Set(Object.keys(TOPICS));
 }
 function setPicker(onChange) {
-  const s = h('select', { class: 'sel', style: 'max-width:100%' }, (window.SETS || []).map(x => h('option', { value: x.id, selected: x === SET }, x.title)));
-  s.addEventListener('change', () => { useSet(s.value); onChange && onChange(); });
-  return h('label', { style: 'display:block;margin-bottom:12px' }, h('b', null, 'Fragensatz: '), s);
+  return window.fragenPicker({ current: SET.id, math: false, onPick: id => { useSet(id); onChange && onChange(); } });
 }
 const TEAMS = [['Fuchs', '🦊', '#d9661f'], ['Eule', '🦉', '#7048b8'], ['Frosch', '🐸', '#2b8a3e'], ['Delfin', '🐬', '#1c6fc4'], ['Biene', '🐝', '#b98900'],
   ['Igel', '🦔', '#8d5e43'], ['Panda', '🐼', '#495057'], ['Koala', '🐨', '#4c62d6'], ['Tiger', '🐯', '#e8590c'], ['Pinguin', '🐧', '#0b7285']];

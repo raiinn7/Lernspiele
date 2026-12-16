@@ -306,8 +306,8 @@ function setup() {
     h('p', { class: 'sub' }, 'Zwei Teams ziehen am Seil: Jede richtige Antwort zieht das Seil ein Stück zum eigenen Team. Wer die Fahne über die Linie zieht oder bei Zeitende vorne liegt, gewinnt.'),
     h('div', { class: 'grid2' },
       h('div', { class: 'card' }, h('h2', null, 'Fragen'),
-        h('div', { class: 'src' }, src('set', '📚 Fragensatz'), src('math', '🧮 Mathe: Kopfrechnen')),
-        C.src === 'set' ? [h('label', { style: 'display:block;margin-bottom:10px' }, setSel),
+        window.fragenPicker({ current: C.src === 'math' ? 'math' : SET.id, math: true, onPick: id => { if (id === 'math') C.src = 'math'; else { C.src = 'set'; useSet(id); C.topics = Object.keys(SET.topics); } re(); } }),
+        C.src === 'set' ? [
           h('div', { class: 'tops' }, Object.entries(SET.topics).map(([k, v]) => h('label', null, h('input', { type: 'checkbox', checked: C.topics.includes(k), onchange: e => { C.topics = e.target.checked ? [...C.topics, k] : C.topics.filter(x => x !== k); re(); } }), v))),
           h('p', { class: nCards >= 4 ? 'muted' : 'err' }, nCards + ' Fragen' + (nCards < 4 ? ' – wähle mehr Themen.' : ''))]
           : [h('div', { class: 'ops' }, [['+', 'Plus'], ['−', 'Minus'], ['·', 'Mal'], [':', 'Geteilt']].map(([o, t]) => h('label', null, h('input', { type: 'checkbox', checked: C.ops.includes(o), onchange: e => { C.ops = e.target.checked ? [...C.ops, o] : C.ops.filter(x => x !== o); re(); } }), o + ' ' + t))),
