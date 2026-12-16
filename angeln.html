@@ -259,7 +259,7 @@ function diary(reg) {
   const card = f => { const e = L[f.k], see = e || TEACHER; return h('div', { class: 'dcard' + (see ? '' : ' unk') + (f.secret ? ' secret' : '') }, h('div', { class: 'dpic', html: !see && f.secret ? '<div class="qmark">?</div>' : fishSVG(f.k) }),
     h('div', { class: 'dtop' }, h('span', { class: 'dnm' }, see ? (f.secret ? '✨ ' : '') + f.n : '???'), h('span', { class: 'dcnt' }, TEACHER && !e ? String(f.min).replace('.', ',') + '–' + String(f.max).replace('.', ',') + ' kg' : 'Gefangen: ' + (e ? e.n : 0))),
     f.secret && (!e || TEACHER) ? h('div', { class: 'dhint' }, TEACHER ? 'Geheimfisch · ' + String(f.p).replace('.', ',') + ' % · SuS sehen nur «???» und: ' + f.hint : f.hint) : null,
-    f.secret && e && !TEACHER ? h('div', { class: 'dsolved' }, '🔓 Du hast das Mysterium gelöst!') : null,
+    f.secret && (e || TEACHER) ? h('div', { class: 'dsolved' }, '🔓 Du hast das Mysterium gelöst!') : null,
     e ? h('div', { class: 'drec' }, recSpan(e, true), recSpan(e, false)) : null); };
   const ov = h('div', { class: 'dov', onclick: e => { if (e.target === ov) close(); } }, h('div', { class: 'dbox' },
     h('div', { class: 'dhead' }, h('h2', null, '📖 Fangtagebuch'), h('button', { class: 'dx', onclick: close }, '✕')),
