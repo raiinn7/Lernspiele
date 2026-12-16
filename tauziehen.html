@@ -100,7 +100,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V7';
+const VERSION = 'V8';
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -236,8 +236,7 @@ function setup() {
         h('div', { class: 'row', style: 'margin-top:14px' }, h('b', null, 'Spielzeit:'), (() => { const s = h('select', { class: 'sel' }, [1, 2, 3, 4, 5].map(m => h('option', { value: m, selected: m === C.mins }, m + (m === 1 ? ' Minute' : ' Minuten')))); s.onchange = () => { C.mins = +s.value; save(); }; return s; })()),
         h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Wartezeit nach falscher Antwort:'), (() => { const s = h('select', { class: 'sel' }, [2, 4, 6, 8, 10].map(v => h('option', { value: v, selected: v === C.cool }, v + ' Sekunden'))); s.onchange = () => { C.cool = +s.value; save(); }; return s; })()),
         h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, 'Wer falsch antwortet, muss kurz warten. So lohnt sich blindes Raten nicht.'),
-        h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Vorsprung zum Sieg:'), (() => { const s = h('select', { class: 'sel' }, [[0, 'automatisch nach Teamgrösse'], [5, '5 richtige pro Person (kurzes Seil)'], [8, '8 richtige pro Person'], [10, '10 richtige pro Person'], [15, '15 richtige pro Person (langes Seil)']].map(([v, t]) => h('option', { value: v, selected: v === C.need }, t))); s.onchange = () => { C.need = +s.value; save(); }; return s; })()),
-        h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, 'So viele richtige Antworten muss ein Team pro Person mehr haben als das andere, damit die Fahne über die Linie geht. Automatisch: 1 gegen 1 → 10, 2er-Teams → 9, 3er → 8, 4er–5er → 7, 6er–7er → 6, ab 8er-Teams → 5. Serien (🔥) zählen mehr. Sonst gewinnt bei Zeitende, wer vorne liegt.')),
+        h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Vorsprung zum Sieg:'), (() => { const s = h('select', { class: 'sel' }, [[0, 'automatisch nach Teamgrösse'], [5, '5 richtige pro Person (kurzes Seil)'], [8, '8 richtige pro Person'], [10, '10 richtige pro Person'], [15, '15 richtige pro Person (langes Seil)']].map(([v, t]) => h('option', { value: v, selected: v === C.need }, t))); s.onchange = () => { C.need = +s.value; save(); }; return s; })())),
       h('div', { class: 'card' }, h('h2', null, 'Figuren'),
         h('p', { class: 'muted', style: 'margin:0 0 6px' }, 'Linkes Team (blau)'), figPick('L'),
         h('p', { class: 'muted', style: 'margin:14px 0 6px' }, 'Rechtes Team (orange)'), figPick('R'))),
