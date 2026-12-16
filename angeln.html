@@ -77,6 +77,18 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .code{font-size:64px;font-weight:800;letter-spacing:6px;color:var(--acc);line-height:1.1}
 .chip{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:5px 12px;font-weight:600;margin:0 6px 6px 0;border:1px solid var(--line)}
 /* Lexikon */
+.diarybtn{position:fixed;right:14px;bottom:14px;z-index:30;border:0;border-radius:999px;padding:11px 18px;background:#0b7285;color:#fff;font:700 16px "Segoe UI",system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+.dov{position:fixed;inset:0;z-index:60;background:rgba(10,25,35,.6);display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow:auto}
+.dbox{background:#fff;border-radius:18px;max-width:900px;width:100%;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.dhead{display:flex;align-items:center;justify-content:space-between}.dhead h2{margin:0}.dx{border:0;background:#f1f3f5;border-radius:999px;width:40px;height:40px;font-size:20px;cursor:pointer}
+.dtabs{display:flex;gap:8px;margin:12px 0 6px}.dtabs button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:600 15px "Segoe UI",system-ui,sans-serif;cursor:pointer}.dtabs button.on{border-color:var(--acc);background:#e3f2f4}
+.dsum{margin:4px 0 10px;font-weight:700;color:#0b7285}.drow{display:flex;gap:10px;align-items:stretch;margin:8px 0}.drow>.tier{align-self:center}
+.dcard{flex:1;display:grid;grid-template-columns:96px 1fr;grid-template-rows:auto auto auto auto;column-gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:#f8fafb}
+.dpic{grid-row:1/5}.dpic svg{width:96px;height:48px}.dcard.unk .dpic svg{filter:brightness(0);opacity:.18}.dcard.unk .dnm{color:#adb5bd}
+.dnm{font-weight:800}.dcnt{font-size:14px;font-weight:700}.drec{font-size:13px;color:#495057;display:flex;gap:10px}.dcr{display:flex;gap:3px}.dc{opacity:.15;filter:grayscale(1)}.dc.on{opacity:1;filter:none}
+.dleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;align-items:center}.dleg span{display:inline-flex;align-items:center;gap:3px}
+.crownmsg{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;margin-top:6px}.newmsg{font-weight:800;color:#0b7285;margin-top:4px}
+@media (max-width:640px){.drow{flex-wrap:wrap}.dcard{flex-basis:100%}}
 .regs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.reg{display:flex;align-items:center;gap:10px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;font:inherit;cursor:pointer;text-align:left}.reg .ric{font-size:30px}.reg b{font-size:18px;flex:1}.reg small{color:var(--muted)}.reg.on{border-color:var(--acc);background:#e3f2f4}
 .lex .lexhead{font-size:17px}.lexwrap{display:grid;grid-template-columns:1fr 260px;gap:16px;align-items:start;margin-top:10px}@media (max-width:820px){.lexwrap{grid-template-columns:1fr}}.lexwrap .lexgrid{margin-top:0}
 .chances{background:#f8fafb;border:1px solid var(--line);border-radius:12px;padding:12px}.chrow{display:flex;align-items:center;gap:8px;margin:4px 0}.chbar{flex:1;height:12px;background:#e9eef1;border-radius:6px;overflow:hidden}.chbar i{display:block;height:100%;border-radius:6px}.chp{width:58px;text-align:right;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
@@ -113,7 +125,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V9';
+const VERSION = 'V10';
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -138,7 +150,7 @@ function local(k, v) { try { if (v === undefined) return JSON.parse(localStorage
 function sess(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 const fmt = s => Math.floor(s / 60) + ':' + String(Math.max(0, s) % 60).padStart(2, '0');
 const svgEl = str => { const t = document.createElement('template'); t.innerHTML = str.trim(); return t.content.firstChild; };
-const fmtKg = kg => kg < 1 ? kg.toFixed(2).replace('.', ',') + ' kg' : kg.toFixed(1).replace('.', ',') + ' kg';
+const fmtKg = kg => kg < 0.1 ? Math.max(1, Math.round(kg * 1000)) + ' g' : kg < 1 ? kg.toFixed(2).replace('.', ',') + ' kg' : kg.toFixed(1).replace('.', ',') + ' kg';
 
 /* ---------- Fische (Glück!) ----------
    Stufen F (häufig) bis S (sehr selten). p = Wahrscheinlichkeit in %, min/max = Gewicht in kg (leichte Fische häufiger) */
@@ -217,8 +229,40 @@ function lexikon() { // immer ausgeklappt
 function rollFish() {
   let r = Math.random() * P_SUM(), f = FISH[0];
   for (const x of FISH) { if ((r -= x.p) <= 0) { f = x; break; } }
-  const kg = Math.round((f.min + (f.max - f.min) * Math.pow(Math.random(), 1.8)) * 100) / 100;
-  return { k: f.k, n: f.n, acc: f.acc, kg, rar: f.rar };
+  const t = Math.pow(Math.random(), 1.8), raw = f.min + (f.max - f.min) * t; // t: 0 = kleinstmöglich, 1 = grösstmöglich (kleine häufiger)
+  const kg = raw < 1 ? Math.round(raw * 1000) / 1000 : Math.round(raw * 100) / 100;
+  // Kronen wie bei Monster Hunter: extrem gross oder extrem klein (je ca. 1,5 % Gold, 5 % Silber)
+  const crown = t >= 0.97 ? 'gG' : t >= 0.9 ? 'sG' : t <= 0.0003 ? 'gK' : t <= 0.005 ? 'sK' : '';
+  return { k: f.k, n: f.n, acc: f.acc, kg, rar: f.rar, crown };
+}
+/* ---------- Fangtagebuch (wird auf diesem Gerät gespeichert) ---------- */
+const CROWNS = { gG: ['Gold-Krone', 'Riesenexemplar', '#f2b705', false], sG: ['Silber-Krone', 'sehr gross', '#adb5bd', false], gK: ['Mini-Gold-Krone', 'Winzling', '#f2b705', true], sK: ['Mini-Silber-Krone', 'sehr klein', '#adb5bd', true] };
+const crownSVG = (c, sz) => { const [, , col, mini] = CROWNS[c]; return `<svg viewBox="0 0 24 20" width="${sz || 22}" height="${(sz || 22) * 20 / 24}" xmlns="http://www.w3.org/2000/svg"><path d="M2 16 L3 5 L8 10 L12 2 L16 10 L21 5 L22 16 Z" fill="${col}" stroke="${col === '#f2b705' ? '#9c6f00' : '#5c636a'}" stroke-width="1.4" stroke-linejoin="round"/><rect x="2" y="15" width="20" height="3.5" rx="1" fill="${col}" stroke="${col === '#f2b705' ? '#9c6f00' : '#5c636a'}" stroke-width="1.2"/>${mini ? '<text x="12" y="14" font-size="6.5" font-weight="900" text-anchor="middle" fill="#333" font-family="sans-serif">mini</text>' : '<circle cx="12" cy="11" r="1.8" fill="#e03131"/>'}</svg>`; };
+const LOGKEY = 'angeln-fangtagebuch';
+function logGet() { return local(LOGKEY) || {}; }
+function logCatch(f) { // gibt zurück, was neu ist (erster Fang, Rekord, Krone)
+  const L = logGet(), e = L[f.k] || { n: 0, max: 0, min: 0, cr: {} }, info = { first: !e.n, max: e.n > 0 && f.kg > e.max, min: e.n > 0 && f.kg < e.min };
+  const rg = Object.keys(REGIONS).find(r => REGIONS[r].fish.some(x => x.k === f.k)); if (rg && rg !== REGION) useRegion(rg);
+  e.n++; e.max = Math.max(e.max, f.kg); e.min = e.n === 1 ? f.kg : Math.min(e.min, f.kg); if (f.crown) { info.newCrown = !e.cr[f.crown]; e.cr[f.crown] = (e.cr[f.crown] || 0) + 1; }
+  L[f.k] = e; local(LOGKEY, L); return info;
+}
+function diaryBtn() { if (document.getElementById('diaryBtn')) return; document.body.append(h('button', { id: 'diaryBtn', class: 'diarybtn', onclick: () => diary() }, '📖 Fangtagebuch')); }
+function diary(reg) {
+  reg = reg || (REGIONS[REGION] ? REGION : 'bodensee'); document.querySelectorAll('.dov').forEach(e => e.remove());
+  const L = logGet(), R = REGIONS[reg], got = R.fish.filter(f => L[f.k]), nC = R.fish.reduce((a, f) => a + Object.values((L[f.k] || {}).cr || {}).reduce((x, y) => x + y, 0), 0);
+  const close = () => { ov.remove(); document.removeEventListener('keydown', esc); }, esc = e => { if (e.key === 'Escape') close(); };
+  const card = f => { const e = L[f.k]; return h('div', { class: 'dcard' + (e ? '' : ' unk') }, h('div', { class: 'dpic', html: fishSVG(f.k) }),
+    h('div', { class: 'dnm' }, e ? f.n : '???'), e ? h('div', { class: 'dcnt' }, '× ' + e.n) : h('div', { class: 'dcnt muted' }, 'noch nicht gefangen'),
+    e ? h('div', { class: 'drec' }, h('span', null, '⬆️ ' + fmtKg(e.max)), h('span', null, '⬇️ ' + fmtKg(e.min))) : null,
+    h('div', { class: 'dcr' }, ['gK', 'sK', 'sG', 'gG'].map(c => h('span', { class: 'dc' + ((e && e.cr && e.cr[c]) ? ' on' : ''), title: CROWNS[c][0] + ' (' + CROWNS[c][1] + ')' + (e && e.cr && e.cr[c] ? ' × ' + e.cr[c] : ''), html: crownSVG(c, 20) })))); };
+  const ov = h('div', { class: 'dov', onclick: e => { if (e.target === ov) close(); } }, h('div', { class: 'dbox' },
+    h('div', { class: 'dhead' }, h('h2', null, '📖 Fangtagebuch'), h('button', { class: 'dx', onclick: close }, '✕')),
+    h('div', { class: 'dtabs' }, Object.entries(REGIONS).map(([k, r]) => h('button', { class: k === reg ? 'on' : '', onclick: () => diary(k) }, r.ic + ' ' + r.name))),
+    h('p', { class: 'dsum' }, `Entdeckt: ${got.length} / ${R.fish.length} Arten · ${got.reduce((a, f) => a + L[f.k].n, 0)} Fänge · ${nC} Kronen`),
+    [7, 6, 5, 4, 3, 2, 1, 0].map(t => h('div', { class: 'drow' }, h('span', { class: 'tier', style: 'background:' + TIER_COL[t] }, TIERS[t]), R.fish.filter(f => f.rar === t).map(card))),
+    h('div', { class: 'dleg' }, ['gG', 'sG', 'sK', 'gK'].map(c => h('span', null, h('span', { html: crownSVG(c, 18) }), ' ' + CROWNS[c][0] + ': ' + CROWNS[c][1])),
+      h('div', { class: 'muted', style: 'width:100%;font-size:13px' }, 'Kronen gibt es für extrem grosse oder extrem kleine Fänge. Dein Fangtagebuch wird auf diesem Gerät gespeichert.'))));
+  document.addEventListener('keydown', esc); document.body.append(ov);
 }
 function molaSVG(f, w) { // Mondfisch: hoher, runder Körper ohne Schwanz, lange Rücken- und Afterflosse
   return `<svg viewBox="0 0 200 100" ${w ? 'width="' + w + '"' : ''} xmlns="http://www.w3.org/2000/svg">
@@ -277,9 +321,197 @@ const ART = { // andere Wassertiere (viewBox 0 0 200 100)
   schildkroete: f => `<path d="M70 32 q-26 -22 -44 -18 q10 16 40 26z M70 68 q-26 22 -44 18 q10 -16 40 -26z M130 34 q20 -20 34 -18 q-6 14 -28 24z M130 66 q20 20 34 18 q-6 -14 -28 -24z" fill="${f.fin}"/><ellipse cx="170" cy="50" rx="18" ry="13" fill="${f.fin}"/><circle cx="180" cy="46" r="3" fill="#111"/>
     <ellipse cx="100" cy="50" rx="48" ry="34" fill="${f.col}" stroke="#3b5226" stroke-width="2.5"/><path d="M100 22 l18 12 v18 l-18 12 l-18 -12 v-18z M62 50 h20 M118 50 h20 M100 16 v6 M100 78 v6" stroke="#3b5226" stroke-width="2.5" fill="none"/><path d="M76 30 l6 6 M124 30 l-6 6 M76 70 l6 -6 M124 70 l-6 -6" stroke="#3b5226" stroke-width="2.5"/>`,
 };
+/* ---------- Realistische Fischzeichnungen (viewBox 0 0 200 100, Kopf rechts, Maul bei x≈186) ----------
+   bony(o) baut einen Knochenfisch aus Körperkonturen (Knoten oben/unten), Flossen, Schwanzform und Muster. */
+let SVGID2 = 0;
+function crPath(pts) { // Catmull-Rom durch Punkte → glatter Bezier-Pfad (ohne M)
+  let d = '';
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+function lerpY(pts, x) { // y der Kontur bei x (Punkte nach x sortiert)
+  const s = pts.slice().sort((a, b) => a[0] - b[0]);
+  if (x <= s[0][0]) return s[0][1]; if (x >= s[s.length - 1][0]) return s[s.length - 1][1];
+  for (let i = 0; i < s.length - 1; i++) if (x >= s[i][0] && x <= s[i + 1][0]) { const t = (x - s[i][0]) / (s[i + 1][0] - s[i][0]), u = (1 - Math.cos(t * Math.PI)) / 2; return s[i][1] + (s[i + 1][1] - s[i][1]) * u; }
+}
+function bony(o) {
+  const id = 'b' + (++SVGID2), M = 50, tx = o.tx, ht = o.ht;
+  const sn = o.snout || [186, 50];
+  const asc = a => a.slice().sort((p, q) => p[0] - q[0]);
+  const top = [[tx, M - ht], ...asc(o.top).map(([x, h]) => [x, M - h]), sn];
+  const bot = [[tx, M + ht], ...asc(o.bot).map(([x, h]) => [x, M + h]), sn];
+  const yT = x => lerpY(top, x), yB = x => lerpY(bot, x);
+  const body = `M${tx} ${M - ht}${crPath(top)}${crPath(bot.slice().reverse())} Z`;
+  const C = o.c; // Farben: back, side, belly, fin, fin2, line
+  let back = '', front = '', pat = '';
+  // Schwanzflosse
+  const tl = o.tailLen || 30, th = o.tailH || ht + 16, tC = o.tailCol || C.fin;
+  const T = {
+    fork: `M${tx + 4} ${M - ht + 1} L${tx - tl} ${M - th} Q${tx - tl + 8} ${M - th * .35} ${tx - tl * .45} ${M} Q${tx - tl + 8} ${M + th * .35} ${tx - tl} ${M + th} L${tx + 4} ${M + ht - 1} Z`,
+    emarg: `M${tx + 4} ${M - ht + 1} L${tx - tl} ${M - th} Q${tx - tl * .78} ${M} ${tx - tl} ${M + th} L${tx + 4} ${M + ht - 1} Z`,
+    square: `M${tx + 4} ${M - ht + 1} L${tx - tl} ${M - th} Q${tx - tl - 3} ${M} ${tx - tl} ${M + th} L${tx + 4} ${M + ht - 1} Z`,
+    round: `M${tx + 4} ${M - ht + 1} Q${tx - tl * .6} ${M - th * 1.1} ${tx - tl} ${M} Q${tx - tl * .6} ${M + th * 1.1} ${tx + 4} ${M + ht - 1} Z`,
+    lyre: `M${tx + 4} ${M - ht + 1} Q${tx - tl * .5} ${M - th * .6} ${tx - tl * 1.15} ${M - th * 1.05} Q${tx - tl * .55} ${M - th * .2} ${tx - tl * .5} ${M} Q${tx - tl * .55} ${M + th * .2} ${tx - tl * 1.15} ${M + th * 1.05} Q${tx - tl * .5} ${M + th * .6} ${tx + 4} ${M + ht - 1} Z`,
+    hetero: `M${tx + 6} ${M - ht} Q${tx - tl * .5} ${M - th * .7} ${tx - tl * 1.2} ${M - th * 1.1} Q${tx - tl * .6} ${M - th * .1} ${tx - tl * .4} ${M + th * .5} Q${tx - tl * .1} ${M + th * .35} ${tx + 6} ${M + ht} Z`,
+  };
+  back += `<path d="${T[o.tail || 'fork']}" fill="${tC}" stroke="${C.line || 'rgba(0,0,0,.35)'}" stroke-width="1.4"/>`;
+  if (o.tailRays !== false) for (let i = -2; i <= 2; i++) back += `<path d="M${tx} ${M + i * ht * .3} L${tx - tl * .8} ${M + i * th * .38}" stroke="rgba(0,0,0,.18)" stroke-width="1"/>`;
+  // Rücken- und Afterflossen (fr = vorne/rechts, rr = hinten/links)
+  const fin = (f, isTop) => {
+    const yb = isTop ? yT : yB, s = isTop ? -1 : 1, x1 = f.rr, x2 = f.fr, h = f.h, b1 = yb(x1) - s * 3, b2 = yb(x2) - s * 3;
+    let tip;
+    if (f.shape === 'front') tip = `L${x2 - (x2 - x1) * .18} ${yb(x2 - (x2 - x1) * .18) + s * h} Q${(x1 + x2) / 2} ${yb((x1 + x2) / 2) + s * h * .35} ${x1 - 3} ${yb(x1) + s * h * .2}`;
+    else if (f.shape === 'rear') tip = `L${x2 - (x2 - x1) * .3} ${yb(x2) + s * h * .45} L${x1 - (f.trail || 6)} ${yb(x1) + s * h}`;
+    else if (f.shape === 'round') tip = `Q${x2} ${yb(x2) + s * h * 1.2} ${(x1 + x2) / 2} ${yb((x1 + x2) / 2) + s * h} Q${x1} ${yb(x1) + s * h * 1.1} ${x1 - 3} ${yb(x1) + s * h * .3}`;
+    else if (f.shape === 'sail') tip = `L${x2 - 4} ${yb(x2) + s * h} L${x1 - (f.trail || 14)} ${yb(x1) + s * h * .9}`;
+    else if (f.shape === 'long') { let q = ''; for (let k = 0; k <= 8; k++) { const x = x2 - 4 - (x2 - x1 - 4) * k / 8; q += ` L${x.toFixed(1)} ${(yb(x) + s * h * (k === 0 ? .55 : 1)).toFixed(1)}`; } tip = q + ` Q${x1 - 4} ${yb(x1) + s * h} ${x1 - 2} ${yb(x1) + s * 1}`; }
+    else tip = `L${x2 - 3} ${yb(x2) + s * h} L${x1 + 2} ${yb(x1) + s * h * .85}`; // even
+    let p = `<path d="M${x2 + 2} ${b2} ${tip} L${x1} ${b1} Z" fill="${f.col || C.fin}" stroke="${f.stroke || C.line || 'rgba(0,0,0,.35)'}" stroke-width="${f.sw || 1.2}" stroke-linejoin="round"/>`;
+    if (f.spines) { const n = f.spines; for (let i = 0; i < n; i++) { const x = x1 + (x2 - x1) * (i + .5) / n, hh = f.shape === 'front' ? h * (.45 + .55 * (i + .5) / n) : h * .9; p += `<path d="M${x} ${yb(x) - s * 2} L${x - 2} ${yb(x) + s * hh}" stroke="${f.spineCol || 'rgba(0,0,0,.4)'}" stroke-width="1.3"/>`; } }
+    if (f.spot) p += `<circle cx="${x1 + (x2 - x1) * .15}" cy="${yb(x1) + s * h * .45}" r="${f.spotR || 3}" fill="${f.spot}"/>`;
+    if (f.edge) p += `<path d="M${x2 - 3} ${yb(x2) + s * h} L${x1 + 2} ${yb(x1) + s * h * .85}" stroke="${f.edge}" stroke-width="2.4"/>`;
+    return p;
+  };
+  (o.dorsal || []).forEach(f => back += fin(f, true));
+  (o.anal || []).forEach(f => back += fin(f, false));
+  if (o.adipose) { const x = o.adipose, y = yT(x); back += `<path d="M${x + 6} ${y + 3} Q${x + 2} ${y - 8} ${x - 6} ${y - 6} Q${x - 6} ${y} ${x - 6} ${y + 3} Z" fill="${C.fin2 || C.fin}" stroke="${C.line || 'rgba(0,0,0,.35)'}" stroke-width="1.1"/>`; }
+  if (o.pelvic) { const x = o.pelvic, y = yB(x); back += `<path d="M${x + 4} ${y - 3} L${x - 12} ${y + 10} L${x - 4} ${y - 2} Z" fill="${C.fin2 || C.fin}" stroke="${C.line || 'rgba(0,0,0,.35)'}" stroke-width="1.1"/>`; }
+  // Körper mit Farbverlauf (Rücken dunkel, Bauch hell)
+  const g = `<linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.back}"/><stop offset=".5" stop-color="${C.side}"/><stop offset="1" stop-color="${C.belly}"/></linearGradient>`;
+  // Muster (nur innerhalb des Körpers)
+  const P = o.pat || {};
+  if (P.bars) P.bars.xs.forEach(x => pat += `<path d="M${x} ${yT(x) - 2} Q${x - 4} ${M} ${x - (P.bars.slant || 2)} ${M + (P.bars.len || 12)}" stroke="${P.bars.col}" stroke-width="${P.bars.w || 6}" fill="none" opacity="${P.bars.op || .6}" stroke-linecap="round"/>`);
+  if (P.bands) P.bands.forEach(b => pat += `<path d="M${b.x} ${yT(b.x) - 4} Q${b.x - (b.bow || 6)} ${M} ${b.x} ${yB(b.x) + 4}" stroke="${b.edge || 'none'}" stroke-width="${b.w + 3}" fill="none"/><path d="M${b.x} ${yT(b.x) - 4} Q${b.x - (b.bow || 6)} ${M} ${b.x} ${yB(b.x) + 4}" stroke="${b.col}" stroke-width="${b.w}" fill="none"/>`);
+  if (P.spots) { const s = P.spots; for (let i = 0; i < s.n; i++) { const x = s.x1 + ((i * 37) % 100) / 100 * (s.x2 - s.x1), yy = yT(x) + (yB(x) - yT(x)) * (s.y1 + ((i * 53) % 100) / 100 * (s.y2 - s.y1)); pat += s.shape === 'x' ? `<path d="M${x - 2.2} ${yy - 2.2} l4.4 4.4 M${x + 2.2} ${yy - 2.2} l-4.4 4.4" stroke="${s.col}" stroke-width="1.8"/>` : s.shape === 'bean' ? `<ellipse cx="${x}" cy="${yy}" rx="${s.r * 1.6}" ry="${s.r * .8}" fill="${s.col}" opacity="${s.op || .85}" transform="rotate(${-20 + (i * 29) % 40} ${x} ${yy})"/>` : `<circle cx="${x}" cy="${yy}" r="${s.r * (s.vary ? .6 + ((i * 17) % 10) / 12 : 1)}" fill="${s.col}" opacity="${s.op || .85}"/>`; } }
+  if (P.hlines) for (let i = 0; i < P.hlines.n; i++) { const yy = M - P.hlines.h + i * (2 * P.hlines.h) / (P.hlines.n - 1); pat += `<path d="M${tx} ${yy} Q${(tx + sn[0]) / 2} ${yy - (P.hlines.bow || 3)} ${sn[0]} ${yy + 2}" stroke="${P.hlines.col}" stroke-width="${P.hlines.w || 1.6}" fill="none" opacity="${P.hlines.op || .7}"/>`; }
+  if (P.diag) for (let i = 0; i < P.diag.n; i++) { const x = P.diag.x1 + i * P.diag.dx; pat += `<path d="M${x} ${M - 40} L${x - 22} ${M + 40}" stroke="${P.diag.col}" stroke-width="${P.diag.w || 4}"/>`; }
+  if (P.vlines) for (let i = 0; i < P.vlines.n; i++) { const x = P.vlines.x1 + i * P.vlines.dx; pat += `<path d="M${x} ${M - 40} Q${x - 4} ${M} ${x} ${M + 40}" stroke="${P.vlines.col}" stroke-width="${P.vlines.w || 1.5}" fill="none" opacity="${P.vlines.op || .7}"/>`; }
+  if (P.scales) { const s = P.scales; for (let x = s.x1; x < s.x2; x += s.d) for (let y = M - 34; y < M + 34; y += s.d * .8) pat += `<path d="M${x + ((Math.round((y - M) / (s.d * .8)) % 2) ? s.d / 2 : 0)} ${y} q${-s.d * .45} ${s.d * .45} 0 ${s.d * .9}" stroke="${s.col}" stroke-width="1.2" fill="none" opacity=".55"/>`; }
+  if (P.mottle) { const s = P.mottle; for (let i = 0; i < s.n; i++) { const x = tx + 6 + ((i * 41) % 100) / 100 * (sn[0] - tx - 20), yy = M - 20 + ((i * 67) % 100) / 100 * 40; pat += `<ellipse cx="${x}" cy="${yy}" rx="${s.r * (.7 + ((i * 13) % 10) / 15)}" ry="${s.r * .6}" fill="${s.col}" opacity="${s.op || .4}"/>`; } }
+  if (P.mask) pat += P.mask;
+  if (o.lateral !== false) pat += `<path d="M${tx} ${M - (o.latY || 2)} Q${(tx + sn[0]) / 2} ${M - (o.latBow || 10)} ${o.gill || sn[0] - 34} ${M - (o.latY2 || 8)}" stroke="${C.lat || 'rgba(0,0,0,.25)'}" stroke-width="1.2" fill="none"/>`;
+  if (o.belly2) pat += `<path d="M${tx} ${M + ht} ${crPath(bot.map(([x, y]) => [x, y]))}" fill="none"/>`;
+  // Kiemendeckel
+  const gx = o.gill || sn[0] - 34;
+  front += `<path d="M${gx + 6} ${yT(gx + 6) + 3} Q${gx - 6} ${M + 2} ${gx + 6} ${yB(gx + 6) - 3}" stroke="rgba(0,0,0,.35)" stroke-width="1.6" fill="none"/>`;
+  // Brustflosse
+  if (o.pectoral !== false) { const pc = o.pectoral || {}; const px = pc.x || gx - 2, py = pc.y || M + 8, L = pc.l || 18; front += `<path d="M${px + 2} ${py - 3} Q${px - L * .6} ${py - 4} ${px - L} ${py + L * .35} Q${px - L * .5} ${py + 6} ${px + 2} ${py + 3} Z" fill="${pc.col || C.fin2 || C.fin}" stroke="${C.line || 'rgba(0,0,0,.35)'}" stroke-width="1.1" opacity=".95"/>`; }
+  // Maul
+  const mt = o.mouth || 'term', [mx, my] = sn;
+  if (mt === 'up') front += `<path d="M${mx} ${my - 1} q-7 4 -12 2" stroke="#222" stroke-width="1.8" fill="none"/>`;
+  else if (mt === 'under') front += `<path d="M${mx - 6} ${my + 4} q-4 3 -10 2" stroke="#222" stroke-width="1.8" fill="none"/>`;
+  else if (mt === 'big') front += `<path d="M${mx} ${my} q-14 8 -30 4" stroke="#222" stroke-width="2.2" fill="none"/>`;
+  else if (mt === 'teeth') front += `<path d="M${mx} ${my} L${mx - 22} ${my + 3}" stroke="#222" stroke-width="2"/><path d="M${mx - 4} ${my + .5} l1.5 3 l1.5 -3 M${mx - 10} ${my + 1.3} l1.5 3 l1.5 -3 M${mx - 16} ${my + 2.1} l1.5 3 l1.5 -3" stroke="#fff" stroke-width="1.1" fill="none"/>`;
+  else front += `<path d="M${mx} ${my + 1} q-6 3 -11 1" stroke="#222" stroke-width="1.8" fill="none"/>`;
+  if (o.lips) front += `<path d="M${mx + 1} ${my - 4} q-6 4 -2 9 q-6 -1 -8 -5" fill="${o.lips}" stroke="rgba(0,0,0,.4)" stroke-width="1.2"/>`;
+  (o.barbels || []).forEach(b => front += `<path d="M${b[0]} ${b[1]} q${b[2]} ${b[3]} ${b[4]} ${b[5]}" stroke="${o.barbCol || '#3d3d3d'}" stroke-width="${b[6] || 1.6}" fill="none" stroke-linecap="round"/>`);
+  // Auge
+  const E = o.eye || {}; const ex = E.x || mx - 14, ey = E.y || M - 6, er = E.r || 5;
+  front += `<circle cx="${ex}" cy="${ey}" r="${er}" fill="${E.iris || '#f1f3f5'}" stroke="#222" stroke-width="1.3"/><circle cx="${ex + er * .2}" cy="${ey}" r="${er * .55}" fill="#111"/><circle cx="${ex + er * .35}" cy="${ey - er * .3}" r="${er * .18}" fill="#fff"/>`;
+  return `<defs>${g}<clipPath id="${id}c"><path d="${body}"/></clipPath></defs>${back}<path d="${body}" fill="url(#${id}g)"/><g clip-path="url(#${id}c)">${pat}${o.extra || ''}</g><path d="${body}" fill="none" stroke="${C.line || 'rgba(0,0,0,.45)'}" stroke-width="1.6"/>${front}${o.over || ''}`;
+}
+
+/* ---------- Die Arten ---------- */
+const DRAW = {
+  // ===== Bodensee =====
+  laube: () => bony({ tx: 48, ht: 6, top: [[80, 13], [120, 16], [160, 12]], bot: [[160, 12], [115, 17], [75, 12]], snout: [182, 48], mouth: 'up', tail: 'fork', tailLen: 30, tailH: 20,
+    c: { back: '#7d9a8c', side: '#dfe7ea', belly: '#f8f9fa', fin: '#c9d3d8' }, dorsal: [{ rr: 96, fr: 110, h: 14, shape: 'front' }], anal: [{ rr: 66, fr: 102, h: 10, shape: 'front' }], pelvic: 120, eye: { x: 170, y: 46, r: 5.5 }, latBow: 4, latY: 0, latY2: 2, gill: 156 }),
+  rotauge: () => bony({ tx: 50, ht: 8, top: [[80, 20], [115, 26], [150, 21], [170, 13]], bot: [[165, 13], [120, 22], [80, 15]], snout: [184, 50], tail: 'fork', tailLen: 28, tailH: 22,
+    c: { back: '#41505e', side: '#c5d0d8', belly: '#f8f9fa', fin: '#e8590c', fin2: '#f76707' }, dorsal: [{ rr: 104, fr: 120, h: 17, shape: 'front', col: '#5c6b78' }], anal: [{ rr: 74, fr: 96, h: 12, shape: 'front' }], pelvic: 118, eye: { x: 172, y: 45, r: 6, iris: '#e03131' }, gill: 158,
+    pat: { scales: { x1: 56, x2: 158, d: 9, col: '#8a99a6' } } }),
+  egli: () => bony({ tx: 50, ht: 8, top: [[78, 20], [110, 31], [140, 30], [165, 18]], bot: [[165, 16], [125, 22], [85, 16]], snout: [186, 52], tail: 'emarg', tailLen: 26, tailH: 20,
+    c: { back: '#4f6b2a', side: '#a8b860', belly: '#f1ecd0', fin: '#e8590c', fin2: '#f76707' }, dorsal: [{ rr: 116, fr: 148, h: 20, shape: 'round', spines: 9, col: '#8a9a5a', spot: '#1b1b1b', spotR: 3.5 }, { rr: 80, fr: 110, h: 11, shape: 'long', col: '#9aa86a' }],
+    anal: [{ rr: 72, fr: 90, h: 11, shape: 'front' }], pelvic: 140, eye: { x: 172, y: 45, r: 5.5, iris: '#ffd43b' }, gill: 154, pat: { bars: { xs: [70, 88, 104, 120, 136, 150], col: '#1f2a12', w: 7, len: 10, op: .55 } } }),
+  rotfeder: () => bony({ tx: 50, ht: 8, top: [[80, 22], [110, 29], [145, 24], [168, 13]], bot: [[165, 15], [125, 27], [85, 17]], snout: [184, 47], mouth: 'up', tail: 'fork', tailLen: 28, tailH: 22,
+    c: { back: '#6b5a26', side: '#d9b75a', belly: '#f7ead0', fin: '#e03131', fin2: '#f03e3e' }, dorsal: [{ rr: 92, fr: 108, h: 16, shape: 'front' }], anal: [{ rr: 70, fr: 92, h: 13, shape: 'front' }], pelvic: 116, eye: { x: 172, y: 44, r: 5.5, iris: '#f0c33c' }, gill: 158,
+    pat: { scales: { x1: 56, x2: 158, d: 9, col: '#a3832b' } } }),
+  felchen: () => bony({ tx: 46, ht: 6, top: [[80, 15], [118, 19], [158, 14]], bot: [[160, 13], [118, 17], [78, 12]], snout: [184, 51], tail: 'fork', tailLen: 32, tailH: 21,
+    c: { back: '#5d7f99', side: '#d6dee4', belly: '#f8f9fa', fin: '#b7c4cd' }, dorsal: [{ rr: 112, fr: 126, h: 16, shape: 'front' }], adipose: 66, anal: [{ rr: 70, fr: 86, h: 9, shape: 'front' }], pelvic: 116, eye: { x: 172, y: 47, r: 5.2 }, gill: 160, latBow: 3,
+    pat: { scales: { x1: 52, x2: 160, d: 7, col: '#9fb0bd' } } }),
+  brachsmen: () => bony({ tx: 52, ht: 7, top: [[75, 18], [105, 34], [135, 36], [160, 22], [174, 12]], bot: [[166, 12], [130, 30], [95, 29], [70, 14]], snout: [184, 54], mouth: 'under', tail: 'fork', tailLen: 30, tailH: 26,
+    c: { back: '#5b5640', side: '#b9ae84', belly: '#e9e2c6', fin: '#6f6a58' }, dorsal: [{ rr: 116, fr: 130, h: 18, shape: 'front' }], anal: [{ rr: 66, fr: 112, h: 12, shape: 'front' }], pelvic: 128, eye: { x: 174, y: 46, r: 4.5 }, gill: 162,
+    pat: { scales: { x1: 58, x2: 160, d: 8, col: '#8a8164' } } }),
+  schleie: () => bony({ tx: 54, ht: 12, top: [[80, 20], [115, 25], [150, 21], [170, 13]], bot: [[166, 14], [125, 24], [85, 19]], snout: [184, 50], tail: 'square', tailLen: 26, tailH: 23,
+    c: { back: '#2f4a1f', side: '#6f8f3a', belly: '#d3c77a', fin: '#3e5a24' }, dorsal: [{ rr: 104, fr: 120, h: 16, shape: 'round' }], anal: [{ rr: 74, fr: 90, h: 12, shape: 'round' }], pelvic: 118, eye: { x: 172, y: 46, r: 4, iris: '#e03131' }, gill: 158,
+    barbels: [[181, 52, -1, 4, -4, 5, 1.4]], pectoral: { l: 16, col: '#4a6a2a' }, lateral: true }),
+  truesche: () => bony({ tx: 34, ht: 6, top: [[60, 12], [100, 15], [140, 15], [168, 11]], bot: [[166, 12], [130, 16], [80, 12]], snout: [186, 51], tail: 'round', tailLen: 18, tailH: 14,
+    c: { back: '#4e4127', side: '#9a8556', belly: '#ddd2ad', fin: '#7a6a42' }, dorsal: [{ rr: 120, fr: 132, h: 7, shape: 'round' }, { rr: 38, fr: 114, h: 8, shape: 'long' }], anal: [{ rr: 38, fr: 104, h: 7, shape: 'long' }], pelvic: 156, eye: { x: 176, y: 46, r: 3.8 }, gill: 162,
+    barbels: [[180, 55, -1, 6, -2, 10, 1.6]], pat: { mottle: { n: 26, r: 5, col: '#2f2614', op: .45 } }, lateral: false }),
+  karpfen: () => bony({ tx: 50, ht: 10, top: [[75, 22], [105, 33], [140, 32], [165, 20]], bot: [[165, 17], [125, 27], [85, 21]], snout: [186, 53], mouth: 'under', tail: 'fork', tailLen: 30, tailH: 26,
+    c: { back: '#5a4a16', side: '#c99a2e', belly: '#f0d98a', fin: '#8a6a22', fin2: '#b07a3a' }, dorsal: [{ rr: 74, fr: 138, h: 15, shape: 'front', spines: 1 }], anal: [{ rr: 70, fr: 86, h: 13, shape: 'front' }], pelvic: 122, eye: { x: 172, y: 46, r: 4.8, iris: '#e0b33c' }, gill: 154,
+    barbels: [[182, 56, -2, 4, -6, 6, 1.6], [176, 57, -1, 4, -4, 7, 1.4]], pat: { scales: { x1: 54, x2: 156, d: 12, col: '#7a5c12' } } }),
+  zander: () => bony({ tx: 42, ht: 7, top: [[70, 16], [100, 21], [140, 20], [168, 12]], bot: [[166, 12], [120, 18], [76, 13]], snout: [188, 50], mouth: 'teeth', tail: 'emarg', tailLen: 26, tailH: 18,
+    c: { back: '#4c5a3a', side: '#a6ad8c', belly: '#eeeedd', fin: '#b9b99a', fin2: '#cfcfb0' }, dorsal: [{ rr: 116, fr: 146, h: 17, shape: 'round', spines: 12, col: '#b2b297' }, { rr: 76, fr: 112, h: 11, shape: 'long', col: '#b2b297' }],
+    anal: [{ rr: 70, fr: 90, h: 10, shape: 'front' }], pelvic: 142, eye: { x: 174, y: 45, r: 5.5, iris: '#e9f2f5' }, gill: 158, pat: { bars: { xs: [62, 80, 98, 116, 134, 150], col: '#2b3320', w: 6, len: 6, op: .4 }, spots: { n: 14, x1: 80, x2: 145, y1: -.05, y2: .05, r: 1.5, col: '#333' } } }),
+  hecht: () => bony({ tx: 40, ht: 8, top: [[62, 14], [100, 17], [140, 15], [168, 9], [178, 6]], bot: [[176, 6], [150, 14], [100, 18], [66, 15]], snout: [192, 50], mouth: 'big', tail: 'emarg', tailLen: 26, tailH: 20,
+    c: { back: '#2f4a22', side: '#6f9a46', belly: '#efe9c8', fin: '#7a6e3a', fin2: '#9a8a4a' }, dorsal: [{ rr: 50, fr: 72, h: 17, shape: 'round' }], anal: [{ rr: 52, fr: 72, h: 14, shape: 'round' }], pelvic: 104, eye: { x: 160, y: 45, r: 5, iris: '#f3d86a' }, gill: 140,
+    pat: { spots: { n: 34, x1: 46, x2: 138, y1: .12, y2: .8, r: 2.6, col: '#d8e0a8', shape: 'bean', op: .9 } } }),
+  aal: () => {
+    const b = 'M10 54 C30 44 60 44 90 48 C120 52 150 44 172 44 Q188 45 190 50 Q188 55 172 56 C150 58 120 60 90 58 C60 56 30 62 10 56 Z';
+    return `<defs><linearGradient id="aalg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f2c1e"/><stop offset=".55" stop-color="#5c5a3c"/><stop offset="1" stop-color="#d9c98a"/></linearGradient></defs>
+    <path d="M14 52 C40 36 80 38 110 42 C130 44 136 42 138 46 L 120 48 C90 46 50 44 14 55 Z" fill="#3f3d28"/><path d="M14 56 C40 66 70 64 100 62 L104 58 C70 60 40 60 14 55 Z" fill="#3f3d28"/>
+    <path d="${b}" fill="url(#aalg)" stroke="rgba(0,0,0,.5)" stroke-width="1.5"/><path d="M162 52 q-8 3 -6 9 q6 -3 6 -9z" fill="#5c5a3c" stroke="rgba(0,0,0,.4)" stroke-width="1"/>
+    <path d="M166 46 q-4 4 0 9" stroke="rgba(0,0,0,.35)" stroke-width="1.4" fill="none"/><circle cx="180" cy="47.5" r="2.6" fill="#f1f3f5" stroke="#222" stroke-width="1"/><circle cx="180.5" cy="47.5" r="1.4" fill="#111"/><path d="M190 50.5 q-5 2 -9 1" stroke="#222" stroke-width="1.4" fill="none"/>`;
+  },
+  kilch: () => bony({ tx: 52, ht: 7, top: [[80, 17], [112, 22], [150, 18], [170, 11]], bot: [[166, 11], [120, 20], [82, 14]], snout: [182, 52], mouth: 'under', tail: 'fork', tailLen: 28, tailH: 21,
+    c: { back: '#6c8191', side: '#dde3e7', belly: '#fbfbfb', fin: '#c3ccd3' }, dorsal: [{ rr: 108, fr: 124, h: 17, shape: 'front' }], adipose: 70, anal: [{ rr: 72, fr: 88, h: 10, shape: 'front' }], pelvic: 114, eye: { x: 168, y: 46, r: 7 }, gill: 156,
+    pat: { scales: { x1: 56, x2: 156, d: 7, col: '#a8b6c0' } } }),
+  seeforelle: () => bony({ tx: 44, ht: 9, top: [[70, 18], [105, 23], [145, 21], [170, 13]], bot: [[168, 14], [125, 22], [80, 17]], snout: [188, 51], mouth: 'big', tail: 'square', tailLen: 26, tailH: 22,
+    c: { back: '#4c5f6e', side: '#c9d3da', belly: '#f6f1ea', fin: '#8597a5' }, dorsal: [{ rr: 108, fr: 126, h: 16, shape: 'front' }], adipose: 62, anal: [{ rr: 68, fr: 84, h: 11, shape: 'front' }], pelvic: 112, eye: { x: 172, y: 45, r: 5 }, gill: 154,
+    pat: { spots: { n: 30, x1: 60, x2: 160, y1: .05, y2: .6, r: 3, col: '#22303a', shape: 'x' } } }),
+  wels: () => bony({ tx: 28, ht: 6, top: [[50, 13], [90, 18], [130, 20], [165, 16], [180, 10]], bot: [[178, 14], [150, 22], [110, 22], [60, 14]], snout: [190, 54], mouth: 'big', tail: 'round', tailLen: 16, tailH: 14, tailRays: false,
+    c: { back: '#24282e', side: '#4b525c', belly: '#c9c4b6', fin: '#2f343a' }, dorsal: [{ rr: 126, fr: 136, h: 9, shape: 'round' }], anal: [{ rr: 30, fr: 118, h: 9, shape: 'long' }], pelvic: 120, eye: { x: 170, y: 46, r: 2.4 }, gill: 152, lateral: false,
+    barbels: [[178, 46, 10, -10, 8, -22, 2.4], [182, 58, 2, 8, -6, 14, 1.4], [178, 60, 0, 7, -8, 12, 1.3]], pat: { mottle: { n: 30, r: 6, col: '#15181c', op: .45 } } }),
+  stoer: () => bony({ tx: 50, ht: 7, top: [[80, 15], [120, 17], [160, 12], [178, 6]], bot: [[175, 5], [150, 13], [110, 16], [75, 12]], snout: [196, 47], mouth: 'under', tail: 'hetero', tailLen: 34, tailH: 22, tailRays: false,
+    c: { back: '#3f4a55', side: '#8b97a3', belly: '#ecebe6', fin: '#5c6670' }, dorsal: [{ rr: 62, fr: 76, h: 13, shape: 'front' }], anal: [{ rr: 62, fr: 74, h: 9, shape: 'front' }], pelvic: 90, eye: { x: 164, y: 45, r: 3 }, gill: 148, lateral: false,
+    barbels: [[178, 52, -1, 4, -2, 7, 1.3], [174, 53, -1, 4, -2, 7, 1.3]],
+    extra: [70, 82, 94, 106, 118, 130, 142].map(x => `<path d="M${x - 5} 36 l5 -5 l5 5 z M${x - 4} 50 l4 -4 l4 4 z M${x - 4} 62 l4 -3 l4 3 z" fill="#e9ecef" stroke="#555" stroke-width=".8"/>`).join('') }),
+  // ===== Rotes Meer =====
+  anemone: () => bony({ tx: 58, ht: 11, top: [[80, 24], [110, 29], [145, 26], [168, 16]], bot: [[165, 16], [125, 26], [85, 20]], snout: [182, 51], tail: 'round', tailLen: 22, tailH: 22,
+    c: { back: '#b8420a', side: '#e8590c', belly: '#f08c3a', fin: '#d9480f', line: 'rgba(0,0,0,.6)' }, dorsal: [{ rr: 76, fr: 142, h: 15, shape: 'round', stroke: '#111', sw: 2.6 }], anal: [{ rr: 72, fr: 96, h: 13, shape: 'round', stroke: '#111', sw: 2.6 }], pelvic: 132, eye: { x: 170, y: 45, r: 5, iris: '#f08c3a' }, gill: 156, lateral: false,
+    pectoral: { l: 15, col: '#e8590c' }, pat: { bands: [{ x: 150, w: 9, col: '#fff', edge: '#222', bow: 5 }, { x: 108, w: 11, col: '#fff', edge: '#222', bow: 8 }] } }),
+  falter: () => bony({ tx: 64, ht: 9, top: [[80, 30], [110, 38], [140, 34], [165, 18], [178, 8]], bot: [[172, 10], [145, 32], [110, 37], [80, 28]], snout: [190, 50], tail: 'square', tailLen: 18, tailH: 18,
+    c: { back: '#f5c400', side: '#ffd43b', belly: '#ffe066', fin: '#f59f00', line: 'rgba(0,0,0,.45)' }, dorsal: [{ rr: 70, fr: 140, h: 9, shape: 'even', col: '#fab005' }], anal: [{ rr: 70, fr: 120, h: 9, shape: 'even', col: '#fab005' }], eye: { x: 172, y: 44, r: 4 }, gill: 160, lateral: false, pelvic: 146,
+    pat: { vlines: { n: 12, x1: 74, dx: 8, col: '#e8590c', w: 1.4 }, mask: `<path d="M160 22 Q176 30 178 48 Q170 56 158 50 Q154 36 160 22Z" fill="#5c7cfa" opacity=".85"/>` } }),
+  doktor: () => bony({ tx: 50, ht: 7, top: [[75, 22], [110, 30], [145, 27], [170, 14]], bot: [[166, 16], [125, 28], [85, 21]], snout: [184, 46], tail: 'lyre', tailLen: 28, tailH: 18,
+    c: { back: '#495057', side: '#adb5bd', belly: '#ced4da', fin: '#212529', line: 'rgba(0,0,0,.6)' }, dorsal: [{ rr: 60, fr: 150, h: 10, shape: 'even', edge: '#4dabf7' }], anal: [{ rr: 60, fr: 120, h: 10, shape: 'even', edge: '#4dabf7' }], eye: { x: 168, y: 43, r: 4 }, gill: 152, lateral: false, pelvic: 140,
+    pat: { hlines: { n: 9, h: 24, col: '#1b1e22', w: 1.6, bow: 2 } }, extra: `<path d="M56 46 l14 -2 l-2 6 z" fill="#f76707" stroke="#c92a2a" stroke-width="1"/>`, pectoral: { l: 15, col: '#f59f00' } }),
+  kaiser: () => bony({ tx: 58, ht: 10, top: [[80, 30], [110, 36], [145, 32], [170, 16]], bot: [[166, 16], [130, 32], [90, 30]], snout: [184, 50], tail: 'round', tailLen: 20, tailH: 20, tailCol: '#ffd43b',
+    c: { back: '#1c3f94', side: '#1c7ed6', belly: '#3b5bdb', fin: '#1864ab', line: 'rgba(0,0,0,.5)' }, dorsal: [{ rr: 62, fr: 146, h: 14, shape: 'sail', trail: 18, col: '#1971c2', edge: '#74c0fc' }], anal: [{ rr: 62, fr: 120, h: 13, shape: 'sail', trail: 16, col: '#1864ab', edge: '#74c0fc' }], eye: { x: 170, y: 46, r: 4 }, gill: 152, lateral: false, pelvic: 140,
+    pat: { diag: { n: 10, x1: 76, dx: 9, col: '#ffd43b', w: 3 }, mask: `<path d="M156 18 Q166 40 162 80" stroke="#0b1f4d" stroke-width="10" fill="none"/><path d="M146 18 Q154 44 150 82" stroke="#74c0fc" stroke-width="2.5" fill="none"/>` }, pectoral: { l: 14, col: '#ffd43b' } }),
+  kugel: () => bony({ tx: 48, ht: 6, top: [[70, 18], [100, 34], [135, 37], [165, 28], [180, 14]], bot: [[178, 16], [150, 34], [110, 36], [72, 18]], snout: [190, 52], tail: 'round', tailLen: 18, tailH: 14,
+    c: { back: '#7d7468', side: '#cdbf9e', belly: '#f4efe0', fin: '#a39578' }, dorsal: [{ rr: 58, fr: 70, h: 10, shape: 'round' }], anal: [{ rr: 58, fr: 70, h: 9, shape: 'round' }], eye: { x: 166, y: 38, r: 6 }, gill: 148, lateral: false, pelvic: false,
+    pat: { spots: { n: 30, x1: 60, x2: 150, y1: .1, y2: .65, r: 2.5, col: '#4a4238' }, mask: `<ellipse cx="164" cy="38" rx="15" ry="10" fill="#2b2b2b" opacity=".8"/>` },
+    over: `<path d="M188 50 h4 M188 54 h4" stroke="#f8f9fa" stroke-width="2"/>`, mouth: 'term' }),
+  muraene: () => {
+    const b = 'M8 60 C30 44 60 40 90 44 C120 48 150 38 170 36 Q192 38 192 50 Q190 60 172 62 C150 66 120 66 90 64 C60 62 30 72 8 64 Z';
+    let s = ''; for (let i = 0; i < 46; i++) { const x = 18 + (i * 37) % 160, y = 42 + (i * 53) % 24; s += `<circle cx="${x}" cy="${y}" r="${1.6 + (i % 3)}" fill="#2b2a14" opacity=".75"/>`; }
+    return `<defs><clipPath id="mrc"><path d="${b}"/></clipPath></defs><path d="M10 58 C40 30 90 34 150 36 L150 42 C100 42 50 44 10 62 Z" fill="#6b6a2a"/><path d="${b}" fill="#a39a4c" stroke="rgba(0,0,0,.5)" stroke-width="1.5"/><g clip-path="url(#mrc)">${s}</g>
+      <path d="M192 49 Q176 50 160 56 Q174 58 190 55" fill="#3a1f1f" stroke="#222" stroke-width="1.2"/><path d="M186 50 l1.5 3 l1.5 -3 M180 51 l1.5 3 l1.5 -3 M174 52.5 l1.5 3 l1.5 -3 M184 55 l1.5 -3 l1.5 3 M178 56 l1.5 -3 l1.5 3" stroke="#fff" stroke-width="1.1" fill="none"/>
+      <circle cx="178" cy="43" r="3" fill="#f1f3f5" stroke="#222" stroke-width="1"/><circle cx="178.6" cy="43" r="1.6" fill="#111"/><path d="M190 42 l4 -4" stroke="#6b6a2a" stroke-width="2"/>`;
+  },
+  blaupunkt: () => {
+    let s = ''; for (let i = 0; i < 22; i++) { const a = i * 2.4, r = 6 + (i * 7) % 26; s += `<circle cx="${110 + Math.cos(a) * r * 1.3}" cy="${50 + Math.sin(a) * r}" r="${2.4 + (i % 3) * .6}" fill="#1c7ed6" stroke="#a5d8ff" stroke-width=".8"/>`; }
+    return `<path d="M72 52 Q40 54 6 62" stroke="#8a6d3b" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M40 56 L60 54" stroke="#1c7ed6" stroke-width="3"/><path d="M20 59 L34 57" stroke="#1c7ed6" stroke-width="3"/>
+      <ellipse cx="112" cy="50" rx="46" ry="38" fill="#b38b52" stroke="rgba(0,0,0,.45)" stroke-width="1.6"/><ellipse cx="112" cy="50" rx="30" ry="24" fill="#c9a46c" opacity=".6"/>${s}
+      <circle cx="140" cy="40" r="4" fill="#f4e2b8" stroke="#222" stroke-width="1"/><circle cx="140" cy="60" r="4" fill="#f4e2b8" stroke="#222" stroke-width="1"/><circle cx="141" cy="40" r="2" fill="#111"/><circle cx="141" cy="60" r="2" fill="#111"/>`;
+  },
+  napoleon: () => bony({ tx: 48, ht: 11, top: [[75, 24], [105, 32], [140, 33], [162, 36], [176, 26]], bot: [[172, 14], [140, 30], [100, 30], [70, 21]], snout: [188, 54], tail: 'round', tailLen: 22, tailH: 22,
+    c: { back: '#0b7285', side: '#22b8cf', belly: '#66d9e8', fin: '#1098ad', fin2: '#15aabf', line: 'rgba(0,0,0,.5)' }, dorsal: [{ rr: 60, fr: 150, h: 12, shape: 'sail', trail: 10, edge: '#0b7285' }], anal: [{ rr: 60, fr: 100, h: 12, shape: 'sail', trail: 10 }], eye: { x: 172, y: 44, r: 3.8, iris: '#fff3bf' }, gill: 152, lateral: false, pelvic: 138, lips: '#3bc9db',
+    pat: { vlines: { n: 14, x1: 58, dx: 7, col: '#0b5e6e', w: 1.2, op: .6 }, mask: `<path d="M176 46 l10 -3 M176 49 l9 1 M174 41 l9 -6" stroke="#0b3f4a" stroke-width="1.6"/>` } }),
+  barrakuda: () => bony({ tx: 36, ht: 6, top: [[60, 12], [100, 15], [145, 13], [175, 7]], bot: [[176, 8], [140, 14], [95, 15], [60, 11]], snout: [194, 52], mouth: 'teeth', tail: 'fork', tailLen: 26, tailH: 20,
+    c: { back: '#495057', side: '#adb5bd', belly: '#f1f3f5', fin: '#868e96' }, dorsal: [{ rr: 122, fr: 134, h: 13, shape: 'front', spines: 4 }, { rr: 58, fr: 70, h: 12, shape: 'front' }], anal: [{ rr: 58, fr: 70, h: 10, shape: 'front' }], pelvic: 118, eye: { x: 172, y: 46, r: 4.2 }, gill: 156,
+    pat: { bars: { xs: [52, 66, 80, 94, 108, 122, 136, 150], col: '#343a40', w: 4, len: -2, op: .5, slant: 6 } } }),
+};
+
 let SVGID = 0;
 function fishSVG(k, w) {
   const f = fishOf(k);
+  if (DRAW[k]) return `<svg viewBox="0 0 200 100" ${w ? 'width="' + w + '"' : ''} xmlns="http://www.w3.org/2000/svg">${DRAW[k]()}</svg>`;
   if (f.shark) return sharkSVG(f, w);
   if (f.art) return `<svg viewBox="0 0 200 100" ${w ? 'width="' + w + '"' : ''} xmlns="http://www.w3.org/2000/svg">${ART[f.art](f)}</svg>`;
   if (f.mola) return molaSVG(f, w);
@@ -431,6 +663,7 @@ function catchSVG(f) {
 function scrCatch(U, r, again) {
   document.querySelectorAll('.opts button').forEach(b => { b.disabled = true; if (b.textContent === r.right) b.classList.add('ok'); else if (b.dataset.picked) b.classList.add('bad'); });
   const btn = h('button', { class: 'castbtn', disabled: true, onclick: e => { e.currentTarget.disabled = true; again(); } }, '🎣 Nochmals auswerfen');
+  const info = r.ok && r.fish ? logCatch(r.fish) : {};
   if (r.ok) { // kurz die richtige Antwort zeigen, dann den Fisch an Land ziehen
     setTimeout(() => {
       const f = r.fish;
@@ -438,6 +671,8 @@ function scrCatch(U, r, again) {
         h('div', { class: 'catchrow' },
           h('div', { class: 'lake', html: catchSVG(f) }),
           h('div', { class: 'catch late' + tcls(f.rar) }, tierBadge(f.rar), h('div', { class: 'nm' }, (f.rar === 7 ? (fishOf(f.k).shark ? '🦈 ' : '🌟 ') : f.rar === 6 ? '🎉 ' : '') + f.n), h('div', { class: 'w' }, '+ ' + fmtKg(f.kg)),
+            f.crown ? h('div', { class: 'crownmsg' }, h('span', { html: crownSVG(f.crown, 30) }), CROWNS[f.crown][0] + '! (' + CROWNS[f.crown][1] + ')') : null,
+            info.first ? h('div', { class: 'newmsg' }, '📖 Neu im Fangtagebuch!') : info.max ? h('div', { class: 'newmsg' }, '⬆️ Neuer Rekord: grösster Fang dieser Art!') : info.min ? h('div', { class: 'newmsg' }, '⬇️ Neuer Rekord: kleinster Fang dieser Art!') : null,
             h('p', { class: 'muted', style: 'margin:6px 0 0' }, f.rar === 7 ? 'UNGLAUBLICH! Ein Monster-Fang!' : f.rar >= 5 ? 'Was für ein Brocken!' : f.rar >= 3 ? 'Schöner Fang!' : f.kg < 0.1 ? 'Ein kleiner Zappler.' : 'Gefangen!'))),
         h('div', { class: 'center' }, btn));
       setTimeout(() => btn.disabled = false, 1500);
@@ -583,7 +818,7 @@ function drawBoard() {
     else { const r = ranking(), top = r[0] ? r[0].kg || 1 : 1;
       rk.replaceChildren(...r.slice(0, 10).map((p, i) => h('div', { class: 'rk' }, h('span', { class: 'pl' }, ['🥇', '🥈', '🥉'][i] || i + 1), h('span', null, p.name, h('small', null, p.n + (p.n === 1 ? ' Fisch' : ' Fische'))), h('span', { class: 'v' }, fmtKg(p.kg)), h('div', { class: 'bar' }, h('i', { style: 'width:' + (100 * p.kg / top) + '%' }))))); }
   }
-  if (fd) fd.replaceChildren(...G.feed.map(f => h('div', { class: 'feeditem' + tcls(f.fish.rar) }, h('span', { class: 'tier', style: 'width:30px;height:30px;font-size:17px;background:' + TIER_COL[f.fish.rar] }, TIERS[f.fish.rar]), svgEl(fishSVG(f.fish.k)), h('span', null, h('b', null, f.name), ' fängt ' + (f.fish.acc || f.fish.n) + ' – ' + fmtKg(f.fish.kg) + (f.fish.rar >= 6 ? ' 🎉 ' + TIERS[f.fish.rar] + '-Tier!' : '')))));
+  if (fd) fd.replaceChildren(...G.feed.map(f => h('div', { class: 'feeditem' + tcls(f.fish.rar) }, h('span', { class: 'tier', style: 'width:30px;height:30px;font-size:17px;background:' + TIER_COL[f.fish.rar] }, TIERS[f.fish.rar]), svgEl(fishSVG(f.fish.k)), h('span', null, h('b', null, f.name), ' fängt ' + (f.fish.acc || f.fish.n) + ' – ' + fmtKg(f.fish.kg) + (f.fish.rar >= 6 ? ' 🎉 ' + TIERS[f.fish.rar] + '-Tier!' : '')), f.fish.crown ? h('span', { title: CROWNS[f.fish.crown][0], html: crownSVG(f.fish.crown, 24) }) : null)));
 }
 function startGame() {
   H.phase = 'game'; H.render = null;
@@ -675,10 +910,10 @@ Promise.all([netCheck(), window.SETS_READY]).then(() => {
   if (q.get('code') && !EMBED) {
     S.code = q.get('code').replace(/\D/g, '').slice(0, 5); S.name = q.get('name') || 'Gast';
     S.cid = sess('fish-cid-' + S.code) || ('f' + Math.random().toString(36).slice(2, 12)); sess('fish-cid-' + S.code, S.cid);
-    return sConnect();
+    diaryBtn(); return sConnect();
   }
   if (TEACHER && q.get('solo') !== '1') return hostSetup();
-  soloSetup();
+  diaryBtn(); soloSetup();
 });
 </script>
 </body>
