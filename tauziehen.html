@@ -79,6 +79,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .banner{position:absolute;left:50%;top:18px;transform:translateX(-50%);background:#fff;border-radius:14px;padding:10px 26px;font-size:34px;font-weight:900;box-shadow:0 8px 30px rgba(0,0,0,.18);white-space:nowrap}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
 .stats ol{margin:6px 0 0;padding-left:22px}
+.arena.solo{max-width:min(100%,calc(46vh * 1300 / 430));margin:0 auto}.arena.solo .banner{display:none}.arena.solo .siu{font-size:38px}.soloq{max-width:900px;margin:0 auto}
 .feed{display:flex;justify-content:space-between;margin-top:8px;font-size:15px;color:var(--muted);min-height:22px}
 /* SuS */
 .shead{display:flex;align-items:center;gap:10px;border-radius:14px;padding:8px 14px;color:#fff;font-weight:800;font-size:20px}
@@ -113,6 +114,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 const VERSION = 'V10';
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
+const SOLO = TEACHER && new URLSearchParams(location.search).get('solo') === '1'; // Lehrperson: alleine gegen den Computer testen, ohne Lobby
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
 const MAXPOS = 1;                 // Fahne bei ±1 = gewonnen
 const DRAW = 0.25;                // Mitte-Zone: bei Zeitende braucht ein Team mind. 25 % des Vorsprungs für den Sofort-Sieg, sonst unentschieden
@@ -283,7 +285,8 @@ function mathTask(ops, lv) {
 
 /* ======================= LEHRPERSON ======================= */
 const H = { peer: null, code: '', players: new Map(), phase: 'setup', cfg: null, game: null, kicked: new Set() };
-const CFG0 = { src: 'set', topics: null, ops: ['+', '−', '·', ':'], lv: 1, mins: 3, cool: 4, need: 0, figL: 'baer', figR: 'pinguin' };
+const CFG0 = { src: 'set', topics: null, ops: ['+', '−', '·', ':'], lv: 1, mins: 3, cool: 4, need: 0, figL: 'baer', figR: 'pinguin', cpu: 'mittel' };
+const CPU = { leicht: ['Leicht', 10000], mittel: ['Mittel', 7000], schwer: ['Schwer', 5000] }; // Computer-Gegner: im Schnitt alle … ms eine richtige Antwort
 function teamName(side) { return 'Team ' + FIGS[H.cfg['fig' + side]].name; }
 
 function setup() {
@@ -302,8 +305,8 @@ function setup() {
   }, figIcon(k, side === 'R'), FIGS[k].name)));
   const ok = C.src === 'set' ? nCards >= 4 : C.ops.length > 0;
   show(h('div', { class: 'top' }, h('a', { class: 'back', href: HOME }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, 'Tauziehen')),
-    h('h1', null, '🪢 Tauziehen'),
-    h('p', { class: 'sub' }, 'Zwei Teams ziehen am Seil: Jede richtige Antwort zieht das Seil ein Stück zum eigenen Team. Wer die Fahne über die Linie zieht oder bei Zeitende vorne liegt, gewinnt.'),
+    h('h1', null, SOLO ? '🪢 Tauziehen – selber ausprobieren' : '🪢 Tauziehen'),
+    h('p', { class: 'sub' }, SOLO ? 'Du ziehst alleine gegen den Computer – ganz ohne Lobby. So siehst du, wie das Spiel für die SuS abläuft.' : 'Zwei Teams ziehen am Seil: Jede richtige Antwort zieht das Seil ein Stück zum eigenen Team. Wer die Fahne über die Linie zieht oder bei Zeitende vorne liegt, gewinnt.'),
     h('div', { class: 'grid2' },
       h('div', { class: 'card' }, h('h2', null, 'Fragen'),
         window.fragenPicker({ current: C.src === 'math' ? 'math' : SET.id, math: true, onPick: id => { if (id === 'math') C.src = 'math'; else { C.src = 'set'; useSet(id); C.topics = Object.keys(SET.topics); } re(); } }),
@@ -316,11 +319,12 @@ function setup() {
         h('div', { class: 'row', style: 'margin-top:14px' }, h('b', null, 'Spielzeit:'), (() => { const s = h('select', { class: 'sel' }, [1, 2, 3, 4, 5].map(m => h('option', { value: m, selected: m === C.mins }, m + (m === 1 ? ' Minute' : ' Minuten')))); s.onchange = () => { C.mins = +s.value; save(); }; return s; })()),
         h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Wartezeit nach falscher Antwort:'), (() => { const s = h('select', { class: 'sel' }, [2, 4, 6, 8, 10].map(v => h('option', { value: v, selected: v === C.cool }, v + ' Sekunden'))); s.onchange = () => { C.cool = +s.value; save(); }; return s; })()),
         h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, 'Wer falsch antwortet, muss kurz warten. So lohnt sich blindes Raten nicht.'),
-        h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Vorsprung zum Sieg:'), (() => { const s = h('select', { class: 'sel' }, [[0, 'automatisch nach Teamgrösse'], [5, '5 richtige pro Person (kurzes Seil)'], [8, '8 richtige pro Person'], [10, '10 richtige pro Person'], [15, '15 richtige pro Person (langes Seil)']].map(([v, t]) => h('option', { value: v, selected: v === C.need }, t))); s.onchange = () => { C.need = +s.value; save(); }; return s; })())),
+        SOLO ? h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Computer:'), (() => { const s = h('select', { class: 'sel' }, Object.entries(CPU).map(([k, [t, ms]]) => h('option', { value: k, selected: k === C.cpu }, t + ' (etwa alle ' + ms / 1000 + ' Sekunden eine richtige)'))); s.onchange = () => { C.cpu = s.value; save(); }; return s; })()) : null,
+        h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Vorsprung zum Sieg:'), (() => { const s = h('select', { class: 'sel' }, [[0, SOLO ? 'automatisch (5 richtige)' : 'automatisch nach Teamgrösse'], [5, '5 richtige pro Person (kurzes Seil)'], [8, '8 richtige pro Person'], [10, '10 richtige pro Person'], [15, '15 richtige pro Person (langes Seil)']].map(([v, t]) => h('option', { value: v, selected: v === C.need }, t))); s.onchange = () => { C.need = +s.value; save(); }; return s; })())),
       h('div', { class: 'card' }, h('h2', null, 'Figuren'),
-        h('p', { class: 'muted', style: 'margin:0 0 6px' }, 'Linkes Team (blau)'), figPick('L'),
-        h('p', { class: 'muted', style: 'margin:14px 0 6px' }, 'Rechtes Team (orange)'), figPick('R'))),
-    h('div', { class: 'row', style: 'margin-top:18px' }, h('button', { class: 'btn big', disabled: !ok, onclick: () => { save(); openRoom(); } }, 'Spiel eröffnen')));
+        h('p', { class: 'muted', style: 'margin:0 0 6px' }, SOLO ? 'Du (blau)' : 'Linkes Team (blau)'), figPick('L'),
+        h('p', { class: 'muted', style: 'margin:14px 0 6px' }, SOLO ? 'Computer (orange)' : 'Rechtes Team (orange)'), figPick('R'))),
+    h('div', { class: 'row', style: 'margin-top:18px' }, SOLO ? h('button', { class: 'btn big', disabled: !ok, onclick: () => { save(); soloGame(); } }, 'Los geht’s!') : h('button', { class: 'btn big', disabled: !ok, onclick: () => { save(); openRoom(); } }, 'Spiel eröffnen')));
 }
 
 function openRoom() {
@@ -498,6 +502,18 @@ function endGame(winner) {
   clearInterval(G.timer); G.running = false;
   if (winner === null) winner = Math.abs(G.pos) <= DRAW ? 'draw' : G.pos < 0 ? 'L' : 'R'; // Zeitende: nur ausserhalb der Mitte-Zone gibt es einen Sieger
   G.winner = winner; H.phase = 'end';
+  endFx(winner, winner === 'draw' ? '🤝 Unentschieden – die Fahne ist in der Mitte-Zone!' : '🏆 ' + teamName(winner) + ' gewinnt!');
+  const top = side => players(side).slice().sort((a, b) => b.right - a.right).slice(0, 3).filter(p => p.right > 0);
+  const box = side => h('div', { class: 'card' }, h('b', { style: 'color:var(--' + side + ')' }, teamName(side) + ': ' + G.pulls[side] + ' richtige Antworten'),
+    top(side).length ? h('ol', null, top(side).map(p => h('li', null, p.name + ' – ' + p.right))) : null);
+  app.append(h('div', { class: 'stats' }, box('L'), box('R')),
+    h('div', { class: 'row', style: 'margin-top:16px' }, h('button', { class: 'btn big', onclick: () => { lobby(); } }, 'Nochmals spielen'), h('button', { class: 'btn ghost', onclick: () => { lobby(); H.phase = 'setup'; H.render = null; setup(); } }, 'Einstellungen ändern')));
+  H.players.forEach(p => p.online && send(p, endMsg(p)));
+}
+
+// Sieger springt (Siuuu), Verlierer fliegt in den Schlamm, Banner oben
+function endFx(winner, banner) {
+  const G = H.game;
   if (winner === 'L' || winner === 'R') {
     G.pos = winner === 'L' ? -MAXPOS : MAXPOS; // auch bei Zeitende: Sieger zieht das Seil ganz zu sich, damit der Verlierer in der Pfütze landet
     const lose = winner === 'L' ? 'R' : 'L';
@@ -510,13 +526,80 @@ function endGame(winner) {
   }
   drawArena();
   const arena = document.querySelector('.arena');
-  if (arena) arena.append(h('div', { class: 'banner', style: 'color:' + (winner === 'L' ? 'var(--L)' : winner === 'R' ? 'var(--R)' : 'var(--ink)') }, winner === 'draw' ? '🤝 Unentschieden – die Fahne ist in der Mitte-Zone!' : '🏆 ' + teamName(winner) + ' gewinnt!'));
-  const top = side => players(side).slice().sort((a, b) => b.right - a.right).slice(0, 3).filter(p => p.right > 0);
-  const box = side => h('div', { class: 'card' }, h('b', { style: 'color:var(--' + side + ')' }, teamName(side) + ': ' + G.pulls[side] + ' richtige Antworten'),
-    top(side).length ? h('ol', null, top(side).map(p => h('li', null, p.name + ' – ' + p.right))) : null);
-  app.append(h('div', { class: 'stats' }, box('L'), box('R')),
-    h('div', { class: 'row', style: 'margin-top:16px' }, h('button', { class: 'btn big', onclick: () => { lobby(); } }, 'Nochmals spielen'), h('button', { class: 'btn ghost', onclick: () => { lobby(); H.phase = 'setup'; H.render = null; setup(); } }, 'Einstellungen ändern')));
-  H.players.forEach(p => p.online && send(p, endMsg(p)));
+  if (arena) arena.append(h('div', { class: 'banner', style: 'color:' + (winner === 'L' ? 'var(--L)' : winner === 'R' ? 'var(--R)' : 'var(--ink)') }, banner));
+}
+
+/* ======================= Selber ausprobieren (Lehrperson gegen den Computer) ======================= */
+function soloGame() {
+  const C = H.cfg, need = C.need || 5;
+  H.phase = 'game'; H.render = null;
+  const P = H.solo = { deck: [], q: null, seq: 0, right: 0, wrong: 0, streak: 0 };
+  const G = H.game = { pos: 0, need, step: 1 / need, left: C.mins * 60, running: false, pulls: { L: 0, R: 0 }, feed: {}, timer: null, cpuT: null };
+  const hud = h('div', { class: 'hud' },
+    h('div', { class: 'tn L', style: 'color:var(--L)' }, 'Du · ' + teamName('L'), h('small', { id: 'cntL' }, '0 richtige')),
+    h('div', { class: 'clock', id: 'clock' }, fmt(G.left)),
+    h('div', { class: 'tn R', style: 'color:var(--R)' }, '🤖 Computer · ' + teamName('R'), h('small', { id: 'cntR' }, '0 richtige')));
+  const arena = h('div', { class: 'arena solo', html: arenaSVG() });
+  const cd = h('div', { class: 'countdown' }, '3'); arena.append(cd);
+  show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { if (G.running) soloEnd(null); else { soloStop(); H.game = null; H.phase = 'setup'; setup(); } } }, '⏹ Spiel beenden'), h('span', { class: 'ttl' }, 'Tauziehen · selber ausprobieren')),
+    hud, arena, h('div', { class: 'feed' }, h('span', { id: 'feedL', style: 'color:var(--L);font-weight:700' }), h('span', { id: 'feedR', style: 'color:var(--R);font-weight:700' })),
+    h('div', { id: 'sq', class: 'soloq' }, h('p', { class: 'muted', style: 'text-align:center' }, 'Gleich geht’s los …')));
+  let n = 3; const t = setInterval(() => {
+    if (H.game !== G) return clearInterval(t);
+    n--; if (n > 0) { cd.textContent = n; return; }
+    clearInterval(t); cd.textContent = 'Los!'; setTimeout(() => cd.remove(), 700);
+    G.running = true; G.end = Date.now() + G.left * 1000;
+    soloQ(); cpuNext();
+    G.timer = setInterval(() => { G.left = Math.max(0, Math.round((G.end - Date.now()) / 1000)); drawArena(); if (G.left <= 0) soloEnd(null); }, 250);
+  }, 900);
+}
+function soloStop() { const G = H.game; if (G) { clearInterval(G.timer); clearTimeout(G.cpuT); G.running = false; } }
+function cpuNext() { // der Computer zieht in zufälligen Abständen
+  const G = H.game, ms = (CPU[H.cfg.cpu] || CPU.mittel)[1];
+  G.cpuT = setTimeout(() => { if (H.game !== G || !G.running) return; soloPull('R', 1, '🤖 Computer zieht! 💪'); cpuNext(); }, ms * (0.6 + 0.8 * Math.random()));
+}
+function soloPull(side, mult, txt) {
+  const G = H.game;
+  G.pos += (side === 'L' ? -1 : 1) * mult * G.step; G.pos = Math.max(-MAXPOS, Math.min(MAXPOS, G.pos)); G.pulls[side]++;
+  G.feed[side] = txt; tug(side); drawArena();
+  if (Math.abs(G.pos) >= MAXPOS) soloEnd(G.pos < 0 ? 'L' : 'R');
+}
+function soloQ() {
+  const G = H.game, P = H.solo; if (!G || !G.running) return;
+  nextQ(P); const q = P.q, seq = ++P.seq, I = q.img && window.IMGS && IMGS[q.img];
+  const opts = h('div', { class: 'opts' }, q.opts.map((o, i) => h('button', { onclick: e => soloAns(i, seq, e.currentTarget) }, o)));
+  const box = document.getElementById('sq'); if (!box) return;
+  box.replaceChildren(h('div', { class: 'prompt' + (q.math ? ' math' : '') }, h('span', null, q.q + (q.math ? ' = ?' : '')),
+      I && q.m ? h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }), h('span', { class: 'pmark', style: `left:${100 * q.m[0] / I.w}%;top:${100 * q.m[1] / I.h}%` })) : null),
+    opts, h('p', { id: 'fb', style: 'text-align:center;font-weight:700;font-size:20px;min-height:30px' }));
+  setTimeout(() => readLock(opts.querySelectorAll('button'), 'tzs' + seq + q.q, opts), 0);
+}
+function soloAns(i, seq, btn) {
+  const G = H.game, P = H.solo; if (!G || !G.running || seq !== P.seq) return;
+  const q = P.q, ok = q.opts[i] === q.a;
+  document.querySelectorAll('#sq .opts button').forEach(b => { b.disabled = true; if (b.textContent === q.a) b.classList.add('ok'); else if (b === btn) b.classList.add('bad'); });
+  let mult = 1;
+  if (ok) { P.right++; P.streak++; mult = Math.min(2, 1 + 0.2 * Math.max(0, P.streak - 2)); }
+  else { P.wrong++; P.streak = 0; }
+  const fb = document.getElementById('fb');
+  if (fb) { fb.textContent = ok ? '✅ Richtig – du ziehst!' + (mult > 1 ? ' 🔥 ' + P.streak + 'er-Serie: ' + String(mult.toFixed(1)).replace('.', ',') + '× Kraft!' : P.streak === 2 ? ' Noch 1 richtige für die 🔥 Serie!' : '') : '❌ Falsch – richtig war «' + q.a + '»'; fb.style.color = ok ? 'var(--ok)' : 'var(--bad)'; }
+  if (ok) { soloPull('L', mult, 'Du ziehst' + (mult > 1 ? ' ' + String(mult.toFixed(1)).replace('.', ',') + '× 🔥' : '! 💪')); if (G.running) setTimeout(() => { if (H.game === G && G.running && seq === P.seq) soloQ(); }, 600); return; }
+  const cool = H.cfg.cool || 4, end = Date.now() + cool * 1000;
+  const cbox = h('div', { class: 'cool' }, h('div', { class: 'cnum' }), h('div', null, 'Kurz warten … dann geht’s weiter'), h('div', { class: 'cbar' }, h('i', { style: 'animation-duration:' + cool + 's' })));
+  document.getElementById('sq')?.append(cbox); const num = cbox.querySelector('.cnum');
+  const tick = () => { const l = Math.ceil((end - Date.now()) / 1000); if (!cbox.isConnected || l <= 0) return; num.textContent = '⏳ ' + l; setTimeout(tick, 200); }; tick();
+  setTimeout(() => { if (H.game === G && G.running && seq === P.seq) soloQ(); }, cool * 1000);
+}
+function soloEnd(winner) {
+  const G = H.game, P = H.solo; if (!G || H.phase !== 'game') return;
+  soloStop();
+  if (winner === null) winner = Math.abs(G.pos) <= DRAW ? 'draw' : G.pos < 0 ? 'L' : 'R';
+  G.winner = winner; H.phase = 'end';
+  endFx(winner, winner === 'draw' ? '🤝 Unentschieden – die Fahne ist in der Mitte-Zone!' : winner === 'L' ? '🏆 Du gewinnst!' : '🤖 Der Computer gewinnt!');
+  document.getElementById('sq')?.replaceChildren(h('div', { class: 'card', style: 'text-align:center;margin-top:12px' },
+    h('h2', null, winner === 'draw' ? '🤝 Unentschieden!' : winner === 'L' ? '🏆 Gewonnen!' : '🟫 Ab in den Schlamm!'),
+    h('p', { style: 'margin:0 0 14px' }, 'Du hattest ' + P.right + ' richtige' + (P.wrong ? ' und ' + P.wrong + ' falsche' : '') + ' Antworten. Der Computer hatte ' + G.pulls.R + ' richtige.'),
+    h('div', { class: 'row', style: 'justify-content:center' }, h('button', { class: 'btn big', onclick: soloGame }, 'Nochmals'), h('button', { class: 'btn ghost', onclick: () => { H.phase = 'setup'; setup(); } }, 'Einstellungen ändern'))));
 }
 
 /* ======================= SuS ======================= */
@@ -602,7 +685,7 @@ Promise.all([netCheck(), window.SETS_READY]).then(() => {
     return sConnect();
   }
   if (!TEACHER) { location.replace('/quiz-live.html?join=1'); return; }
-  setup();
+  setup(); // SOLO: gleiche Einstellungen, dann «Los geht’s!» gegen den Computer
 });
 </script>
 </body>

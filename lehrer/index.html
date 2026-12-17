@@ -10,6 +10,7 @@ a.back{color:var(--acc);text-decoration:none;font-size:14px}
 a.card:hover{border-color:var(--acc)}
 .card b{display:block;font-size:18px}.card span{color:var(--muted);font-size:14px}
 .card.off{opacity:.55}
+.grid.solo{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.sbtn{text-align:center;padding:14px 10px}.sbtn .ic{display:block;font-size:34px;line-height:1.2}.sbtn b{font-size:17px}.sbtn span{display:block;font-size:13px}
 .big{display:flex;align-items:center;gap:16px;padding:20px 22px}.big .ic{font-size:40px;line-height:1}.big b{font-size:21px}
 .card.main{border:2px solid var(--acc);background:#e3f0f0}
 h2{font-size:18px;margin:28px 0 10px}
@@ -41,7 +42,14 @@ h2{font-size:18px;margin:28px 0 10px}
 <a class="card big" href="/lehrer/memory.html"><span class="ic">🧠</span><div><b>Memory am Beamer</b><span>Klassenmodus: Teams sind abwechselnd dran</span></div></a>
 <a class="card big" href="/lehrer/domino.html"><span class="ic">🁫</span><div><b>Domino am Beamer</b><span>Klassenmodus: Teams legen abwechselnd den passenden Stein</span></div></a>
 <a class="card big" href="/lehrer/fragen.html"><span class="ic">✏️</span><div><b>Fragen bearbeiten</b><span>Fragen und Antworten ändern, löschen oder neue hinzufügen</span></div></a>
-<a class="card big" href="/lehrer/quiz-live.html?solo=1"><span class="ic">🏃</span><div><b>Selber ausprobieren</b><span>Quiz alleine üben, wie die SuS</span></div></a>
+</div>
+<h2>🏃 Selber ausprobieren <span style="font-weight:400;font-size:15px;color:var(--muted)">– alleine testen, ohne Lobby und ohne SuS</span></h2>
+<div class="grid solo">
+<a class="card sbtn" href="/lehrer/quiz-live.html?solo=1"><span class="ic">🎮</span><b>Quiz</b><span>wie die SuS alleine</span></a>
+<a class="card sbtn" href="/lehrer/tauziehen.html?solo=1"><span class="ic">🪢</span><b>Tauziehen</b><span>du gegen den Computer</span></a>
+<a class="card sbtn" href="/lehrer/angeln.html?solo=1"><span class="ic">🎣</span><b>Angelfieber</b><span>alleine angeln</span></a>
+<a class="card sbtn" href="/lehrer/memory.html?solo=1"><span class="ic">🧠</span><b>Memory</b><span>alleine Paare suchen</span></a>
+<a class="card sbtn" href="/lehrer/domino.html?solo=1"><span class="ic">🁫</span><b>Domino</b><span>alleine legen</span></a>
 </div>
 <h2>Bald</h2>
 <div class="grid">
@@ -76,7 +84,7 @@ const PREFIX = 'lernspiele-quiz-';
 const R = { peer: null, code: '', n: 0, conns: new Map(), people: new Map(), game: null, app: null, ready: false, frame: null };
 const PAGE = { quiz: 'quiz-live.html', tz: 'tauziehen.html', fish: 'angeln.html', lobby: 'lobby.html' };
 const cleanName = n => String(n || '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Gast';
-const appOf = href => { const u = new URL(href, location.href), p = u.pathname; if (/quiz-live\.html$/.test(p) && u.searchParams.get('host') === '1') return 'quiz'; if (/tauziehen\.html$/.test(p)) return 'tz'; if (/angeln\.html$/.test(p)) return 'fish'; return null; };
+const appOf = href => { const u = new URL(href, location.href), p = u.pathname; if (u.searchParams.get('solo') === '1') return null; if (/quiz-live\.html$/.test(p) && u.searchParams.get('host') === '1') return 'quiz'; if (/tauziehen\.html$/.test(p)) return 'tz'; if (/angeln\.html$/.test(p)) return 'fish'; return null; };
 const urlFor = (app, name) => PAGE[app] + '?code=' + R.code + '&name=' + encodeURIComponent(name || 'Gast');
 function goAll(app) { R.conns.forEach(r => { if (r.name) { r.inGame = false; try { r.conn.send({ t: 'go', url: urlFor(app, r.name) }); } catch (e) { } } }); }
 function toFrame(m) { if (R.frame && R.frame.contentWindow) R.frame.contentWindow.postMessage(m, location.origin); }
