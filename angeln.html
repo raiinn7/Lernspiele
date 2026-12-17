@@ -935,7 +935,7 @@ function hostData(conn, d) {
   if (d.t === 'ans' && p.q && d.seq === p.seq) {
     const ok = p.q.opts[d.i] === p.q.a, r = { t: 'res', ok, right: p.q.a }; p.q = null;
     if (!ok) { r.cool = CFG.cool || 4; p.block = Date.now() + r.cool * 1000; }
-    if (ok) { r.fish = rollFish(); p.kg = Math.round((p.kg + r.fish.kg) * 100) / 100; p.n++; p.list.push(r.fish); G.feed.unshift({ name: p.name, fish: r.fish }); G.feed.length = Math.min(G.feed.length, 7);
+    if (ok) { r.fish = rollFish(); p.kg = Math.round((p.kg + r.fish.kg) * 100) / 100; p.n++; p.list.push(r.fish); G.feed.unshift({ name: p.name, fish: r.fish }); G.feed.length = Math.min(G.feed.length, 30);
       if (r.fish.rar >= 6) { const m = { t: 'big', name: p.name, fish: r.fish }; players().forEach(o => o !== p && send(o, m)); bigPop(p.name, r.fish); } }
     r.kg = p.kg; r.n = p.n; send(p, r); drawBoard();
   }
@@ -974,6 +974,10 @@ function drawBoard() {
       rk.replaceChildren(...r.slice(0, 10).map((p, i) => h('div', { class: 'rk' }, h('span', { class: 'pl' }, ['🥇', '🥈', '🥉'][i] || i + 1), h('span', null, p.name, h('small', null, p.n + (p.n === 1 ? ' Fisch' : ' Fische'))), h('span', { class: 'v' }, fmtKg(p.kg)), h('div', { class: 'bar' }, h('i', { style: 'width:' + (100 * p.kg / top) + '%' }))))); }
   }
   if (fd) fd.replaceChildren(...G.feed.map(f => h('div', { class: 'feeditem' + tcls(f.fish.rar) }, h('span', { class: 'tier', style: 'width:30px;height:30px;font-size:17px;background:' + TIER_COL[f.fish.rar] }, TIERS[f.fish.rar]), svgEl(fishSVG(f.fish.k)), h('span', null, h('b', null, f.name), ' fängt ' + (f.fish.acc || f.fish.n) + ' – ' + fmtKg(f.fish.kg) + (f.fish.rar >= 6 ? ' 🎉 ' + TIERS[f.fish.rar] + '-Tier!' : '')), f.fish.crown ? h('span', { title: CROWNS[f.fish.crown][0], html: crownSVG(f.fish.crown, 24) }) : null)));
+  if (fd) { // Neueste Fänge: so viele, wie bis ganz unten Platz haben (mindestens bis zum Ende der Rangliste)
+    const lim = Math.max(rk ? rk.getBoundingClientRect().bottom : 0, innerHeight - 12);
+    [...fd.children].forEach((el, i) => { if (i >= 3 && el.getBoundingClientRect().bottom > lim + 1) el.remove(); });
+  }
 }
 function startGame() {
   H.phase = 'game'; H.render = null; document.getElementById('diaryBtn')?.remove();
