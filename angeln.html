@@ -55,7 +55,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .catch .nm{font-size:28px;font-weight:900}.catch .w{font-size:40px;font-weight:900;color:#0b5e8a}
 .rar{display:inline-block;border-radius:8px;padding:3px 12px;font-size:16px;font-weight:900;color:#fff;letter-spacing:.03em}
 .catch.tA{border-color:#f76707}.catch.tZ{border-color:#e64980;box-shadow:0 0 0 6px rgba(230,73,128,.3);animation:glowz 1s ease-in-out infinite}@keyframes glowz{50%{box-shadow:0 0 0 14px rgba(230,73,128,.08)}}.catch.tS{border-color:#d4a017;box-shadow:0 0 0 6px rgba(212,160,23,.3);animation:glow 1s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 0 12px rgba(245,159,0,.1)}}
-.catchrow{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:center}.catchrow .catch{margin:0}@media (max-width:760px){.catchrow{grid-template-columns:1fr}}
+.catchrow{display:grid;grid-template-columns:2.3fr 1fr;gap:16px;align-items:center}.catchrow .catch{padding:14px 12px}.catchrow .catch .pic svg{width:100%;max-width:260px;height:auto}.catchrow .catch .nm{font-size:24px}.catchrow .catch .w{font-size:34px;display:flex;align-items:center;justify-content:center;gap:6px}.catchrow .catch{margin:0}@media (max-width:760px){.catchrow{grid-template-columns:1fr}}
 .catch.late{opacity:0;animation:cin .5s ease-out 1.6s forwards}@keyframes cin{from{opacity:0;transform:translateX(30px) scale(.9)}to{opacity:1;transform:none}}
 .board{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}@media (max-width:900px){.board{grid-template-columns:1fr}}
 .rk{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin-bottom:6px;font-size:21px;font-weight:700}
@@ -125,7 +125,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V13';
+const VERSION = 'V14';
 const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrer/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -150,7 +150,7 @@ function local(k, v) { try { if (v === undefined) return JSON.parse(localStorage
 function sess(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 const fmt = s => Math.floor(s / 60) + ':' + String(Math.max(0, s) % 60).padStart(2, '0');
 const svgEl = str => { const t = document.createElement('template'); t.innerHTML = str.trim(); return t.content.firstChild; };
-const fmtKg = kg => kg < 0.1 ? Math.max(1, Math.round(kg * 1000)) + ' g' : kg < 1 ? kg.toFixed(2).replace('.', ',') + ' kg' : kg.toFixed(1).replace('.', ',') + ' kg';
+const fmtKg = kg => kg <= 0 ? '0 kg' : kg < 0.1 ? Math.max(1, Math.round(kg * 1000)) + ' g' : kg < 1 ? kg.toFixed(2).replace('.', ',') + ' kg' : kg.toFixed(1).replace('.', ',') + ' kg';
 
 /* ---------- Fische (Glück!) ----------
    Stufen F (häufig) bis S (sehr selten). p = Wahrscheinlichkeit in %, min/max = Gewicht in kg (leichte Fische häufiger) */
@@ -804,10 +804,11 @@ function scrCatch(U, r, again) {
       show(h('div', { class: 'hdr' }, h('div', null, h('b', { style: 'font-size:20px' }, '🎣 ' + U.name), h('div', { class: 'kg' }, fmtKg(U.kg), h('small', null, ' · ' + U.n + (U.n === 1 ? ' Fisch' : ' Fische')))), h('div', { class: 'clock', id: 'uclock' })),
         h('div', { class: 'catchrow' },
           h('div', { class: 'lake', html: catchSVG(f) }),
-          h('div', { class: 'catch late' + tcls(f.rar) }, tierBadge(f.rar), h('div', { class: 'nm' }, (f.rar === 7 ? (fishOf(f.k).shark ? '🦈 ' : '🌟 ') : f.rar === 6 ? '🎉 ' : '') + f.n), h('div', { class: 'w' }, '+ ' + fmtKg(f.kg)),
-            f.crown ? h('div', { class: 'crownmsg' }, h('span', { html: crownSVG(f.crown, 30) }), CROWNS[f.crown][0] + '! (' + CROWNS[f.crown][1] + ')') : null,
-            info.first ? h('div', { class: 'newmsg' }, '📖 Neu im Fangtagebuch!') : info.max ? h('div', { class: 'newmsg' }, '⬆️ Neuer Rekord: grösster Fang dieser Art!') : info.min ? h('div', { class: 'newmsg' }, '⬇️ Neuer Rekord: kleinster Fang dieser Art!') : null,
-            h('p', { class: 'muted', style: 'margin:6px 0 0' }, f.k === 'albino' ? 'LEGENDÄR! Den hat noch kaum jemand gesehen!' : f.rar === 7 ? 'UNGLAUBLICH! Ein Monster-Fang!' : f.rar >= 5 ? 'Was für ein Brocken!' : f.rar >= 3 ? 'Schöner Fang!' : f.kg < 0.1 ? 'Ein kleiner Zappler.' : 'Gefangen!'))),
+          h('div', { class: 'catch late' + tcls(f.rar) }, tierBadge(f.rar), h('div', { class: 'nm' }, (f.rar === 7 ? (fishOf(f.k).shark ? '🦈 ' : '🌟 ') : f.rar === 6 ? '🎉 ' : '') + f.n),
+            h('div', { class: 'pic', html: fishSVG(f.k) }),
+            h('div', { class: 'w' }, f.crown ? h('span', { title: CROWNS[f.crown][0], html: crownSVG(f.crown, CROWNS[f.crown][3] ? 24 : 32) }) : null, '+ ' + fmtKg(f.kg)),
+            info.first ? h('div', { class: 'newmsg' }, '📖 Neu im Fangtagebuch!') : null,
+            f.crown && (info.newCrown || (!CROWNS[f.crown][3] && info.max) || (CROWNS[f.crown][3] && info.min)) ? h('div', { class: 'crownmsg' }, h('span', { html: crownSVG(f.crown, 26) }), 'Neuer Kronen-Rekord!') : null)),
         h('div', { class: 'center' }, btn));
       setTimeout(() => btn.disabled = false, 1500);
     }, 600);
