@@ -53,7 +53,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .catch{background:#fff;border-radius:18px;border:3px solid var(--line);padding:18px;text-align:center;max-width:560px;margin:14px auto}
 .catch svg{width:min(320px,80%);height:auto}
 .catch .nm{font-size:28px;font-weight:900}.catch .w{font-size:40px;font-weight:900;color:#0b5e8a}
-.rar{display:inline-block;border-radius:8px;padding:3px 12px;font-size:16px;font-weight:900;color:#fff;letter-spacing:.03em}
+.rar{display:inline-block;border-radius:8px;padding:3px 12px;font-size:16px;font-weight:900;color:#fff;letter-spacing:.03em}.catch .rar{font-size:21px;padding:4px 16px;border-radius:10px}
 .catch.tA{border-color:#f76707}.catch.tZ{border-color:#e64980;box-shadow:0 0 0 6px rgba(230,73,128,.3);animation:glowz 1s ease-in-out infinite}@keyframes glowz{50%{box-shadow:0 0 0 14px rgba(230,73,128,.08)}}.catch.tS{border-color:#d4a017;box-shadow:0 0 0 6px rgba(212,160,23,.3);animation:glow 1s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 0 12px rgba(245,159,0,.1)}}
 .catchrow{display:grid;grid-template-columns:2.6fr 1fr;gap:14px;align-items:stretch}.catchrow .catch{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.catchrow .catch{padding:14px 12px}.catch.side{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.catch.side .bigemo{font-size:64px;line-height:1;animation:sbob 1.4s ease-in-out infinite}@keyframes sbob{50%{transform:translateY(-8px)}}.catch.side .w{font-size:32px}.catchrow .catch .pic svg{width:100%;max-width:300px;height:auto}.catchrow .catch .nm{font-size:27px}.catchrow .catch .w{font-size:38px;display:flex;align-items:center;justify-content:center;gap:6px}.catchrow .catch{margin:0}@media (max-width:760px){.catchrow{grid-template-columns:1fr}}
 .catch.late{opacity:0;animation:cin .5s ease-out 1.6s forwards}@keyframes cin{from{opacity:0;transform:translateX(30px) scale(.9)}to{opacity:1;transform:none}}
@@ -624,7 +624,19 @@ Object.assign(DRAW, {
 });
 
 let SVGID = 0;
+// Bild mittig: Inhalt ausmessen (einmal pro Art) und den Bildausschnitt so legen, dass links/rechts und oben/unten gleich viel Rand bleibt
+const FISH_BOX = {};
 function fishSVG(k, w) {
+  const raw = fishSVGraw(k, w);
+  if (!document.body) return raw;
+  if (!FISH_BOX[k]) {
+    try { const d = document.createElement('div'); d.style.cssText = 'position:absolute;left:-9999px;top:0;width:400px;visibility:hidden'; d.innerHTML = raw; document.body.appendChild(d);
+      const b = d.querySelector('svg').getBBox(); d.remove(); FISH_BOX[k] = b.width ? { x: b.x + b.width / 2 - 100, y: b.y + b.height / 2 - 50 } : { x: 0, y: 0 }; } catch (e) { FISH_BOX[k] = { x: 0, y: 0 }; }
+  }
+  const o = FISH_BOX[k];
+  return raw.replace(/viewBox="0 0 200 100"/, `viewBox="${o.x.toFixed(1)} ${o.y.toFixed(1)} 200 100"`);
+}
+function fishSVGraw(k, w) {
   const f = fishOf(k);
   if (DRAW[k]) return `<svg viewBox="0 0 200 100" ${w ? 'width="' + w + '"' : ''} xmlns="http://www.w3.org/2000/svg">${DRAW[k]()}</svg>`;
   if (f.shark) return sharkSVG(f, w);
