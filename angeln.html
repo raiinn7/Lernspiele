@@ -55,7 +55,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .catch .nm{font-size:28px;font-weight:900}.catch .w{font-size:40px;font-weight:900;color:#0b5e8a}
 .rar{display:inline-block;border-radius:8px;padding:3px 12px;font-size:16px;font-weight:900;color:#fff;letter-spacing:.03em}
 .catch.tA{border-color:#f76707}.catch.tZ{border-color:#e64980;box-shadow:0 0 0 6px rgba(230,73,128,.3);animation:glowz 1s ease-in-out infinite}@keyframes glowz{50%{box-shadow:0 0 0 14px rgba(230,73,128,.08)}}.catch.tS{border-color:#d4a017;box-shadow:0 0 0 6px rgba(212,160,23,.3);animation:glow 1s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 0 12px rgba(245,159,0,.1)}}
-.catchrow{display:grid;grid-template-columns:2.3fr 1fr;gap:16px;align-items:center}.catchrow .catch{padding:14px 12px}.catchrow .catch .pic svg{width:100%;max-width:260px;height:auto}.catchrow .catch .nm{font-size:24px}.catchrow .catch .w{font-size:34px;display:flex;align-items:center;justify-content:center;gap:6px}.catchrow .catch{margin:0}@media (max-width:760px){.catchrow{grid-template-columns:1fr}}
+.catchrow{display:grid;grid-template-columns:2.3fr 1fr;gap:16px;align-items:center}.catchrow .catch{padding:14px 12px}.catch.side{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.catch.side .bigemo{font-size:64px;line-height:1;animation:sbob 1.4s ease-in-out infinite}@keyframes sbob{50%{transform:translateY(-8px)}}.catch.side .w{font-size:28px}.catchrow .catch .pic svg{width:100%;max-width:260px;height:auto}.catchrow .catch .nm{font-size:24px}.catchrow .catch .w{font-size:34px;display:flex;align-items:center;justify-content:center;gap:6px}.catchrow .catch{margin:0}@media (max-width:760px){.catchrow{grid-template-columns:1fr}}
 .catch.late{opacity:0;animation:cin .5s ease-out 1.6s forwards}@keyframes cin{from{opacity:0;transform:translateX(30px) scale(.9)}to{opacity:1;transform:none}}
 .board{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}@media (max-width:900px){.board{grid-template-columns:1fr}}
 .rk{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin-bottom:6px;font-size:21px;font-weight:700}
@@ -749,12 +749,18 @@ function newQ(deck) {
 function scrFish(U, left) {
   show(h('div', { class: 'hdr' }, h('div', null, h('b', { style: 'font-size:20px' }, '🎣 ' + U.name), h('div', { class: 'kg' }, fmtKg(U.kg), h('small', null, ' · ' + U.n + (U.n === 1 ? ' Fisch' : ' Fische')))),
       left != null ? h('div', { class: 'clock', id: 'uclock' }, fmt(left)) : null),
-    h('div', { class: 'lake', html: lakeSVG('none') }),
+    h('div', { class: 'catchrow' }, h('div', { class: 'lake', html: lakeSVG('none') }), sideCard(U)),
     h('div', { class: 'center' }, h('button', { class: 'castbtn', onclick: e => { e.currentTarget.disabled = true; U.onCast(); } }, '🎣 Auswerfen!')));
+}
+// rechte Karte neben dem Steg (gleich gross wie beim Fang): letzter Fang oder kurzer Hinweis
+function sideCard(U, txt) {
+  const f = U.last;
+  if (txt || !f) return h('div', { class: 'catch side' }, h('div', { class: 'bigemo' }, txt ? '🐟' : '🎣'), h('div', { class: 'nm' }, txt || 'Wirf die Angel aus!'), txt ? null : h('p', { class: 'muted', style: 'margin:6px 0 0' }, 'Beantworte die Frage richtig, um den Fisch an Land zu ziehen.'));
+  return h('div', { class: 'catch side' + tcls(f.rar) }, h('div', { class: 'muted', style: 'font-weight:700' }, 'Letzter Fang'), tierBadge(f.rar), h('div', { class: 'nm' }, f.n), h('div', { class: 'pic', html: fishSVG(f.k) }), h('div', { class: 'w' }, fmtKg(f.kg)));
 }
 function scrCasting(U) {
   const lake = h('div', { class: 'lake', html: lakeSVG('cast') });
-  show(h('div', { class: 'hdr' }, h('div', { class: 'kg' }, fmtKg(U.kg)), h('div', { class: 'clock', id: 'uclock' })), lake, h('p', { class: 'center muted' }, 'Da beisst etwas an … 🐟'));
+  show(h('div', { class: 'hdr' }, h('div', { class: 'kg' }, fmtKg(U.kg)), h('div', { class: 'clock', id: 'uclock' })), h('div', { class: 'catchrow' }, lake, sideCard(U, 'Da beisst etwas an …')));
   setTimeout(() => { const b = lake.querySelector('.bob'); if (b) b.setAttribute('class', 'bob bite'); }, 1250);
 }
 function scrQuestion(U, d) {
@@ -798,6 +804,7 @@ function scrCatch(U, r, again) {
   document.querySelectorAll('.opts button').forEach(b => { b.disabled = true; if (b.textContent === r.right) b.classList.add('ok'); else if (b.dataset.picked) b.classList.add('bad'); });
   const btn = h('button', { class: 'castbtn', disabled: true, onclick: e => { e.currentTarget.disabled = true; again(); } }, '🎣 Nochmals auswerfen');
   const info = r.ok && r.fish ? logCatch(r.fish) : {};
+  if (r.ok && r.fish) U.last = r.fish;
   if (r.ok) { // kurz die richtige Antwort zeigen, dann den Fisch an Land ziehen
     setTimeout(() => {
       const f = r.fish;
