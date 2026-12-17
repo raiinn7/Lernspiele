@@ -259,9 +259,9 @@ function figIcon(kind, flip) { return svgEl(`<svg viewBox="-215 -140 240 290" xm
 
 /* ---------- Fragen: Fragensatz oder Mathe-Kopfrechnen ---------- */
 let SET = null, CARDS = [];
-function useSet(id) { SET = (window.SETS || []).find(x => x.id === id) || window.SETS[0]; CARDS = SET.cards; local('lernspiele-set', SET.id); }
+function useSet(id) { SET = (window.SETS || []).find(x => x.id === id) || window.SETS[0]; CARDS = window.playCards(SET); local('lernspiele-set', SET.id); }
 function optsFor(id) {
-  const c = CARDS[id], all = CARDS.map((x, i) => i).filter(i => i !== id && !CARDS[i].loc);
+  const c = CARDS[id], all = window.distractorPool(CARDS, id);
   const grp = c.g ? shuffle(all.filter(i => CARDS[i].g === c.g)) : [];
   const same = shuffle(all.filter(i => CARDS[i].t === c.t && !(c.g && CARDS[i].g === c.g)));
   const other = shuffle(all.filter(i => CARDS[i].t !== c.t));

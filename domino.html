@@ -101,16 +101,16 @@ const TEAMS = [['Fuchs', '🦊', '#d9661f'], ['Eule', '🦉', '#7048b8'], ['Fros
 
 /* ---------- Einstellungen ---------- */
 const O = { set: null, topics: new Set(), n: 12, mode: TEACHER ? 'class' : 'solo', teams: 2 };
-function useSet(id) { O.set = (window.SETS || []).find(x => x.id === id) || window.SETS[0]; O.topics = new Set(Object.keys(O.set.topics)); local('lernspiele-set', O.set.id); }
+function useSet(id) { O.set = (window.SETS || []).find(x => x.id === id) || window.SETS[0]; O.topics = new Set(Object.keys(O.set.topics).filter(k => O.set.cards.some(c => c.t === k && !c.loc && !c.w))); local('lernspiele-set', O.set.id); }
 // jede Antwort nur einmal, sonst passen zwei Steine
-function ids() { const seen = new Set(); return O.set.cards.map((c, i) => i).filter(i => { const c = O.set.cards[i]; return O.topics.has(c.t) && !c.loc && !seen.has(c.a) && seen.add(c.a); }); }
+function ids() { const seen = new Set(); return O.set.cards.map((c, i) => i).filter(i => { const c = O.set.cards[i]; return O.topics.has(c.t) && !c.loc && !c.w && !seen.has(c.a) && seen.add(c.a); }); }
 const bestKey = () => 'domino-best-' + O.set.id + ':' + [...O.topics].sort().join(',') + ':' + O.n;
 
 function setup() {
   const n = ids().length;
   const setSel = h('select', { class: 'sel' }, window.SETS.map(x => h('option', { value: x.id, selected: x === O.set }, x.title)));
   setSel.addEventListener('change', () => { useSet(setSel.value); setup(); });
-  const tops = h('div', { class: 'tops' }, Object.entries(O.set.topics).map(([k, v]) => {
+  const tops = h('div', { class: 'tops' }, Object.entries(O.set.topics).filter(([k]) => O.set.cards.some(c => c.t === k && !c.loc && !c.w)).map(([k, v]) => { // nur Themen mit Begriffskarten
     const cb = h('input', { type: 'checkbox', checked: O.topics.has(k) });
     cb.addEventListener('change', () => { cb.checked ? O.topics.add(k) : O.topics.delete(k); setup(); });
     return h('label', null, cb, v);

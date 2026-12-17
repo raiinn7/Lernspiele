@@ -77,6 +77,7 @@ input.inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radiu
 .ktile .sh{font-size:30px;width:34px;text-align:center;flex:none}
 .ktile .cnt{margin-left:auto;font-size:22px;background:rgba(255,255,255,.25);border-radius:8px;padding:2px 10px}
 .ktile.dim{opacity:.3}
+.kwhy{margin:14px auto 0;max-width:900px;background:#fff8e1;border:2px solid #f0c64a;color:#4a3b00;border-radius:12px;padding:12px 16px;font-size:19px;font-weight:600;text-align:left}
 .ktile.right{outline:5px solid #1d2b2a;outline-offset:-5px}
 .k0{background:var(--k0)}.k1{background:var(--k1)}.k2{background:var(--k2)}.k3{background:var(--k3)}
 .kmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:700}
@@ -153,7 +154,7 @@ const PREFIX = 'lernspiele-quiz-';
 let SET = null, TOPICS = {}, CARDS = [];
 function useSet(id) {
   SET = (window.SETS || []).find(x => x.id === id) || (window.SETS || [])[0];
-  TOPICS = SET.topics; CARDS = SET.cards; local('lernspiele-set', SET.id);
+  TOPICS = SET.topics; CARDS = window.playCards(SET); local('lernspiele-set', SET.id);
   if (typeof H !== 'undefined') H.topics = new Set(Object.keys(TOPICS));
   if (typeof SOLO !== 'undefined') SOLO.topics = new Set(Object.keys(TOPICS));
 }
@@ -181,11 +182,12 @@ function show(...nodes) { app.replaceChildren(...nodes.flat(5).filter(n => n != 
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function idsFor(topics) { return CARDS.map((c, i) => i).filter(i => topics.has(CARDS[i].t)); }
 // pro Runde jede Antwort nur einmal (Bild- und Textfrage können dieselbe Antwort haben)
-function uniqA(ids) { const seen = new Set(), key = c => (c.loc ? 'wo:' : '') + c.a; return ids.filter(i => !seen.has(key(CARDS[i])) && seen.add(key(CARDS[i]))); }
+// Auswahlfragen (w) haben eigene Ablenker: dort darf dieselbe Antwort (z. B. «Richtig») mehrmals vorkommen
+function uniqA(ids) { const seen = new Set(), key = c => c.w ? 'w:' + c.q + '|' + c.a : (c.loc ? 'wo:' : '') + c.a; return ids.filter(i => !seen.has(key(CARDS[i])) && seen.add(key(CARDS[i]))); }
 // «Wo ist …?»: Namen der Punkte im Bild (richtiger + andere), n = höchstens so viele
 function locNames(c, n) { const all = Object.keys(IMGS[c.img].pts); return shuffle([c.a, ...shuffle(all.filter(x => x !== c.a)).slice(0, (n || 99) - 1)]); }
 function optsFor(id) { // richtige Antwort + 3 verschiedene Ablenker: zuerst gleiche Gruppe, dann gleiches Thema, dann Rest
-  const c = CARDS[id], all = CARDS.map((x, i) => i).filter(i => i !== id);
+  const c = CARDS[id], all = window.distractorPool(CARDS, id);
   const grp = c.g ? shuffle(all.filter(i => CARDS[i].g === c.g)) : [];
   const same = shuffle(all.filter(i => CARDS[i].t === c.t && !(c.g && CARDS[i].g === c.g)));
   const other = shuffle(all.filter(i => CARDS[i].t !== c.t));
@@ -442,7 +444,8 @@ function makeGroups(cids) {
   cids.forEach((c, i) => g[i % k].push(c)); return g;
 }
 function startRace(ps, team) {
-  const pool = uniqA(shuffle(idsFor(H.topics))).slice(0, 12);
+  const ids0 = idsFor(H.topics), terms0 = ids0.filter(i => !CARDS[i].w);
+  const pool = uniqA(shuffle(team && terms0.length >= 4 ? terms0 : ids0)).slice(0, 12);
   const groups = team ? makeGroups(shuffle(ps.map(p => p.cid))) : ps.map(p => [p.cid]);
   const G = { team, pool, total: pool.length, over: false, started: !team, finish: [], units: [] };
   H.G = G;
@@ -569,7 +572,7 @@ function kReveal() {
   clearInterval(K.timer); K.phase = 'reveal';
   K.hist.push({ id: K.qs[K.i].id, loc: K.qs[K.i].loc, opts: K.qs[K.i].opts.slice(), correct: K.qs[K.i].correct, ans: new Map(K.answers), roster: kPlayers().map(p => ({ cid: p.cid, name: p.name })) });
   const r = kRanked(), q = K.qs[K.i];
-  r.forEach((p, i) => { const a = K.answers.get(p.cid); p.kres = { t: 'kres', ok: !!(a && a.ok), none: !a, pts: a ? a.pts : 0, total: p.kscore, rank: i + 1, n: r.length, correct: q.loc ? SHAPES[q.correct] + ' (' + CARDS[q.id].a + ')' : CARDS[q.id].a, last: K.i === K.qs.length - 1 }; send(p, p.kres); });
+  r.forEach((p, i) => { const a = K.answers.get(p.cid); p.kres = { t: 'kres', ok: !!(a && a.ok), none: !a, pts: a ? a.pts : 0, total: p.kscore, rank: i + 1, n: r.length, correct: q.loc ? SHAPES[q.correct] + ' (' + CARDS[q.id].a + ')' : CARDS[q.id].a, why: CARDS[q.id].x || '', last: K.i === K.qs.length - 1 }; send(p, p.kres); });
   hostKahoot();
 }
 function kEndMsg(p) { const r = kRanked(); return { t: 'kend', rank: r.indexOf(p) + 1, n: r.length, total: p.kscore }; }
@@ -609,6 +612,7 @@ function hostKahoot() {
     qa(promptBox('kq', CARDS[q.id], q.loc ? q.opts.map((n, i) => ({ n, cls: 'kc k' + i + (rev ? (i === q.correct ? ' ok' : ' dim') : ''), txt: SHAPES[i] })) : null),
     h('div', { class: 'kgrid' }, q.opts.map((id, i) => h('div', { class: 'ktile k' + i + (rev ? (i === q.correct ? ' right' : ' dim') : '') },
       h('span', { class: 'sh' }, SHAPES[i]), h('span', null, q.loc ? (rev ? id : 'Punkt ' + SHAPES[i]) : CARDS[id].a), rev ? h('span', { class: 'cnt' }, counts[i]) : null))), CARDS[q.id]),
+    rev && CARDS[q.id].x ? h('div', { class: 'kwhy' }, '💡 ' + CARDS[q.id].x) : null,
     rev && H.showWho ? h('div', { style: 'margin-top:14px' }, whoPanel(q)) : null,
     rev ? null : h('div', { class: 'row', style: 'justify-content:flex-end;margin-top:12px' }, h('button', { class: 'btn ghost', onclick: kReveal }, 'Zeit stoppen')));
   if (!rev) kTick();
@@ -827,7 +831,8 @@ function clientKres(d) {
   show(topbar(() => { clientLeave(); home(); }, C.name),
     h('div', { class: 'res ' + (d.none ? 'none' : d.ok ? 'ok' : 'bad') },
       h('div', { class: 'huge' }, d.none ? 'Zeit abgelaufen' : d.ok ? 'Richtig! ✓' : 'Falsch ✗'),
-      h('p', { style: 'font-size:24px;margin:10px 0 0' }, d.ok ? '+' + d.pts + ' Punkte' : 'Richtig war: ' + d.correct)),
+      h('p', { style: 'font-size:24px;margin:10px 0 0' }, d.ok ? '+' + d.pts + ' Punkte' : 'Richtig war: ' + d.correct),
+      d.why ? h('p', { class: 'kwhy' }, '💡 ' + d.why) : null),
     h('div', { class: 'center', style: 'margin-top:20px;font-size:22px' }, h('b', null, d.total + ' Punkte'), ' · Platz ' + d.rank + ' von ' + d.n),
     h('p', { class: 'center muted' }, d.last ? 'Gleich kommt die Siegerehrung …' : 'Warte auf die nächste Frage …'));
 }

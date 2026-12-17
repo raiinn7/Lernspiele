@@ -32,7 +32,8 @@ a{color:var(--acc)}h1{font-size:26px;margin:6px 0 4px}.sub{color:var(--muted);ma
 .st{margin-left:auto;font-size:14px;color:var(--muted)}.st.ok{color:var(--ok)}.st.err{color:var(--bad)}.st.dirty{color:#b35c00;font-weight:600}
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1d2b2a;color:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-size:15px;z-index:9}
 .toast button{background:none;border:0;color:#9ee0e6;font:inherit;font-weight:700;cursor:pointer}
-@media (max-width:760px){.it{grid-template-columns:1fr 44px}.it>.c-q,.it>.c-a,.it>.c-t{grid-column:1}.it>.del{grid-column:2;grid-row:1}}
+.it>.c-w{grid-column:2 / 4}.c-w textarea{min-height:60px}
+@media (max-width:760px){.it{grid-template-columns:1fr 44px}.it>.c-q,.it>.c-a,.it>.c-t,.it>.c-w{grid-column:1}.it>.del{grid-column:2;grid-row:1}}
 </style></head>
 <body><main id="app">Lade …</main>
 <script src="/sets.js"></script>
@@ -81,12 +82,21 @@ function row(c) {
   const a = h('input', { required: true, maxlength: 200, 'aria-label': 'Antwort', value: c.a || '', readonly: lockA, title: lockA ? 'Bei Bildfragen ist die Antwort fest, weil sie zur Markierung im Bild gehört.' : null });
   a.addEventListener('input', () => { c.a = a.value; markDirty(); });
   const I = c.img && window.IMGS[c.img];
-  return h('div', { class: 'it' + (c._new ? ' new' : ''), 'data-k': c._k },
+  let wBox = null; // Auswahlfrage aus dem NT-Trainer: eigene falsche Antworten und Erklärung
+  if (Array.isArray(c.w)) {
+    const w = h('textarea', { rows: Math.min(9, c.w.length), 'aria-label': 'Falsche Antworten', value: c.w.join('\n') });
+    w.addEventListener('input', () => { c.w = w.value.split('\n').map(v => v.trim()).filter(Boolean); markDirty(); });
+    const x = h('input', { maxlength: 600, 'aria-label': 'Erklärung', value: c.x || '', placeholder: 'optional' });
+    x.addEventListener('input', () => { c.x = x.value; markDirty(); });
+    wBox = h('div', { class: 'c-w' }, h('div', { class: 'lab' }, 'Falsche Antworten (eine pro Zeile, pro Frage höchstens 3 zufällig)'), w, h('div', { class: 'lab', style: 'margin-top:6px' }, 'Erklärung nach dem Auflösen'), x);
+  }
+  return h('div', { class: 'it' + (c._new ? ' new' : '') + (wBox ? ' hasw' : ''), 'data-k': c._k },
     h('div', { class: 'c-t' }, h('div', { class: 'lab' }, 'Thema'), topicSel),
     h('div', { class: 'c-q' }, h('div', { class: 'lab' }, c.img ? (c.loc ? 'Frage (SuS tippen im Bild auf den Punkt)' : 'Frage (zum markierten Bild)') : 'Frage / Erklärung'), q,
       I ? h('div', { class: 'pic' }, h('img', { src: '/' + I.src, alt: '' }), '🖼️ Bildfrage') : null),
     h('div', { class: 'c-a' }, h('div', { class: 'lab' }, lockA ? 'Antwort (fest)' : 'Antwort / Begriff'), a),
-    h('button', { class: 'del', title: 'Karte löschen', 'aria-label': 'Karte löschen', onclick: () => remove(c) }, '🗑️'));
+    h('button', { class: 'del', title: 'Karte löschen', 'aria-label': 'Karte löschen', onclick: () => remove(c) }, '🗑️'),
+    wBox);
 }
 let toastT = null;
 function toast(text, undo) {

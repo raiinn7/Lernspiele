@@ -38,6 +38,8 @@ function clean(cards) {
     if (str(c.img, 40)) o.img = c.img;
     if (Array.isArray(c.m) && c.m.length === 2 && c.m.every(Number.isFinite)) o.m = c.m;
     if (c.loc === true) o.loc = true;
+    if (Array.isArray(c.w)) { const w = c.w.filter(v => str(v, 200)).map(v => v.trim()).slice(0, 9); if (w.length) o.w = w; }
+    if (str(c.x, 600)) o.x = c.x.trim();
     out.push(o);
   }
   return out;
