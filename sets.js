@@ -14,6 +14,7 @@ window.IMGS = {
   knochen: { src: 'img/knochen.png', w: 760, h: 721, pts: { 'Knochenbälkchen': [185, 175], Knochengewebe: [368, 355], Knochenmark: [153, 553], 'Blutgefässe': [143, 598], Knochenhaut: [148, 659] } },
   knie: { src: 'img/knie.png', w: 460, h: 756, pts: { Kniestrecker: [28, 76], Kniebeuger: [28, 167] } },
   arm: { src: 'img/arm.png', w: 524, h: 312, pts: { Armbeuger: [12, 120], Armstrecker: [12, 205] } },
+  muskel: { src: 'img/muskel.png', w: 1386, h: 714, pts: { Muskel: [1114, 107], 'Muskelfaserbündel': [1114, 180], Muskelfaser: [566, 654] } },
 };
 
 window.SETS = [
@@ -275,6 +276,9 @@ window.SETS = [
     { t: 'bew', q: 'Welcher Teil des Knochens ist markiert?', a: 'Knochenmark', g: 'knochenteil', img: 'knochen' },
     { t: 'bew', q: 'Welcher Teil des Knochens ist markiert?', a: 'Blutgefässe', g: 'knochenteil', img: 'knochen' },
     { t: 'bew', q: 'Welcher Teil des Knochens ist markiert?', a: 'Knochenhaut', g: 'knochenteil', img: 'knochen' },
+    { t: 'bew', q: 'Welcher Teil des Muskels ist markiert?', a: 'Muskel', g: 'muskelteil', img: 'muskel' },
+    { t: 'bew', q: 'Welcher Teil des Muskels ist markiert?', a: 'Muskelfaserbündel', g: 'muskelteil', img: 'muskel' },
+    { t: 'bew', q: 'Welcher Teil des Muskels ist markiert?', a: 'Muskelfaser', g: 'muskelteil', img: 'muskel' },
     { t: 'gegen', q: 'Welcher Muskel ist markiert?', a: 'Kniestrecker', g: 'muskel', img: 'knie' },
     { t: 'gegen', q: 'Welcher Muskel ist markiert?', a: 'Kniebeuger', g: 'muskel', img: 'knie' },
     { t: 'gegen', q: 'Welcher Muskel ist markiert?', a: 'Armbeuger', g: 'muskel', img: 'arm' },
@@ -291,6 +295,8 @@ window.SETS = [
     { t: 'bew', q: 'Wo ist das Knochenmark? Tippe auf den richtigen Punkt.', a: 'Knochenmark', g: 'knochenteil', img: 'knochen', loc: true },
     { t: 'bew', q: 'Wo sind die Blutgefässe? Tippe auf den richtigen Punkt.', a: 'Blutgefässe', g: 'knochenteil', img: 'knochen', loc: true },
     { t: 'bew', q: 'Wo ist die Knochenhaut? Tippe auf den richtigen Punkt.', a: 'Knochenhaut', g: 'knochenteil', img: 'knochen', loc: true },
+    { t: 'bew', q: 'Wo ist ein Muskelfaserbündel? Tippe auf den richtigen Punkt.', a: 'Muskelfaserbündel', g: 'muskelteil', img: 'muskel', loc: true },
+    { t: 'bew', q: 'Wo ist eine einzelne Muskelfaser? Tippe auf den richtigen Punkt.', a: 'Muskelfaser', g: 'muskelteil', img: 'muskel', loc: true },
     { t: 'gegen', q: 'Wo ist der Kniestrecker? Tippe auf den richtigen Punkt.', a: 'Kniestrecker', g: 'muskel', img: 'knie', loc: true },
     { t: 'gegen', q: 'Wo ist der Kniebeuger? Tippe auf den richtigen Punkt.', a: 'Kniebeuger', g: 'muskel', img: 'knie', loc: true },
     { t: 'gegen', q: 'Wo ist der Armbeuger? Tippe auf den richtigen Punkt.', a: 'Armbeuger', g: 'muskel', img: 'arm', loc: true },
