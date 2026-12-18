@@ -86,6 +86,12 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .tcard .tv{font-size:30px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}.tcard .tv small{display:block;font-size:13px}
 .tcard .bar{grid-column:1/4;height:10px;background:rgba(0,0,0,.08);border-radius:5px;overflow:hidden}.tcard .bar i{display:block;height:100%;border-radius:5px;transition:width .5s}
 .tcard .best{grid-column:1/4;font-size:14px;color:var(--muted)}
+.modebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;border:2px solid var(--acc);border-radius:12px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;padding:9px 16px;font-weight:700;font-size:17px;color:var(--acc);cursor:pointer}.seg button+button{border-left:2px solid var(--acc)}
+.seg button.on{background:var(--acc);color:#fff}
+.chip .x{border:0;background:#fde2e2;color:var(--bad);border-radius:999px;width:24px;height:24px;margin-left:4px;font-weight:800;cursor:pointer;line-height:1;padding:0}
+.chip .x:hover{background:var(--bad);color:#fff}
 /* Lexikon */
 .diarybtn{position:fixed;right:14px;bottom:14px;z-index:30;border:0;border-radius:999px;padding:11px 18px;background:#0b7285;color:#fff;font:700 16px "Segoe UI",system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 .dov{position:fixed;inset:0;z-index:60;background:rgba(10,25,35,.6);display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow:auto}
@@ -904,7 +910,7 @@ function soloPlay() {
 }
 
 /* ======================= LEHRPERSON: Live-Spiel ======================= */
-const H = { peer: null, code: '', players: new Map(), phase: 'setup', game: null };
+const H = { peer: null, code: '', players: new Map(), phase: 'setup', game: null, kicked: new Map() }; // kicked: cid → alter Name (gleicher Name wird abgewiesen, ein anderer sofort angenommen)
 function send(p, m) { try { if (p.conn && p.conn.open) p.conn.send(m); } catch (e) { } }
 function players(side) { return [...H.players.values()].filter(p => p.online && (!side || p.side === side)); }
 function cleanName(n) { return String(n || '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Gast'; }
@@ -956,6 +962,7 @@ function hostData(conn, d) {
   if (d.t === 'join') {
     if (d.app !== 'fish') { try { conn.send({ t: 'go', url: 'angeln.html?code=' + H.code + '&name=' + encodeURIComponent(cleanName(d.name)) }); } catch (e) { } return; }
     const cid = String(d.cid || '').slice(0, 40); if (!cid) return;
+    if (H.kicked.has(cid)) { if (cleanName(d.name).toLowerCase() === H.kicked.get(cid)) { try { conn.send({ t: 'kicked', why: 'name' }); } catch (e) { } return; } H.kicked.delete(cid); }
     let p = H.players.get(cid);
     if (!p) { p = { cid, name: uniqueName(cleanName(d.name), cid), kg: 0, n: 0, list: [], deck: [], q: null }; H.players.set(cid, p); }
     if (TM() && p.team == null) p.team = smallestTeam();
@@ -988,21 +995,49 @@ function lobby() {
   H.players.forEach(p => send(p, { t: 'lobby', ...teamInfo(p) }));
   H.render = () => {
     const n = players().length;
+    const kick = p => h('button', { class: 'x', title: 'Entfernen (z. B. falscher Name) – kann sofort mit anderem Namen wieder beitreten', 'aria-label': p.name + ' entfernen', onclick: e => { e.stopPropagation(); kickPlayer(p); } }, '✕');
+    const modeBar = h('div', { class: 'modebar' },
+      h('div', { class: 'seg' }, h('button', { class: TM() ? '' : 'on', onclick: () => setTeams(0) }, '👤 Einzeln'), h('button', { class: TM() ? 'on' : '', onclick: () => setTeams(CFG.lastTeams || 2) }, '👥 Teams')),
+      TM() ? h('div', { class: 'seg' }, [2, 3, 4].map(k => h('button', { class: TM() === k ? 'on' : '', onclick: () => setTeams(k) }, k + ' Teams'))) : null);
     show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { H.phase = 'setup'; H.render = null; hostSetup(); } }, '← Einstellungen'), h('span', { class: 'ttl' }, 'Angelfieber')),
       h('div', { class: 'row', style: 'justify-content:space-between;align-items:flex-end;margin-bottom:14px' },
         h('div', null, h('div', { class: 'muted' }, 'SuS: Lernspiele-Seite → «Spiel beitreten» → Code:'), h('div', { class: 'code' }, H.code)),
         h('button', { class: 'btn big', disabled: n < 1, onclick: startGame }, 'Start! (' + CFG.mins + ' Min.)')),
-      h('div', { class: 'lake', html: lakeSVG('idle') }),
-      h('h2', { style: 'margin-top:14px' }, n + ' Fischer:innen am Steg'),
+      h('h2', { style: 'margin-top:6px' }, n + ' Fischer:innen am Steg'),
       TM() ? [h('div', { class: 'tteams' }, TEAMS.slice(0, TM()).map((T, t) => h('div', { class: 'tbox', style: 'border-color:' + T.c + ';background:' + T.bg },
           h('h3', { style: 'color:' + T.c }, T.n, h('span', null, members(t).length)),
-          members(t).length ? members(t).map(p => h('span', { class: 'chip', title: 'Antippen: ins nächste Team', onclick: () => { p.team = (p.team + 1) % TM(); send(p, { t: 'lobby', ...teamInfo(p) }); H.render(); } }, '🎣 ' + p.name, ' ⇄')) : h('p', { class: 'muted', style: 'margin:0' }, 'Noch niemand.')))),
+          members(t).length ? members(t).map(p => h('span', { class: 'chip', title: 'Antippen: ins nächste Team', onclick: () => { p.team = (p.team + 1) % TM(); send(p, { t: 'lobby', ...teamInfo(p) }); H.render(); } }, '🎣 ' + p.name, ' ⇄', kick(p))) : h('p', { class: 'muted', style: 'margin:0' }, 'Noch niemand.')))),
         h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'btn ghost', disabled: n < 2, onclick: () => { shuffle(players()).forEach((p, i) => { p.team = i % TM(); send(p, { t: 'lobby', ...teamInfo(p) }); }); H.render(); } }, '🔀 Teams mischen'),
-          h('span', { class: 'muted', style: 'font-size:14px' }, 'Name antippen, um jemanden ins nächste Team zu schieben. Gewertet wird der Durchschnitt pro Person.'))]
-        : h('div', null, players().map(p => h('span', { class: 'chip' }, '🎣 ' + p.name))), lexikon(),
+          h('span', { class: 'muted', style: 'font-size:14px' }, 'Name antippen = ins nächste Team · ✕ = entfernen (z. B. falscher Name). Gewertet wird der Durchschnitt pro Person.'))]
+        : [h('div', null, n ? players().map(p => h('span', { class: 'chip' }, '🎣 ' + p.name, kick(p))) : h('p', { class: 'muted' }, 'Noch niemand am Steg …')),
+          n ? h('p', { class: 'muted', style: 'font-size:14px;margin:4px 0 0' }, '✕ = entfernen (z. B. falscher Name). Die Person kann sofort mit einem anderen Namen wieder beitreten.') : null],
+      lobbySettings(modeBar), regionPick(() => H.render()), lexikon(),
+      h('div', { class: 'lake', style: 'margin-top:14px', html: lakeSVG('idle') }),
       h('p', { class: 'foot' }, 'Lass dieses Fenster offen, solange gespielt wird. Verbindung: ' + (NET.kind === 'ws' ? 'Vercel-Server' : 'PeerJS')));
   };
   H.render();
+}
+// Einstellungen direkt in der Lobby (alles ausser der Fragenauswahl)
+function lobbySettings(modeBar) {
+  const sel = (opts, val, set) => { const e = h('select', { class: 'sel' }, opts.map(([v, t]) => h('option', { value: v, selected: v === val }, t))); e.onchange = () => { set(e.value); local('angeln-cfg', CFG); H.render(); }; return e; };
+  return h('div', { class: 'card', style: 'margin-top:14px' }, h('h2', null, '⚙️ Einstellungen'),
+    h('div', { class: 'row' }, h('b', null, 'Spielart:'), modeBar),
+    h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Spielzeit:'), sel([1, 2, 3, 4, 5, 7, 10].map(m => [m, m + (m === 1 ? ' Minute' : ' Minuten')]), CFG.mins, v => CFG.mins = +v),
+      h('b', { style: 'margin-left:14px' }, 'Wartezeit nach falscher Antwort:'), sel([2, 4, 6, 8, 10].map(v => [v, v + ' Sekunden']), CFG.cool, v => CFG.cool = +v)),
+    h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Rangliste am Beamer:'), sel([['live', 'immer sichtbar'], ['hidden', 'erst am Schluss (mehr Spannung)']], CFG.board, v => CFG.board = v)),
+    h('p', { class: 'muted', style: 'margin:8px 0 0;font-size:14px' }, 'Die Fragen wählst du unter «← Einstellungen».' + (TM() ? ' Bei Teams zählt der Durchschnitt in kg pro Person.' : '')));
+}
+// Spielart direkt in der Lobby umstellen
+function setTeams(k) {
+  CFG.teams = k; if (k) CFG.lastTeams = k; local('angeln-cfg', CFG);
+  if (k) fixTeams(); else { H.players.forEach(p => p.team = null); H.tmLast = 0; }
+  H.players.forEach(p => send(p, { t: 'lobby', ...teamInfo(p) })); H.render && H.render();
+}
+// Entfernen (z. B. falscher Name): Die Person kann sofort mit einem anderen Namen wieder beitreten
+function kickPlayer(p) {
+  H.kicked.set(p.cid, p.name.replace(/ \d+$/, '').toLowerCase());
+  send(p, { t: 'kicked' }); H.players.delete(p.cid); try { p.conn && p.conn.close(); } catch (e) { }
+  H.render && H.render();
 }
 function ranking() { return [...H.players.values()].filter(p => p.online || p.n).sort((a, b) => b.kg - a.kg || b.n - a.n); }
 function drawBoard() {
@@ -1073,6 +1108,28 @@ function endGame() {
 
 /* ======================= SuS: Live-Spiel ======================= */
 const S = { peer: null, conn: null, code: '', name: '', cid: '', joined: false, gone: false, retry: null, seq: 0, U: null, left: 0, end: 0, tick: null };
+function sKicked(why) {
+  S.gone = true; S.joined = false; clearInterval(S.tick); clearTimeout(S.retry); S.retry = null;
+  const old = S.peer; S.peer = null; S.conn = null; setTimeout(() => { try { old && old.destroy(); } catch (e) { } }, 300);
+  const msg = document.getElementById('kmsg');
+  if (msg) { msg.textContent = 'Bitte nimm einen anderen Namen.'; return; } // Formular ist schon da
+  const inp = h('input', { id: 'rename', maxlength: 16, placeholder: 'Dein richtiger Name', autocomplete: 'off', style: 'font-size:22px;padding:10px 14px;width:min(320px,90%);border:2px solid var(--line);border-radius:10px;text-align:center' });
+  const err = h('p', { id: 'kmsg', class: 'err', style: 'min-height:24px' }, why === 'name' ? 'Bitte nimm einen anderen Namen.' : '');
+  const go = () => {
+    const n = cleanName(inp.value);
+    if (!inp.value.trim()) { err.textContent = 'Bitte gib deinen Namen ein.'; return inp.focus(); }
+    if (n.toLowerCase() === S.name.replace(/ \d+$/, '').toLowerCase()) { err.textContent = 'Bitte nimm einen anderen Namen.'; return inp.focus(); }
+    S.name = n; if (S.U) S.U.name = n; S.gone = false;
+    try { const u = new URL(location.href); u.searchParams.set('name', n); history.replaceState(null, '', u); } catch (e) { }
+    sConnect();
+  };
+  inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+  show(h('div', { class: 'top' }, h('a', { class: 'back', href: '/' }, '← Lernspiele'), h('span', { class: 'ttl' }, 'Angelfieber')),
+    h('div', { class: 'splash' }, h('div', { class: 'emo' }, '✏️'), h('h2', null, 'Bitte gib deinen richtigen Namen ein'),
+      h('p', { class: 'muted' }, 'Die Lehrperson hat dich aus der Lobby genommen – wahrscheinlich wegen des Namens. Du kannst sofort wieder beitreten.'),
+      inp, h('div', { style: 'margin-top:14px' }, h('button', { class: 'btn big', onclick: go }, 'Wieder beitreten')), err));
+  setTimeout(() => inp.focus(), 50);
+}
 function sTeamOf(U, d) { // Team und Teamstand der SuS (Teamversion)
   if (d.team) { U.team = { n: d.team, c: d.tc }; if (d.tkg != null) U.tkg = d.tkg; } else if (d.t === 'lobby' || d.t === 'go-fish') { U.team = null; U.tkg = null; }
   const c = document.getElementById('tchip'); if (c && U.team) c.textContent = U.team.n + (U.tkg != null ? ' · ' + fmtKg(U.tkg) : '');
@@ -1112,6 +1169,7 @@ function sData(d) {
   switch (d.t) {
     case 'go': if (typeof d.url === 'string' && /^[a-z-]+\.html\?/.test(d.url)) { S.gone = true; try { S.peer && S.peer.destroy(); } catch (e) { } location.href = d.url; } return; // Spielwechsel der Lehrperson
     case 'hello': S.joined = true; S.name = U.name = d.name; break;
+    case 'kicked': return sKicked(d.why);
     case 'lobby': clearInterval(S.tick); U.kg = 0; U.n = 0; sTeamOf(U, d); return sStatus('🎣', 'Du bist dabei, ' + S.name + '!', (U.team ? 'Du fischst für ' + U.team.n + '. ' : '') + 'Warte, bis die Lehrperson startet. Dann: Auswerfen, Frage beantworten, Fisch fangen!');
     case 'go-fish': U.kg = d.kg; U.n = d.n; sTeamOf(U, d); sTime(d.left); return scrFish(U, d.left);
     case 'time': sTime(d.left); sTeamOf(U, d); return;
