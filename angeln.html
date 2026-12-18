@@ -39,6 +39,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 
 .lake{background:linear-gradient(#a5d8ff 0,#e2f3ff 49.7%,#3a8fc9 49.7%,#1f6f9e 100%);border-radius:18px;overflow:hidden;position:relative;border:1px solid var(--line)}
 .lake svg{display:block;width:100%;height:auto}
+.lake.lobbylake{width:100%;max-width:min(100%,calc(26vh * 800 / 370));margin:0 auto} /* Lobby: kleiner, damit die Namen/Teams darunter sichtbar sind */
 .bob{transform-box:fill-box;transform-origin:50% 50%}
 
 .bob.idle{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(5px)}}
@@ -86,10 +87,6 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .tcard .tv{font-size:30px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}.tcard .tv small{display:block;font-size:13px}
 .tcard .bar{grid-column:1/4;height:10px;background:rgba(0,0,0,.08);border-radius:5px;overflow:hidden}.tcard .bar i{display:block;height:100%;border-radius:5px;transition:width .5s}
 .tcard .best{grid-column:1/4;font-size:14px;color:var(--muted)}
-.modebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.seg{display:inline-flex;border:2px solid var(--acc);border-radius:12px;overflow:hidden;background:#fff}
-.seg button{border:0;background:#fff;padding:9px 16px;font-weight:700;font-size:17px;color:var(--acc);cursor:pointer}.seg button+button{border-left:2px solid var(--acc)}
-.seg button.on{background:var(--acc);color:#fff}
 .chip .x{border:0;background:#fde2e2;color:var(--bad);border-radius:999px;width:24px;height:24px;margin-left:4px;font-weight:800;cursor:pointer;line-height:1;padding:0}
 .chip .x:hover{background:var(--bad);color:#fff}
 /* Lexikon */
@@ -996,42 +993,23 @@ function lobby() {
   H.render = () => {
     const n = players().length;
     const kick = p => h('button', { class: 'x', title: 'Entfernen (z. B. falscher Name) – kann sofort mit anderem Namen wieder beitreten', 'aria-label': p.name + ' entfernen', onclick: e => { e.stopPropagation(); kickPlayer(p); } }, '✕');
-    const modeBar = h('div', { class: 'modebar' },
-      h('div', { class: 'seg' }, h('button', { class: TM() ? '' : 'on', onclick: () => setTeams(0) }, '👤 Einzeln'), h('button', { class: TM() ? 'on' : '', onclick: () => setTeams(CFG.lastTeams || 2) }, '👥 Teams')),
-      TM() ? h('div', { class: 'seg' }, [2, 3, 4].map(k => h('button', { class: TM() === k ? 'on' : '', onclick: () => setTeams(k) }, k + ' Teams'))) : null);
     show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { H.phase = 'setup'; H.render = null; hostSetup(); } }, '← Einstellungen'), h('span', { class: 'ttl' }, 'Angelfieber')),
       h('div', { class: 'row', style: 'justify-content:space-between;align-items:flex-end;margin-bottom:14px' },
         h('div', null, h('div', { class: 'muted' }, 'SuS: Lernspiele-Seite → «Spiel beitreten» → Code:'), h('div', { class: 'code' }, H.code)),
         h('button', { class: 'btn big', disabled: n < 1, onclick: startGame }, 'Start! (' + CFG.mins + ' Min.)')),
-      h('h2', { style: 'margin-top:6px' }, n + ' Fischer:innen am Steg'),
+      h('div', { class: 'lake lobbylake', html: lakeSVG('idle') }),
+      h('h2', { style: 'margin-top:14px' }, n + ' Fischer:innen am Steg'),
       TM() ? [h('div', { class: 'tteams' }, TEAMS.slice(0, TM()).map((T, t) => h('div', { class: 'tbox', style: 'border-color:' + T.c + ';background:' + T.bg },
           h('h3', { style: 'color:' + T.c }, T.n, h('span', null, members(t).length)),
           members(t).length ? members(t).map(p => h('span', { class: 'chip', title: 'Antippen: ins nächste Team', onclick: () => { p.team = (p.team + 1) % TM(); send(p, { t: 'lobby', ...teamInfo(p) }); H.render(); } }, '🎣 ' + p.name, ' ⇄', kick(p))) : h('p', { class: 'muted', style: 'margin:0' }, 'Noch niemand.')))),
         h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'btn ghost', disabled: n < 2, onclick: () => { shuffle(players()).forEach((p, i) => { p.team = i % TM(); send(p, { t: 'lobby', ...teamInfo(p) }); }); H.render(); } }, '🔀 Teams mischen'),
           h('span', { class: 'muted', style: 'font-size:14px' }, 'Name antippen = ins nächste Team · ✕ = entfernen (z. B. falscher Name). Gewertet wird der Durchschnitt pro Person.'))]
-        : [h('div', null, n ? players().map(p => h('span', { class: 'chip' }, '🎣 ' + p.name, kick(p))) : h('p', { class: 'muted' }, 'Noch niemand am Steg …')),
+        : [h('div', null, players().map(p => h('span', { class: 'chip' }, '🎣 ' + p.name, kick(p)))),
           n ? h('p', { class: 'muted', style: 'font-size:14px;margin:4px 0 0' }, '✕ = entfernen (z. B. falscher Name). Die Person kann sofort mit einem anderen Namen wieder beitreten.') : null],
-      lobbySettings(modeBar), regionPick(() => H.render()), lexikon(),
-      h('div', { class: 'lake', style: 'margin-top:14px', html: lakeSVG('idle') }),
+      lexikon(),
       h('p', { class: 'foot' }, 'Lass dieses Fenster offen, solange gespielt wird. Verbindung: ' + (NET.kind === 'ws' ? 'Vercel-Server' : 'PeerJS')));
   };
   H.render();
-}
-// Einstellungen direkt in der Lobby (alles ausser der Fragenauswahl)
-function lobbySettings(modeBar) {
-  const sel = (opts, val, set) => { const e = h('select', { class: 'sel' }, opts.map(([v, t]) => h('option', { value: v, selected: v === val }, t))); e.onchange = () => { set(e.value); local('angeln-cfg', CFG); H.render(); }; return e; };
-  return h('div', { class: 'card', style: 'margin-top:14px' }, h('h2', null, '⚙️ Einstellungen'),
-    h('div', { class: 'row' }, h('b', null, 'Spielart:'), modeBar),
-    h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Spielzeit:'), sel([1, 2, 3, 4, 5, 7, 10].map(m => [m, m + (m === 1 ? ' Minute' : ' Minuten')]), CFG.mins, v => CFG.mins = +v),
-      h('b', { style: 'margin-left:14px' }, 'Wartezeit nach falscher Antwort:'), sel([2, 4, 6, 8, 10].map(v => [v, v + ' Sekunden']), CFG.cool, v => CFG.cool = +v)),
-    h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Rangliste am Beamer:'), sel([['live', 'immer sichtbar'], ['hidden', 'erst am Schluss (mehr Spannung)']], CFG.board, v => CFG.board = v)),
-    h('p', { class: 'muted', style: 'margin:8px 0 0;font-size:14px' }, 'Die Fragen wählst du unter «← Einstellungen».' + (TM() ? ' Bei Teams zählt der Durchschnitt in kg pro Person.' : '')));
-}
-// Spielart direkt in der Lobby umstellen
-function setTeams(k) {
-  CFG.teams = k; if (k) CFG.lastTeams = k; local('angeln-cfg', CFG);
-  if (k) fixTeams(); else { H.players.forEach(p => p.team = null); H.tmLast = 0; }
-  H.players.forEach(p => send(p, { t: 'lobby', ...teamInfo(p) })); H.render && H.render();
 }
 // Entfernen (z. B. falscher Name): Die Person kann sofort mit einem anderen Namen wieder beitreten
 function kickPlayer(p) {
