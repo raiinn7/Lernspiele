@@ -719,7 +719,7 @@ window.topicGrid = function (o) {
 .tg-box{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid #adb5bd;display:grid;place-items:center;font-size:14px;font-weight:900;color:transparent;background:#fff}
 .tg-it.on{border-color:#0b7285;background:#e3f2f4}.tg-it.on .tg-box{background:#0b7285;border-color:#0b7285;color:#fff}
 .tg-name{flex:1;font-weight:600}
-.tg-cnt{flex:none;font-size:12px;color:#868e96;background:#f1f3f5;border-radius:999px;padding:2px 8px}.tg-it.on .tg-cnt{background:#fff}`; document.head.appendChild(st); }
+.tg-cnt{flex:none;font-size:12px;color:#868e96;background:#f1f3f5;border-radius:999px;padding:2px 0;width:42px;text-align:center;font-variant-numeric:tabular-nums}.tg-it.on .tg-cnt{background:#fff}`; document.head.appendChild(st); }
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const keys = Object.keys(o.topics).filter(k => !o.count || o.count(k) > 0);
   const sel = new Set((o.selected || []).filter(k => keys.includes(k)));
