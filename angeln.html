@@ -139,8 +139,8 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script>
 'use strict';
 const VERSION = 'V14';
-const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
-const HOME = TEACHER ? '/lehrer/' : '/';
+const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname);
+const HOME = TEACHER ? '/lehrperson/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
 /* ---------- Hilfen ---------- */
 const app = document.getElementById('app');

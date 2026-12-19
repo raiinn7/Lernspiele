@@ -70,7 +70,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 'use strict';
 {
 const VERSION = 'V8';
-const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname); // Klassenmodus nur auf der Lehrpersonen-Seite
+const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname); // Klassenmodus nur auf der Lehrpersonen-Seite
 const TEAMS = [['Fuchs', '🦊', '#d9661f'], ['Eule', '🦉', '#7048b8'], ['Frosch', '🐸', '#2b8a3e'], ['Delfin', '🐬', '#1c6fc4'], ['Biene', '🐝', '#a37900'], ['Igel', '🦔', '#8d5e43']];
 const app = document.getElementById('app');
 function h(tag, props, ...kids) {
@@ -118,7 +118,7 @@ function setup() {
   const teamSel = h('select', { class: 'sel' }, [2, 3, 4, 5, 6].map(v => h('option', { value: v, selected: v === O.teams }, v + ' Teams')));
   teamSel.addEventListener('change', () => { O.teams = +teamSel.value; });
   const best = local(bestKey());
-  show(h('div', { class: 'top' }, h('a', { class: 'back', href: TEACHER ? '/lehrer/' : '/' }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, 'Memory')),
+  show(h('div', { class: 'top' }, h('a', { class: 'back', href: TEACHER ? '/lehrperson/' : '/' }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, 'Memory')),
     h('h1', null, 'Memory'),
     h('p', { class: 'sub' }, 'Finde die Paare: Zu jedem Begriff gehört die passende Erklärung.'),
     h('div', { class: 'card' },

@@ -145,9 +145,9 @@ button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:di
 'use strict';
 const VERSION = 'V20';
 const KICK_WAIT = 5000; // ms, bis entfernte SuS wieder beitreten dürfen
-// Lehrperson = Seite unter /lehrer/ geöffnet (passwortgeschützt). Nur dann gibt es «Spiel leiten».
-const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
-const HOME = TEACHER ? '/lehrer/' : '/';
+// Lehrperson = Seite unter /lehrperson/ geöffnet (passwortgeschützt). Nur dann gibt es «Spiel leiten».
+const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname);
+const HOME = TEACHER ? '/lehrperson/' : '/';
 const PREFIX = 'lernspiele-quiz-';
 
 /* ---------- Fragensätze (aus sets.js) ---------- */

@@ -42,19 +42,19 @@ Die Geräte verbinden sich über PeerJS direkt und verschlüsselt miteinander.
 ## Seiten für SuS und Lehrpersonen
 
 - `/` – Seite für SuS: Spiel beitreten, Quiz alleine, Memory alleine.
-- `/lehrer/` – Seite für Lehrpersonen, mit Passwort geschützt (`middleware.js`, Passwort in der Vercel-Umgebungsvariable `LEHRER_PASSWORD`).
-  - `/lehrer/quiz-live.html`, `/lehrer/memory.html`: die gleichen Dateien wie für SuS; unter `/lehrer/` zeigen sie zusätzlich «Spiel leiten» und den Klassenmodus.
-  - `/lehrer/fragen.html`: Fragen-Editor. Änderungen werden über `api/sets.js` in Redis gespeichert und ersetzen die Karten aus `sets.js` (für alle). «Original wiederherstellen» löscht die Änderungen wieder.
+- `/lehrperson/` – Seite für Lehrpersonen, mit Passwort geschützt (`middleware.js`, Passwort in der Vercel-Umgebungsvariable `LEHRER_PASSWORD`). Die alte Adresse `/lehrperson/…` leitet auf `/lehrperson/…` weiter.
+  - `/lehrperson/quiz-live.html`, `/lehrperson/memory.html`: die gleichen Dateien wie für SuS; unter `/lehrperson/` zeigen sie zusätzlich «Spiel leiten» und den Klassenmodus.
+  - `/lehrperson/fragen.html`: Fragen-Editor. Änderungen werden über `api/sets.js` in Redis gespeichert und ersetzen die Karten aus `sets.js` (für alle). «Original wiederherstellen» löscht die Änderungen wieder.
 
 ## Weitere Spiele
 
-- `tauziehen.html` – Tauziehen: Die Lehrperson leitet unter `/lehrer/tauziehen.html` (Fragensatz oder Mathe-Kopfrechnen, Spielzeit, Figuren). Die SuS treten wie bei Quiz Live über «Spiel beitreten» bei und werden automatisch auf die Tauziehen-Seite weitergeleitet. Jede richtige Antwort zieht das Seil (Schritt geteilt durch die Teamgrösse, damit ungleich grosse Teams fair sind).
+- `tauziehen.html` – Tauziehen: Die Lehrperson leitet unter `/lehrperson/tauziehen.html` (Fragensatz oder Mathe-Kopfrechnen, Spielzeit, Figuren). Die SuS treten wie bei Quiz Live über «Spiel beitreten» bei und werden automatisch auf die Tauziehen-Seite weitergeleitet. Jede richtige Antwort zieht das Seil (Schritt geteilt durch die Teamgrösse, damit ungleich grosse Teams fair sind).
 - `domino.html` – Lerndomino: Stein = links Antwort, rechts nächste Frage. Alleine (SuS) oder Klassenmodus mit Teams (nur Lehrperson).
-- `angeln.html` – Angelfieber: Auswerfen → Frage → bei richtiger Antwort ein zufälliger Fisch (14 Arten, Stufen F bis S, Gewicht Glückssache). Live (Lehrperson leitet unter `/lehrer/angeln.html`, SuS über «Spiel beitreten») oder alleine (Rekord im Browser).
+- `angeln.html` – Angelfieber: Auswerfen → Frage → bei richtiger Antwort ein zufälliger Fisch (14 Arten, Stufen F bis S, Gewicht Glückssache). Live (Lehrperson leitet unter `/lehrperson/angeln.html`, SuS über «Spiel beitreten») oder alleine (Rekord im Browser).
 - Tower Defense: Platzhalter-Kachel «In Arbeit» auf beiden Startseiten.
 
 ## Spielleitung mit bleibender Lobby
 
-- `lehrer/index.html` hält den Raum (Code) offen. Spiele werden darin im Rahmen (iframe, `?embed=1&code=…`) geöffnet und bekommen die SuS über eine Brücke (`BridgePeer` in `net.js`).
+- `lehrperson/index.html` hält den Raum (Code) offen. Spiele werden darin im Rahmen (iframe, `?embed=1&code=…`) geöffnet und bekommen die SuS über eine Brücke (`BridgePeer` in `net.js`).
 - Beim Spielwechsel schickt die Spielleitung alle SuS mit `{t:'go'}` auf die passende Seite (`quiz-live.html`, `tauziehen.html`, `angeln.html`) oder in den Warteraum `lobby.html`.
 - «← Alle Lernspiele» im Spiel oder «🏠 Übersicht» unten links führt zurück zur Übersicht; die Lobby bleibt offen.

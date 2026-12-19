@@ -106,7 +106,7 @@ function readLock(els, key, barBefore) {
 function makePeer(id) { return NET.kind === 'ws' ? new WsPeer(id) : new Peer(id, peerOpts()); }
 const netReady = () => !!EMBED || NET.kind === 'ws' || typeof Peer !== 'undefined';
 
-/* ---------- Eingebettet in die Spielleitung (lehrer/index.html) ----------
+/* ---------- Eingebettet in die Spielleitung (lehrperson/index.html) ----------
    Die Spielleitung hält den Raum (Code) offen. Ein Spiel im iframe bekommt statt einer echten Verbindung
    eine «BridgePeer»: Nachrichten der SuS kommen über postMessage von der Spielleitung. So können die SuS
    beim Spielwechsel im Raum bleiben. */
@@ -143,6 +143,6 @@ if (EMBED) {
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
     const u = new URL(a.href, location.href);
-    if (u.origin === location.origin && /^\/lehrer\/?(index\.html)?$/.test(u.pathname)) { e.preventDefault(); parent.postMessage({ ls: 'exit' }, location.origin); }
+    if (u.origin === location.origin && /^\/lehrperson\/?(index\.html)?$/.test(u.pathname)) { e.preventDefault(); parent.postMessage({ ls: 'exit' }, location.origin); }
   }, true);
 }

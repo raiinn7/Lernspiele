@@ -1,15 +1,16 @@
-// Passwortschutz für die Lehrpersonen-Seite /lehrer/ (Vercel Routing Middleware) – gleich wie bei den Mathe-Tools.
+// Passwortschutz für die Lehrpersonen-Seite /lehrperson/ (Vercel Routing Middleware) – gleich wie bei den NT-Tools.
 // Das Passwort steht NICHT im Code, sondern in der Vercel-Umgebungsvariable LEHRER_PASSWORD.
-// /lehrer/index.html und /lehrer/fragen.html liegen im Ordner lehrer/. Alle anderen Adressen unter /lehrer/
-// (z. B. /lehrer/quiz-live.html) zeigen die gleiche Datei wie ohne /lehrer/ – die Spiele merken am Pfad,
+// /lehrperson/index.html und /lehrperson/fragen.html liegen im Ordner lehrperson/. Alle anderen Adressen unter /lehrperson/
+// (z. B. /lehrperson/quiz-live.html) zeigen die gleiche Datei wie ohne /lehrperson/ – die Spiele merken am Pfad,
 // dass die Lehrperson sie geöffnet hat, und zeigen dann auch «Spiel leiten» und den Klassenmodus.
+// Die alte Adresse /lehrer/… leitet auf /lehrperson/… weiter (alte Lesezeichen funktionieren weiter).
 import { next, rewrite } from '@vercel/functions';
 
-export const config = { matcher: ['/lehrer', '/lehrer/:path*'] };
+export const config = { matcher: ['/lehrperson', '/lehrperson/:path*', '/lehrer', '/lehrer/:path*'] };
 
 const COOKIE = 'lehrer_auth';
 const SALT = 'lernspiele-lehrer-v1';
-const OWN = ['/lehrer', '/lehrer/', '/lehrer/index.html', '/lehrer/fragen.html'];
+const OWN = ['/lehrperson', '/lehrperson/', '/lehrperson/index.html', '/lehrperson/fragen.html'];
 
 async function hash(text) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -48,7 +49,7 @@ ${msg ? '<div class="err">' + msg + '</div>' : ''}
 function pass(request) {
   const url = new URL(request.url);
   if (OWN.includes(url.pathname)) return next();
-  url.pathname = url.pathname.replace(/^\/lehrer/, '') || '/';
+  url.pathname = url.pathname.replace(/^\/lehrperson/, '') || '/';
   return rewrite(url);
 }
 
@@ -64,6 +65,8 @@ function similarNames() {
 }
 
 export default async function middleware(request) {
+  const u0 = new URL(request.url);
+  if (/^\/lehrer(\/|$)/.test(u0.pathname)) { u0.pathname = u0.pathname.replace(/^\/lehrer/, '/lehrperson'); return Response.redirect(u0, 308); } // alte Adresse
   const pw = getPw();
   if (!pw) {
     const sim = similarNames();

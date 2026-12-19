@@ -112,8 +112,8 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script>
 'use strict';
 const VERSION = 'V10';
-const TEACHER = /^\/lehrer(\/|$)/.test(location.pathname);
-const HOME = TEACHER ? '/lehrer/' : '/';
+const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname);
+const HOME = TEACHER ? '/lehrperson/' : '/';
 const SOLO = TEACHER && new URLSearchParams(location.search).get('solo') === '1'; // Lehrperson: alleine gegen den Computer testen, ohne Lobby
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
 const MAXPOS = 1;                 // Fahne bei ±1 = gewonnen

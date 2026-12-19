@@ -173,7 +173,7 @@ function render() {
   const orig = window.SETS_ORIG.find(s => s.id === E.set.id), edited = window.SETS_EDITED[E.set.id];
   const srv = E.server;
   app.replaceChildren(...[
-    h('a', { href: '/lehrer/' }, '← Lehrpersonen-Seite'),
+    h('a', { href: '/lehrperson/' }, '← Lehrpersonen-Seite'),
     h('h1', null, '✏️ Fragen bearbeiten'),
     h('p', { class: 'sub' }, 'Ändere Fragen und Antworten, lösche Karten oder füge neue hinzu.', h('br'), 'Nach dem Speichern gilt es für Quiz Live und Memory, bei dir und bei allen SuS.'),
     srv && !srv.redis ? h('div', { class: 'info err' }, 'Speichern ist noch nicht möglich: Die Redis-Datenbank ist in Vercel nicht eingerichtet.') : null,

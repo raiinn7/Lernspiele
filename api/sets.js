@@ -1,4 +1,4 @@
-// Fragensätze, die die Lehrperson im Editor (lehrer/fragen.html) geändert hat.
+// Fragensätze, die die Lehrperson im Editor (lehrperson/fragen.html) geändert hat.
 // GET: für alle (die Spiele laden die Änderungen). POST/DELETE: nur mit Lehrpersonen-Anmeldung (Cookie aus middleware.js).
 import crypto from 'node:crypto';
 import Redis from 'ioredis';
