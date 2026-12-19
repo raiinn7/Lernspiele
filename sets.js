@@ -661,6 +661,7 @@ window.fragenPicker = function (opts) {
   if (!document.getElementById('fpStyle')) { const st = document.createElement('style'); st.id = 'fpStyle'; st.textContent = `
 .fp{margin-bottom:12px}.fp-cls{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;background:#f1f3f5;border-radius:12px;margin-bottom:10px}
 .fp-cls button{border:0;border-radius:9px;padding:8px 6px;background:transparent;font:700 15px "Segoe UI",system-ui,sans-serif;color:#343a40;cursor:pointer}.fp-cls button.on{background:#0b7285;color:#fff}
+@media (max-width:480px){.fp-cls button{font-size:13px;padding:8px 2px;white-space:nowrap}}
 .fp-sub{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .fp-sub button{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid #dee2e6;border-radius:12px;padding:10px 12px;background:#fff;font:inherit;cursor:pointer}
 .fp-sub button .ic{font-size:26px}.fp-sub button b{display:block;font-size:16px}.fp-sub button small{color:#868e96}.fp-sub button.on{border-color:#0b7285;background:#e3f2f4}
@@ -675,7 +676,7 @@ window.fragenPicker = function (opts) {
   const draw = () => {
     try { localStorage.setItem('lernspiele-pick', JSON.stringify(P)); } catch (e) { }
     const list = CAT[P.kl][P.f], cnt = f => CAT[P.kl][f].filter(usable).length;
-    box.innerHTML = `<div class="fp-cls">${Object.keys(CAT).map(k => `<button type="button" data-kl="${k}" class="${k === P.kl ? 'on' : ''}">${k}. Klasse</button>`).join('')}</div>
+    box.innerHTML = `<div class="fp-cls">${Object.keys(CAT).map(k => `<button type="button" data-kl="${k}" class="${k === P.kl ? 'on' : ''}">${+k - 6}. Oberstufe</button>`).join('')}</div>
       <div class="fp-sub">${[['nt', '🔬', 'Natur und Technik', 'NaTech ' + P.kl], ['mathe', '📐', 'Mathematik', 'Lernumgebungen']].map(([f, ic, t, s]) => `<button type="button" data-f="${f}" class="${f === P.f ? 'on' : ''}"><span class="ic">${ic}</span><span><b>${t}</b><small>${s} · ${cnt(f)} verfügbar</small></span></button>`).join('')}</div>`;
     const sel = document.createElement('select');
     if (!list.length) sel.innerHTML = '<option>Noch keine Einträge</option>', sel.disabled = true;
