@@ -23,6 +23,11 @@ h2{font-size:18px;margin:28px 0 10px}
 .lbar .code{font-size:64px;line-height:1.05;font-weight:800;letter-spacing:8px;font-variant-numeric:tabular-nums;color:var(--acc)}.lbar .dot{width:12px;height:12px;border-radius:50%;background:#2f9e44;display:inline-block}
 .lbar .names{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}.lbar .names span{background:#e3f0f0;border-radius:999px;padding:3px 11px;font-size:14px;font-weight:600}
 .lbar .names span.off{opacity:.45}
+.lbar .names span{display:inline-flex;align-items:center;gap:2px}
+.lbar .names .kx{border:0;background:none;color:#c92a2a;font:700 13px/1 system-ui,sans-serif;width:0;padding:0;margin:0;overflow:hidden;opacity:0;cursor:pointer;border-radius:50%;transition:width .12s,opacity .12s}
+.lbar .names span:hover .kx,.lbar .names .kx:focus-visible{width:18px;height:18px;opacity:1;margin-left:3px}
+.lbar .names .kx:hover{background:#c92a2a;color:#fff}
+.lbar .names span:hover{background:#ffe3e3}
 .lbtn{font:600 14px/1.2 "Segoe UI",system-ui,sans-serif;border:2px solid var(--acc);background:#fff;color:var(--acc);border-radius:9px;padding:7px 12px;cursor:pointer}
 .lbtn.main{background:var(--acc);color:#fff}
 #openLobby{margin:0 0 18px}
@@ -80,7 +85,7 @@ if (q.get('set')) document.querySelectorAll('a.card').forEach(a => { const u = n
    Diese Seite hält den Raum (Code) offen. Spiele laufen im Rahmen (iframe) und bekommen die SuS über eine Brücke.
    Beim Spielwechsel schickt die Spielleitung alle SuS automatisch auf das neue Spiel (oder in den Warteraum). */
 const PREFIX = 'lernspiele-quiz-';
-const R = { peer: null, code: '', n: 0, conns: new Map(), people: new Map(), game: null, app: null, ready: false, frame: null };
+const R = { peer: null, code: '', n: 0, conns: new Map(), people: new Map(), game: null, app: null, ready: false, frame: null, kicked: new Set() }; // kicked: entfernte Namen (klein geschrieben)
 const PAGE = { quiz: 'quiz-live.html', tz: 'tauziehen.html', fish: 'angeln.html', lobby: 'lobby.html' };
 const cleanName = n => String(n || '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Gast';
 const appOf = href => { const u = new URL(href, location.href), p = u.pathname; if (u.searchParams.get('solo') === '1') return null; if (/quiz-live\.html$/.test(p) && u.searchParams.get('host') === '1') return 'quiz'; if (/tauziehen\.html$/.test(p)) return 'tz'; if (/angeln\.html$/.test(p)) return 'fish'; return null; };
@@ -107,6 +112,11 @@ function onData(rec, d) {
   if (!d || typeof d !== 'object') return;
   if (d.t === 'join') {
     rec.name = cleanName(d.name); rec.cid = String(d.cid || rec.id).slice(0, 40); rec.app = d.app === 'tz' || d.app === 'fish' || d.app === 'lobby' ? d.app : 'quiz';
+    if (R.kicked.has(rec.name.toLowerCase())) { // entfernter Name: im Warteraum neuen Namen eingeben lassen
+      const n = rec.name; rec.name = '';
+      try { rec.conn.send(rec.app === 'lobby' ? { t: 'kicked', why: 'name' } : { t: 'go', url: urlFor('lobby', n) }); } catch (e) { }
+      return;
+    }
     R.people.set(rec.name.toLowerCase(), { name: rec.name, seen: Date.now() });
     if (R.app && R.ready) {
       if (rec.app === R.app) { rec.inGame = true; toFrame({ ls: 'conn', id: rec.id }); toFrame({ ls: 'data', id: rec.id, d }); }
@@ -144,6 +154,17 @@ function closeRoom() {
   R.conns.forEach(r => { try { r.conn.send({ t: 'go', url: 'index.html?ende=1' }); } catch (e) { } });
   setTimeout(() => { try { R.peer && R.peer.destroy(); } catch (e) { } R.peer = null; R.conns.clear(); R.people.clear(); drawBar(); }, 400);
 }
+// SuS entfernen (falscher Name): Sie landen im Warteraum und können sofort mit einem anderen Namen wieder beitreten
+function kick(name) {
+  const k = name.toLowerCase(); R.kicked.add(k); R.people.delete(k);
+  R.conns.forEach(r => {
+    if ((r.name || '').toLowerCase() !== k) return;
+    if (r.inGame) { r.inGame = false; toFrame({ ls: 'close', id: r.id }); }
+    r.name = '';
+    try { r.conn.send(r.app === 'lobby' ? { t: 'kicked', why: 'name' } : { t: 'go', url: urlFor('lobby', name) }); } catch (e) { }
+  });
+  drawBar();
+}
 function bar(text) { const b = document.getElementById('lbar'); b.className = 'lbar on'; b.textContent = text; document.getElementById('openLobby').style.display = 'none'; }
 function names() { const now = Date.now(), on = new Set([...R.conns.values()].filter(r => r.name).map(r => r.name.toLowerCase())); return [...R.people.entries()].filter(([k, p]) => on.has(k) || now - p.seen < 20000).map(([k, p]) => ({ name: p.name, on: on.has(k) })); }
 function drawBar() {
@@ -157,8 +178,12 @@ function drawBar() {
   const x = document.createElement('button'); x.className = 'lbtn'; x.textContent = 'Lobby schliessen'; x.onclick = () => { if (x.dataset.sure) closeRoom(); else { x.dataset.sure = 1; x.textContent = 'Wirklich? Alle SuS werden abgemeldet'; } };
   r1.append(x);
   const nm = document.createElement('div'); nm.className = 'names';
-  list.forEach(p => { const s = document.createElement('span'); s.textContent = p.name; if (!p.on) s.className = 'off'; nm.append(s); });
-  const hint = document.createElement('div'); hint.className = 'muted'; hint.style.cssText = 'font-size:14px;margin-top:6px'; hint.textContent = 'Wähle unten ein Spiel – die SuS werden automatisch mitgenommen. Unten links im Spiel führt «🏠 Übersicht» hierher zurück, die Lobby bleibt offen.';
+  list.forEach(p => {
+    const s = document.createElement('span'); s.textContent = p.name; if (!p.on) s.className = 'off';
+    const k = document.createElement('button'); k.className = 'kx'; k.type = 'button'; k.textContent = '✕'; k.title = p.name + ' entfernen (falscher Name)'; k.setAttribute('aria-label', p.name + ' entfernen');
+    k.onclick = () => kick(p.name); s.append(k); nm.append(s);
+  });
+  const hint = document.createElement('div'); hint.className = 'muted'; hint.style.cssText = 'font-size:14px;margin-top:6px'; hint.textContent = 'Wähle unten ein Spiel – die SuS werden automatisch mitgenommen. Unten links im Spiel führt «🏠 Übersicht» hierher zurück, die Lobby bleibt offen. Falscher Name? Mit der Maus auf den Namen zeigen und ✕ klicken.';
   b.append(r1, nm, hint);
   pill.querySelector('.pt').textContent = 'Code ' + R.code + ' · ' + list.length + ' SuS';
 }

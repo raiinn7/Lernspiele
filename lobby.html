@@ -12,6 +12,9 @@
 .splash{text-align:center;margin-top:48px}.emo{font-size:72px;line-height:1.1}
 h1{font-size:28px;margin:12px 0 6px}.muted{color:var(--muted)}
 .dots span{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--acc);margin:0 4px;animation:b 1.2s infinite}
+.inp{font:inherit;font-size:22px;padding:10px 14px;width:min(320px,90%);border:2px solid var(--line);border-radius:10px;text-align:center;margin-top:8px}.inp:focus{outline:none;border-color:var(--acc)}
+.btn{font:600 20px/1.2 "Segoe UI",system-ui,sans-serif;border:0;border-radius:10px;padding:12px 26px;background:var(--acc);color:#fff;cursor:pointer;margin-top:14px}
+.err{color:#c92a2a;min-height:24px;margin:10px 0 0}
 .dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}@keyframes b{50%{transform:translateY(-10px);opacity:.4}}
 </style>
 </head>
@@ -60,7 +63,29 @@ function retry() {
 function data(d) {
   if (!d || typeof d !== 'object') return;
   if (d.t === 'go' && typeof d.url === 'string' && /^[a-z-]+\.html\?/.test(d.url)) { S.gone = true; try { S.peer.destroy(); } catch (e) { } location.href = d.url; return; }
+  if (d.t === 'kicked') return kicked();
   if (d.t === 'lobby') { S.joined = true; if (d.name) S.name = d.name; view('🎮', 'Du bist dabei, ' + S.name + '!', 'Die Lehrperson wählt gleich ein Spiel aus. Lass diese Seite offen – das Spiel startet hier automatisch.', true); }
+}
+// Die Lehrperson hat den Namen entfernt: neuen Namen eingeben und sofort wieder beitreten
+function kicked() {
+  S.gone = true; S.joined = false; clearTimeout(S.retry); S.retry = null;
+  const c = S.conn; S.conn = null; try { c && c.close(); } catch (e) { }
+  const old = (S.name || '').toLowerCase();
+  view('✏️', 'Bitte gib deinen richtigen Namen ein', 'Die Lehrperson hat dich aus der Lobby genommen – wahrscheinlich wegen des Namens. Du kannst sofort wieder beitreten.');
+  const sp = app.querySelector('.splash');
+  const inp = document.createElement('input'); inp.className = 'inp'; inp.maxLength = 16; inp.placeholder = 'Dein richtiger Name'; inp.autocomplete = 'off';
+  const btn = document.createElement('button'); btn.className = 'btn'; btn.textContent = 'Wieder beitreten';
+  const err = document.createElement('p'); err.className = 'err';
+  const go = () => {
+    const n = inp.value.replace(/\s+/g, ' ').trim().slice(0, 16);
+    if (!n) { err.textContent = 'Bitte gib deinen Namen ein.'; return inp.focus(); }
+    if (n.toLowerCase() === old) { err.textContent = 'Bitte nimm einen anderen Namen.'; return inp.focus(); }
+    S.name = n; S.gone = false;
+    try { const u = new URL(location.href); u.searchParams.set('name', n); history.replaceState(null, '', u); } catch (e) { }
+    connect();
+  };
+  btn.onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+  sp.append(inp, document.createElement('br'), btn, err); setTimeout(() => inp.focus(), 50);
 }
 if (!/^\d{5}$/.test(S.code)) location.replace('/quiz-live.html?join=1');
 else netCheck().then(connect);
