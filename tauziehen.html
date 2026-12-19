@@ -262,13 +262,8 @@ function figIcon(kind, flip) { return svgEl(`<svg viewBox="-215 -140 240 290" xm
 /* ---------- Fragen: Fragensatz oder Mathe-Kopfrechnen ---------- */
 let SET = null, CARDS = [];
 function useSet(id) { SET = (window.SETS || []).find(x => x.id === id) || window.SETS[0]; CARDS = window.playCards(SET); local('lernspiele-set', SET.id); }
-function optsFor(id) {
-  const c = CARDS[id], all = window.distractorPool(CARDS, id);
-  const grp = c.g ? shuffle(all.filter(i => CARDS[i].g === c.g)) : [];
-  const same = shuffle(all.filter(i => CARDS[i].t === c.t && !(c.g && CARDS[i].g === c.g)));
-  const other = shuffle(all.filter(i => CARDS[i].t !== c.t));
-  const seen = new Set([c.a]); const wrong = [...grp, ...same, ...other].filter(i => !seen.has(CARDS[i].a) && seen.add(CARDS[i].a)).map(i => CARDS[i].a);
-  return shuffle([c.a, ...wrong.slice(0, 3)]);
+function optsFor(id) { // richtige Antwort + 3 Ablenker (Auswahl in sets.js: gleiche Form, eigene, Gruppe, Thema)
+  return shuffle([CARDS[id].a, ...window.wrongIds(CARDS, id).map(i => CARDS[i].a)]);
 }
 const MATH_LV = { 1: 'Leicht (bis 20, Einmaleins)', 2: 'Mittel (bis 100, Einmaleins bis 12)', 3: 'Schwer (bis 1000, grosses Einmaleins)' };
 function mathTask(ops, lv) {

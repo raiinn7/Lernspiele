@@ -40,6 +40,9 @@ function clean(cards) {
     if (c.loc === true) o.loc = true;
     if (Array.isArray(c.w)) { const w = c.w.filter(v => str(v, 200)).map(v => v.trim()).slice(0, 9); if (w.length) o.w = w; }
     if (str(c.x, 600)) o.x = c.x.trim();
+    if (['der', 'die', 'das', 'pl', 'zahl', 'tun', 'name', 'name_f'].includes(c.ga)) o.ga = c.ga;
+    if (c.frei) o.frei = 1;
+    if (Array.isArray(c.d)) { const d = c.d.filter(v => str(v, 200)).map(v => v.trim()).slice(0, 9); if (d.length) o.d = d; }
     out.push(o);
   }
   return out;

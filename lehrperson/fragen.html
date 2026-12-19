@@ -32,6 +32,7 @@ a{color:var(--acc)}h1{font-size:26px;margin:6px 0 4px}.sub{color:var(--muted);ma
 .st{margin-left:auto;font-size:14px;color:var(--muted)}.st.ok{color:var(--ok)}.st.err{color:var(--bad)}.st.dirty{color:#b35c00;font-weight:600}
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1d2b2a;color:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-size:15px;z-index:9}
 .toast button{background:none;border:0;color:#9ee0e6;font:inherit;font-weight:700;cursor:pointer}
+.lnk{border:0;background:none;color:var(--acc);font:600 13px "Segoe UI",system-ui,sans-serif;padding:6px 0 0;cursor:pointer}.lnk:hover{text-decoration:underline}
 .it>.c-w{grid-column:2 / 4}.c-w textarea{min-height:60px}
 .pick{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0 18px}
 .pick>h2,.side h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
@@ -96,10 +97,11 @@ window.addEventListener('beforeunload', e => { if (E.dirty) { e.preventDefault()
 // Fragetyp einer Karte: Auswahlfrage (eigene falsche Antworten), Bildfrage oder Begriff
 const kindOf = c => Array.isArray(c.w) ? 'auswahl' : c.img ? 'bild' : 'begriff';
 const KINDS = { begriff: 'Begriffe', auswahl: 'Auswahlfragen', bild: 'Bildfragen' };
+const FORMS = [['', '– nicht festgelegt –'], ['der', 'der …'], ['die', 'die … (Einzahl)'], ['das', 'das …'], ['pl', 'die … (Mehrzahl)'], ['zahl', 'Zahl / Menge'], ['tun', 'Tätigkeit'], ['name', 'Name (Mann)'], ['name_f', 'Name (Frau)']];
 function counts() { const c = {}; E.work.forEach(x => { if (E.kind === 'all' || kindOf(x) === E.kind) c[x.t] = (c[x.t] || 0) + 1; }); return c; }
 function visible() {
   const s = E.search.trim().toLowerCase();
-  return E.work.filter(c => (E.filter === 'all' || c.t === E.filter) && (E.kind === 'all' || kindOf(c) === E.kind) && (!s || (c.q + ' ' + c.a + ' ' + (c.w || []).join(' ')).toLowerCase().includes(s)));
+  return E.work.filter(c => (E.filter === 'all' || c.t === E.filter) && (E.kind === 'all' || kindOf(c) === E.kind) && (!s || (c.q + ' ' + c.a + ' ' + (c.w || c.d || []).join(' ')).toLowerCase().includes(s)));
 }
 // Wo steht ein Fragensatz im Katalog (Stufe, Fach, Kapitel)?
 function whereIs(id) {
@@ -152,13 +154,26 @@ function row(c) {
     x.addEventListener('input', () => { c.x = x.value; markDirty(); });
     wBox = h('div', { class: 'c-w' }, h('div', { class: 'lab' }, 'Falsche Antworten (eine pro Zeile, pro Frage höchstens 3 zufällig)'), w, h('div', { class: 'lab', style: 'margin-top:6px' }, 'Erklärung nach dem Auflösen'), x);
   }
+  let gaBox = null, dBox = null, dBtn = null; // Begriffe: Form der Antwort und eigene falsche Antworten fürs Quiz
+  if (!wBox) {
+    const gaSel = h('select', { class: 'sel', 'aria-label': 'Form der Antwort' }, FORMS.map(([v, t]) => h('option', { value: v, selected: (c.ga || '') === v }, t)));
+    gaSel.addEventListener('change', () => { if (gaSel.value) c.ga = gaSel.value; else delete c.ga; markDirty(); });
+    gaBox = h('div', { style: 'margin-top:8px', title: 'Im Quiz bekommt die Frage nur falsche Antworten derselben Form. So verrät der Artikel («Er …», «Sie stützen …») die Lösung nicht.' }, h('div', { class: 'lab' }, 'Form der Antwort'), gaSel);
+    const mkD = () => {
+      const t = h('textarea', { rows: Math.max(2, Math.min(6, (c.d || []).length)), 'aria-label': 'Eigene falsche Antworten', value: (c.d || []).join('\n') });
+      t.addEventListener('input', () => { const v = t.value.split('\n').map(x => x.trim()).filter(Boolean); if (v.length) c.d = v; else delete c.d; markDirty(); });
+      return h('div', { class: 'c-w' }, h('div', { class: 'lab' }, 'Eigene falsche Antworten fürs Quiz (eine pro Zeile, werden zuerst verwendet – die übrigen kommen aus den anderen Karten)'), t);
+    };
+    if (c.d && c.d.length) dBox = mkD();
+    else dBtn = h('button', { type: 'button', class: 'lnk', onclick: e => { const b = mkD(); e.currentTarget.closest('.it').append(b); e.currentTarget.remove(); b.querySelector('textarea').focus(); } }, '+ eigene falsche Antworten');
+  }
   return h('div', { class: 'it' + (c._new ? ' new' : '') + (wBox ? ' hasw' : ''), 'data-k': c._k },
     h('div', { class: 'c-t' }, h('div', { class: 'lab' }, 'Thema'), topicSel, h('span', { class: 'kind ' + kindOf(c) }, { begriff: 'Begriff', auswahl: 'Auswahlfrage', bild: 'Bildfrage' }[kindOf(c)])),
     h('div', { class: 'c-q' }, h('div', { class: 'lab' }, c.img ? (c.loc ? 'Frage (SuS tippen im Bild auf den Punkt)' : 'Frage (zum markierten Bild)') : 'Frage / Erklärung'), q,
       I ? h('div', { class: 'pic' }, h('img', { src: '/' + I.src, alt: '' }), '🖼️ Bildfrage') : null),
-    h('div', { class: 'c-a' }, h('div', { class: 'lab' }, lockA ? 'Antwort (fest)' : 'Antwort / Begriff'), a),
+    h('div', { class: 'c-a' }, h('div', { class: 'lab' }, lockA ? 'Antwort (fest)' : 'Antwort / Begriff'), a, gaBox, dBtn),
     h('button', { class: 'del', title: 'Karte löschen', 'aria-label': 'Karte löschen', onclick: () => remove(c) }, '🗑️'),
-    wBox);
+    wBox || dBox);
 }
 let toastT = null;
 function toast(text, undo) {

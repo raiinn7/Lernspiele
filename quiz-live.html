@@ -186,13 +186,8 @@ function idsFor(topics) { return CARDS.map((c, i) => i).filter(i => topics.has(C
 function uniqA(ids) { const seen = new Set(), key = c => c.w ? 'w:' + c.q + '|' + c.a : (c.loc ? 'wo:' : '') + c.a; return ids.filter(i => !seen.has(key(CARDS[i])) && seen.add(key(CARDS[i]))); }
 // «Wo ist …?»: Namen der Punkte im Bild (richtiger + andere), n = höchstens so viele
 function locNames(c, n) { const all = Object.keys(IMGS[c.img].pts); return shuffle([c.a, ...shuffle(all.filter(x => x !== c.a)).slice(0, (n || 99) - 1)]); }
-function optsFor(id) { // richtige Antwort + 3 verschiedene Ablenker: zuerst gleiche Gruppe, dann gleiches Thema, dann Rest
-  const c = CARDS[id], all = window.distractorPool(CARDS, id);
-  const grp = c.g ? shuffle(all.filter(i => CARDS[i].g === c.g)) : [];
-  const same = shuffle(all.filter(i => CARDS[i].t === c.t && !(c.g && CARDS[i].g === c.g)));
-  const other = shuffle(all.filter(i => CARDS[i].t !== c.t));
-  const seen = new Set([c.a]); const wrong = [...grp, ...same, ...other].filter(i => !seen.has(CARDS[i].a) && seen.add(CARDS[i].a));
-  return shuffle([id, ...wrong.slice(0, 3)]);
+function optsFor(id) { // richtige Antwort + 3 Ablenker (Auswahl in sets.js: gleiche Form, eigene, Gruppe, Thema)
+  return shuffle([id, ...window.wrongIds(CARDS, id)]);
 }
 // Frage mit Bild und markierter Stelle (falls vorhanden)
 // pts (nur bei «Wo ist …?»): [{ n: Name, cls, txt, on }] – antippbare Punkte am Linienende
