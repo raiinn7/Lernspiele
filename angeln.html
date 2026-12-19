@@ -11,6 +11,12 @@
 body{background:var(--bg);color:var(--ink);font:17px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;min-height:100vh}
 button{font:inherit;cursor:pointer;color:inherit}input,select{font:inherit}
 .wrap{max-width:1280px;margin:0 auto;padding:18px 16px 48px}
+.setg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 28px;align-items:start;margin-bottom:8px}
+.setg .lab{font-weight:700;margin-bottom:6px}.setg .sel{min-width:220px}
+.segb{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:#eef2f1;border-radius:11px}
+.segb button{border:0;background:transparent;border-radius:8px;padding:8px 14px;font-weight:600;font-size:15px;color:#343a40}
+.segb button:hover:not(.on){background:#fff}.segb button.on{background:var(--acc);color:#fff}
+@media (max-width:700px){.setg{grid-template-columns:1fr}}
 .top{display:flex;align-items:center;gap:12px;margin-bottom:14px;min-height:32px}
 .top .back{background:none;border:0;color:var(--acc);padding:4px 0;font-size:15px;text-decoration:none}
 .top .ttl{font-weight:700;margin-left:auto;color:var(--muted);font-size:15px}
@@ -747,7 +753,7 @@ const TEAMS = [{ n: 'Team Hecht', c: '#1c7ed6', bg: '#e7f1fc' }, { n: 'Team Fore
 const READ_LOCK = 4; // s: so lange sind die Antworten bei jeder Frage ausgegraut (gegen blindes Drücken)
 let CFG = null;
 function loadCfg() { CFG = Object.assign({}, CFG0, local('angeln-cfg') || {}); useRegion(CFG.region); if (!CFG.topics || !CFG.topics.every(t => SET.topics[t])) CFG.topics = Object.keys(SET.topics); }
-function questionCard(re) {
+function questionCard(re, times = true) { // times=false: Spielzeit/Wartezeit stehen woanders (Lehrperson)
   const C = CFG;
   const setSel = h('select', { class: 'sel' }, window.SETS.map(x => h('option', { value: x.id, selected: x === SET }, x.title)));
   setSel.onchange = () => { useSet(setSel.value); C.topics = Object.keys(SET.topics); re(); };
@@ -760,10 +766,14 @@ function questionCard(re) {
       h('p', { class: nCards >= 4 ? 'muted' : 'err' }, nCards + ' Fragen' + (nCards < 4 ? ' – wähle mehr Themen.' : ''))]
       : [h('div', { class: 'ops' }, [['+', 'Plus'], ['−', 'Minus'], ['·', 'Mal'], [':', 'Geteilt']].map(([o, t]) => h('label', null, h('input', { type: 'checkbox', checked: C.ops.includes(o), onchange: e => { C.ops = e.target.checked ? [...C.ops, o] : C.ops.filter(x => x !== o); re(); } }), o + ' ' + t))),
         h('div', { class: 'row', style: 'margin-top:6px' }, h('b', null, 'Stufe:'), (() => { const s = h('select', { class: 'sel' }, Object.entries(MATH_LV).map(([k, v]) => h('option', { value: k, selected: +k === C.lv }, v))); s.onchange = () => { C.lv = +s.value; local('angeln-cfg', C); }; return s; })())],
-    h('div', { class: 'row', style: 'margin-top:14px' }, h('b', null, 'Spielzeit:'), (() => { const s = h('select', { class: 'sel' }, [1, 2, 3, 4, 5, 7, 10].map(m => h('option', { value: m, selected: m === C.mins }, m + (m === 1 ? ' Minute' : ' Minuten')))); s.onchange = () => { C.mins = +s.value; local('angeln-cfg', C); }; return s; })()),
-    h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Wartezeit nach falscher Antwort:'), (() => { const s = h('select', { class: 'sel' }, [2, 4, 6, 8, 10].map(v => h('option', { value: v, selected: v === C.cool }, v + ' Sekunden'))); s.onchange = () => { C.cool = +s.value; local('angeln-cfg', C); }; return s; })()),
-    h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, 'Bei einer falschen Antwort verheddert sich die Angel und man muss kurz warten. Ausserdem sind die Antworten bei jeder Frage ' + READ_LOCK + ' Sekunden ausgegraut, damit zuerst gelesen wird.'));
+    times ? [h('div', { class: 'row', style: 'margin-top:14px' }, h('b', null, 'Spielzeit:'), minsSel()),
+      h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Wartezeit nach falscher Antwort:'), coolSel()), coolNote()] : null);
 }
+function minsSel() { const s = h('select', { class: 'sel' }, [1, 2, 3, 4, 5, 7, 10].map(m => h('option', { value: m, selected: m === CFG.mins }, m + (m === 1 ? ' Minute' : ' Minuten')))); s.onchange = () => { CFG.mins = +s.value; local('angeln-cfg', CFG); }; return s; }
+function coolSel() { const s = h('select', { class: 'sel' }, [2, 4, 6, 8, 10].map(v => h('option', { value: v, selected: v === CFG.cool }, v + ' Sekunden'))); s.onchange = () => { CFG.cool = +s.value; local('angeln-cfg', CFG); }; return s; }
+const coolNote = () => h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, 'Bei einer falschen Antwort verheddert sich die Angel und man muss kurz warten. Ausserdem sind die Antworten bei jeder Frage ' + READ_LOCK + ' Sekunden ausgegraut, damit zuerst gelesen wird.');
+// Knopfreihe statt Auswahlliste: opts = [[Wert, Text]], cur = aktueller Wert, set(Wert)
+const segBtns = (opts, cur, set) => h('div', { class: 'segb' }, opts.map(([v, t]) => h('button', { type: 'button', class: v === cur ? 'on' : '', onclick: () => set(v) }, t)));
 const cfgOk = () => CFG.src === 'set' ? CARDS.filter(c => CFG.topics.includes(c.t) && !c.loc).length >= 4 : CFG.ops.length > 0;
 function newQ(deck) {
   if (CFG.src === 'math') return mathTask(CFG.ops, CFG.lv);
@@ -931,16 +941,18 @@ function teamStats() {
 }
 function hostSetup() {
   diaryBtn(); loadCfg(); const re = () => { local('angeln-cfg', CFG); hostSetup(); };
-  const bsel = h('select', { class: 'sel' }, [['live', 'immer sichtbar'], ['hidden', 'erst am Schluss (mehr Spannung)']].map(([k, t]) => h('option', { value: k, selected: CFG.board === k }, t)));
-  bsel.onchange = () => { CFG.board = bsel.value; local('angeln-cfg', CFG); };
   show(h('div', { class: 'top' }, h('a', { class: 'back', href: HOME }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, 'Angelfieber')),
     h('h1', null, '🎣 Angelfieber'),
     h('p', { class: 'sub' }, 'Alle angeln gleichzeitig: Auswerfen, Frage beantworten, Fisch fangen. Wie schwer der Fisch ist, entscheidet das Glück. Wer am Schluss die meisten Kilo hat, gewinnt.'),
-    questionCard(re),
-    h('div', { class: 'card', style: 'margin-top:14px' },
-      h('div', { class: 'row' }, h('b', null, 'Spielart:'), (() => { const s = h('select', { class: 'sel' }, [[0, 'Jede:r für sich'], [2, '2 Teams'], [3, '3 Teams'], [4, '4 Teams']].map(([v, t]) => h('option', { value: v, selected: v === (CFG.teams || 0) }, t))); s.onchange = () => { CFG.teams = +s.value; local('angeln-cfg', CFG); re(); }; return s; })()),
+    questionCard(re, false),
+    h('div', { class: 'card', style: 'margin-top:14px' }, h('h2', null, 'Spiel'),
+      h('div', { class: 'setg' },
+        h('div', null, h('div', { class: 'lab' }, 'Spielart'), segBtns([[0, 'Jede:r für sich'], [2, '2 Teams'], [3, '3 Teams'], [4, '4 Teams']], CFG.teams || 0, v => { CFG.teams = v; re(); })),
+        h('div', null, h('div', { class: 'lab' }, 'Spielzeit'), minsSel()),
+        h('div', null, h('div', { class: 'lab' }, 'Rangliste am Beamer'), segBtns([['live', 'Immer sichtbar'], ['hidden', 'Erst am Schluss (mehr Spannung)']], CFG.board, v => { CFG.board = v; re(); })),
+        h('div', null, h('div', { class: 'lab' }, 'Wartezeit nach falscher Antwort'), coolSel())),
       CFG.teams ? h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, 'Alle Fische zählen fürs eigene Team. Gewertet wird der Durchschnitt in kg pro Person – so ist es auch bei ungleich grossen Teams fair. Die Teams werden automatisch verteilt, in der Lobby kannst du sie noch ändern.') : null,
-      h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Rangliste am Beamer:'), bsel)), regionPick(re), lexikon(),
+      coolNote()), regionPick(re), lexikon(),
     h('div', { class: 'row', style: 'margin-top:16px' }, h('button', { class: 'btn big', disabled: !cfgOk(), onclick: () => { local('angeln-cfg', CFG); openRoom(); } }, 'Spiel eröffnen'),
       h('a', { class: 'btn ghost', href: '?solo=1', style: 'text-decoration:none' }, 'Selber alleine ausprobieren')));
 }
