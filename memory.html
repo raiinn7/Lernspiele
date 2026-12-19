@@ -103,11 +103,8 @@ function setup() {
   const go = h('button', { class: 'btn', style: 'font-size:20px;padding:14px 30px', disabled: n < 3, onclick: start }, 'Spiel starten');
   const setSel = h('select', { class: 'sel' }, window.SETS.map(x => h('option', { value: x.id, selected: x === O.set }, x.title)));
   setSel.addEventListener('change', () => { useSet(setSel.value); setup(); });
-  const tops = h('div', { class: 'tops' }, Object.entries(O.set.topics).filter(([k]) => O.set.cards.some(c => c.t === k && !c.loc && !c.w)).map(([k, v]) => { // nur Themen mit Begriffskarten
-    const cb = h('input', { type: 'checkbox', checked: O.topics.has(k) });
-    cb.addEventListener('change', () => { cb.checked ? O.topics.add(k) : O.topics.delete(k); setup(); });
-    return h('label', null, cb, v);
-  }));
+  const tops = window.topicGrid({ topics: O.set.topics, selected: [...O.topics], count: k => O.set.cards.filter(c => c.t === k && !c.loc && !c.w).length, // nur Begriffskarten
+    onChange: a => { O.topics = new Set(a); setup(); } });
   const pairSel = h('select', { class: 'sel' }, [6, 8, 10, 12].map(v => h('option', { value: v, selected: v === O.pairs }, v + ' Paare (' + 2 * v + ' Karten)')));
   pairSel.addEventListener('change', () => { O.pairs = +pairSel.value; setup(); });
   const mode = (k, t, s) => {
@@ -123,7 +120,7 @@ function setup() {
     h('p', { class: 'sub' }, 'Finde die Paare: Zu jedem Begriff gehört die passende Erklärung.'),
     h('div', { class: 'card' },
       window.fragenPicker({ current: O.set.id, math: false, onPick: id => { useSet(id); setup(); } }),
-      h('h2', null, 'Themen'), tops,
+      tops,
       n < O.pairs && n >= 3 ? h('p', { class: 'muted' }, 'Mit diesen Themen gibt es nur ' + n + ' Paare.') : null,
       n < 3 ? h('p', { class: 'err' }, 'Wähle mehr Themen aus.') : null,
       h('div', { class: 'row', style: 'margin:6px 0 14px' }, h('b', null, 'Grösse: '), pairSel),

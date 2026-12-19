@@ -211,12 +211,8 @@ function local(k, v) { try { if (v === undefined) return JSON.parse(localStorage
 function topbar(onBack, title) {
   return h('div', { class: 'top' }, onBack ? h('button', { class: 'back', onclick: onBack }, '← Zurück') : null, h('span', { class: 'ttl' }, title || 'Quiz Live'));
 }
-function topicPicker(set, onChange) {
-  return h('div', { class: 'tops' }, Object.entries(TOPICS).map(([k, v]) => {
-    const cb = h('input', { type: 'checkbox', checked: set.has(k) });
-    cb.addEventListener('change', () => { cb.checked ? set.add(k) : set.delete(k); onChange && onChange(); });
-    return h('label', null, cb, v);
-  }));
+function topicPicker(set, onChange) { // Themen als Kacheln (gemeinsam für alle Spiele, sets.js)
+  return window.topicGrid({ topics: TOPICS, selected: [...set], count: k => CARDS.filter(c => c.t === k && !c.ghost).length, onChange: a => { set.clear(); a.forEach(k => set.add(k)); onChange && onChange(); } });
 }
 let flashTimer = null;
 function flash(ok, text, ms) {
@@ -245,7 +241,7 @@ function soloSetup() {
   show(topbar(home, 'Alleine üben'),
     h('h1', null, 'Alleine üben'),
     h('p', { class: 'sub' }, 'Beantworte 12 Fragen hintereinander richtig.\nBei einem Fehler beginnst du wieder bei 0.'),
-    h('div', { class: 'card' }, setPicker(soloSetup), h('h2', null, 'Themen'), topicPicker(SOLO.topics, upd),
+    h('div', { class: 'card' }, setPicker(soloSetup), topicPicker(SOLO.topics, upd),
       best ? h('p', { class: 'muted' }, 'Deine Bestzeit mit diesen Themen: ' + fmtTime(best)) : null,
       h('div', { class: 'row', style: 'margin-top:10px' }, go)));
   upd();

@@ -33,6 +33,32 @@ a{color:var(--acc)}h1{font-size:26px;margin:6px 0 4px}.sub{color:var(--muted);ma
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1d2b2a;color:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-size:15px;z-index:9}
 .toast button{background:none;border:0;color:#9ee0e6;font:inherit;font-weight:700;cursor:pointer}
 .it>.c-w{grid-column:2 / 4}.c-w textarea{min-height:60px}
+.pick{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0 18px}
+.pick>h2,.side h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;background:#eef2f1;border-radius:12px;margin-bottom:10px}
+.seg button{border:0;border-radius:9px;padding:8px 6px;background:transparent;font:700 15px "Segoe UI",system-ui,sans-serif;color:#343a40;cursor:pointer}.seg button.on{background:var(--acc);color:#fff}
+.fach{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.fach button{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff;font:inherit;cursor:pointer}
+.fach button.on{border-color:var(--acc);background:var(--acc2)}.fach .ic{font-size:26px}.fach b{display:block}.fach small{color:var(--muted);font-size:13px}
+.kaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.kap{text-align:left;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:74px}
+.kap:hover:not(:disabled){border-color:#9fb5b1}
+.kap .k{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.kap .n{font-weight:600;line-height:1.25}.kap .m{font-size:13px;color:var(--muted);margin-top:auto}
+.kap.on{border-color:var(--acc);background:var(--acc2)}
+.kap:disabled{cursor:default;background:#f7f9f8;color:#9aa8a5;border-style:dashed}.kap:disabled .k{color:#9aa8a5}
+.tag{background:#fff3bf;color:#7a5a00;border-radius:999px;padding:1px 7px;font-size:11px;text-transform:none;letter-spacing:0;font-weight:600}
+.cur{margin:0 0 10px}.crumb{font-size:14px;color:var(--muted)}.cur h2{font-size:23px;margin:2px 0 4px}.cur .meta{font-size:14px;color:var(--muted)}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:start}
+.side{position:sticky;top:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 100px);overflow:auto}
+.side h3{margin:8px 8px 4px}.side h3:first-child{margin-top:2px}
+.side button{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;border:0;background:none;border-radius:8px;padding:7px 9px;font:inherit;font-size:15px;line-height:1.25;cursor:pointer;color:var(--ink)}
+.side button:hover{background:#f1f5f4}.side button.on{background:var(--acc);color:#fff}
+.side .c{font-size:12px;background:#eef2f1;color:var(--muted);border-radius:999px;padding:1px 8px;flex:none}.side button.on .c{background:rgba(255,255,255,.25);color:#fff}
+.side button.zero{color:#9aa8a5}
+.kind{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-top:6px;background:#eef2f1;color:var(--muted)}
+.kind.auswahl{background:#e7f0ff;color:#1c4f9c}.kind.bild{background:#f3e8ff;color:#6b2fa0}
+@media (max-width:760px){.wrap{grid-template-columns:1fr}.side{position:static;max-height:none;flex-direction:row;flex-wrap:wrap;gap:5px}.side h3{width:100%}.side button{border:1px solid var(--line)}.kaps{grid-template-columns:1fr 1fr}.kap{min-height:0}}
 @media (max-width:760px){.it{grid-template-columns:1fr 44px}.it>.c-q,.it>.c-a,.it>.c-t,.it>.c-w{grid-column:1}.it>.del{grid-column:2;grid-row:1}}
 </style></head>
 <body><main id="app">Lade …</main>
@@ -52,14 +78,14 @@ function h(tag, props, ...kids) {
   return e;
 }
 const app = document.getElementById('app');
-const E = { set: null, work: [], filter: 'all', search: '', dirty: false, status: '', stCls: '', server: null, confirmReset: false, uid: 0 };
+const E = { set: null, work: [], filter: 'all', kind: 'all', P: null, search: '', dirty: false, status: '', stCls: '', server: null, confirmReset: false, uid: 0 };
 const copy = x => JSON.parse(JSON.stringify(x));
 const fmtTime = iso => { try { return new Date(iso).toLocaleString('de-CH', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return ''; } };
 
 function load(id) {
   E.set = window.SETS.find(s => s.id === id) || window.SETS[0];
   E.work = copy(E.set.cards).map(c => ({ ...c, _k: ++E.uid }));
-  E.dirty = false; E.filter = 'all'; E.search = ''; E.confirmReset = false; setStatus('', '');
+  E.dirty = false; E.filter = 'all'; E.kind = 'all'; E.search = ''; E.P = whereIs(E.set.id) || E.P; E.confirmReset = false; setStatus('', '');
   const u = new URL(location.href); u.searchParams.set('set', E.set.id); history.replaceState(null, '', u);
   render();
 }
@@ -67,10 +93,46 @@ function setStatus(t, cls) { E.status = t; E.stCls = cls; const s = document.que
 function markDirty() { if (!E.dirty) { E.dirty = true; } setStatus('Nicht gespeicherte Änderungen', 'dirty'); document.querySelectorAll('.need-dirty').forEach(b => b.disabled = false); }
 window.addEventListener('beforeunload', e => { if (E.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
-function counts() { const c = {}; E.work.forEach(x => c[x.t] = (c[x.t] || 0) + 1); return c; }
+// Fragetyp einer Karte: Auswahlfrage (eigene falsche Antworten), Bildfrage oder Begriff
+const kindOf = c => Array.isArray(c.w) ? 'auswahl' : c.img ? 'bild' : 'begriff';
+const KINDS = { begriff: 'Begriffe', auswahl: 'Auswahlfragen', bild: 'Bildfragen' };
+function counts() { const c = {}; E.work.forEach(x => { if (E.kind === 'all' || kindOf(x) === E.kind) c[x.t] = (c[x.t] || 0) + 1; }); return c; }
 function visible() {
   const s = E.search.trim().toLowerCase();
-  return E.work.filter(c => (E.filter === 'all' || c.t === E.filter) && (!s || (c.q + ' ' + c.a).toLowerCase().includes(s)));
+  return E.work.filter(c => (E.filter === 'all' || c.t === E.filter) && (E.kind === 'all' || kindOf(c) === E.kind) && (!s || (c.q + ' ' + c.a + ' ' + (c.w || []).join(' ')).toLowerCase().includes(s)));
+}
+// Wo steht ein Fragensatz im Katalog (Stufe, Fach, Kapitel)?
+function whereIs(id) {
+  const CAT = window.SET_CATALOG;
+  for (const kl of Object.keys(CAT)) for (const f of ['nt', 'mathe']) { const it = CAT[kl][f].find(x => x.set === id); if (it) return { kl, f, it }; }
+  return null;
+}
+const FACH = { nt: ['🔬', 'Natur und Technik'], mathe: ['📐', 'Mathematik'] };
+function tryLoad(id) {
+  if (id === E.set.id) return;
+  if (E.dirty && E.leaveOk !== id) { E.leaveOk = id; return setStatus('Nicht gespeichert! Speichere zuerst – oder klicke nochmals, um die Änderungen zu verwerfen.', 'err'); }
+  E.leaveOk = null; load(id); window.scrollTo({ top: 0 });
+}
+function picker() {
+  const CAT = window.SET_CATALOG, P = E.P || { kl: Object.keys(CAT)[0], f: 'nt' }; E.P = P;
+  const has = id => window.SETS.some(s => s.id === id);
+  const tile = (it, setObj) => {
+    const S = setObj || (it.set && window.SETS.find(s => s.id === it.set));
+    const ed = S && window.SETS_EDITED[S.id];
+    const meta = S ? S.cards.length + ' Karten · ' + Object.keys(S.topics).length + ' Themen' : it.math === 'kopf' ? 'Kopfrechnen – wird automatisch erzeugt' : 'Noch keine Fragen';
+    return h('button', { type: 'button', class: 'kap' + (S && S === E.set ? ' on' : ''), disabled: !S, onclick: S ? () => tryLoad(S.id) : null },
+      h('span', { class: 'k' }, it ? it.k : S.fach, ed ? h('span', { class: 'tag' }, '✏️ bearbeitet') : null),
+      h('span', { class: 'n' }, it ? (it.n || '–') : S.title), h('span', { class: 'm' }, meta));
+  };
+  const nSets = (kl, f) => CAT[kl][f].filter(it => it.set && has(it.set)).length;
+  const known = new Set(); Object.values(CAT).forEach(x => ['nt', 'mathe'].forEach(f => x[f].forEach(it => it.set && known.add(it.set))));
+  const extra = window.SETS.filter(s => !known.has(s.id));
+  return h('section', { class: 'pick' }, h('h2', null, 'Fragensatz wählen'),
+    h('div', { class: 'seg' }, Object.keys(CAT).map(kl => h('button', { type: 'button', class: kl === P.kl ? 'on' : '', onclick: () => { P.kl = kl; render(); } }, (+kl - 6) + '. Oberstufe'))),
+    h('div', { class: 'fach' }, ['nt', 'mathe'].map(f => { const n = nSets(P.kl, f); return h('button', { type: 'button', class: f === P.f ? 'on' : '', onclick: () => { P.f = f; render(); } },
+      h('span', { class: 'ic' }, FACH[f][0]), h('span', null, h('b', null, FACH[f][1]), h('small', null, n ? n + (n === 1 ? ' Kapitel' : ' Kapitel') + ' mit Fragen' : 'noch keine Fragen'))); })),
+    CAT[P.kl][P.f].length ? h('div', { class: 'kaps' }, CAT[P.kl][P.f].map(it => tile(it))) : h('p', { class: 'sub', style: 'margin:0' }, 'Für diese Stufe gibt es noch keine Kapitel.'),
+    extra.length ? [h('h2', { style: 'margin-top:14px' }, 'Weitere Fragensätze'), h('div', { class: 'kaps' }, extra.map(s => tile(null, s)))] : null);
 }
 
 function row(c) {
@@ -91,7 +153,7 @@ function row(c) {
     wBox = h('div', { class: 'c-w' }, h('div', { class: 'lab' }, 'Falsche Antworten (eine pro Zeile, pro Frage höchstens 3 zufällig)'), w, h('div', { class: 'lab', style: 'margin-top:6px' }, 'Erklärung nach dem Auflösen'), x);
   }
   return h('div', { class: 'it' + (c._new ? ' new' : '') + (wBox ? ' hasw' : ''), 'data-k': c._k },
-    h('div', { class: 'c-t' }, h('div', { class: 'lab' }, 'Thema'), topicSel),
+    h('div', { class: 'c-t' }, h('div', { class: 'lab' }, 'Thema'), topicSel, h('span', { class: 'kind ' + kindOf(c) }, { begriff: 'Begriff', auswahl: 'Auswahlfrage', bild: 'Bildfrage' }[kindOf(c)])),
     h('div', { class: 'c-q' }, h('div', { class: 'lab' }, c.img ? (c.loc ? 'Frage (SuS tippen im Bild auf den Punkt)' : 'Frage (zum markierten Bild)') : 'Frage / Erklärung'), q,
       I ? h('div', { class: 'pic' }, h('img', { src: '/' + I.src, alt: '' }), '🖼️ Bildfrage') : null),
     h('div', { class: 'c-a' }, h('div', { class: 'lab' }, lockA ? 'Antwort (fest)' : 'Antwort / Begriff'), a),
@@ -112,6 +174,7 @@ function remove(c) {
 function addCard() {
   const t = E.filter !== 'all' ? E.filter : Object.keys(E.set.topics)[0];
   const c = { t, q: '', a: '', _k: ++E.uid, _new: true };
+  if (E.kind !== 'all' && E.kind !== 'begriff') E.kind = 'all'; // neue Karten sind Begriffskarten
   E.work.unshift(c); E.search = ''; const s = document.getElementById('search'); if (s) s.value = '';
   markDirty(); renderList(); updateChips();
   const el = document.querySelector('[data-k="' + c._k + '"] textarea'); if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); }
@@ -119,11 +182,16 @@ function addCard() {
 
 function updateChips() {
   const box = document.getElementById('chips'); if (!box) return;
-  const c = counts();
-  box.replaceChildren(
-    h('button', { class: 'chip' + (E.filter === 'all' ? ' on' : ''), onclick: () => { E.filter = 'all'; updateChips(); renderList(); } }, 'Alle (' + E.work.length + ')'),
-    ...Object.entries(E.set.topics).map(([k, v]) => h('button', { class: 'chip' + (E.filter === k ? ' on' : ''), onclick: () => { E.filter = k; updateChips(); renderList(); } }, v + ' (' + (c[k] || 0) + ')')));
-  const few = Object.entries(E.set.topics).filter(([k]) => (c[k] || 0) > 0 && new Set(E.work.filter(x => x.t === k).map(x => x.a.trim())).size < 4).map(([, v]) => v);
+  const c = counts(), all = Object.values(c).reduce((a, b) => a + b, 0);
+  const kc = {}; E.work.forEach(x => { if (E.filter === 'all' || x.t === E.filter) kc[kindOf(x)] = (kc[kindOf(x)] || 0) + 1; });
+  const btn = (on, text, n, go) => h('button', { type: 'button', class: (on ? 'on' : '') + (n ? '' : ' zero'), onclick: () => { go(); updateChips(); renderList(); } }, h('span', null, text), h('span', { class: 'c' }, n || 0));
+  box.replaceChildren(h('h3', null, 'Themen'),
+    btn(E.filter === 'all', 'Alle Themen', all, () => E.filter = 'all'),
+    ...Object.entries(E.set.topics).map(([k, v]) => btn(E.filter === k, v, c[k], () => E.filter = k)),
+    h('h3', null, 'Fragetyp'),
+    btn(E.kind === 'all', 'Alle Fragetypen', Object.values(kc).reduce((a, b) => a + b, 0), () => E.kind = 'all'),
+    ...Object.entries(KINDS).filter(([k]) => E.work.some(x => kindOf(x) === k)).map(([k, v]) => btn(E.kind === k, v, kc[k], () => E.kind = k)));
+  const few = Object.entries(E.set.topics).filter(([k]) => E.work.some(x => x.t === k) && new Set(E.work.filter(x => x.t === k).map(x => x.a.trim())).size < 4).map(([, v]) => v);
   const w = document.getElementById('few');
   if (w) { w.textContent = few.length ? 'Hinweis: ' + few.join(', ') + ' – weniger als 4 verschiedene Antworten. Wählen die SuS nur dieses Thema, gibt es im Quiz zu wenige Antwortmöglichkeiten.' : ''; w.style.display = few.length ? '' : 'none'; }
 }
@@ -162,12 +230,14 @@ async function resetOrig() {
   } catch (e) { setStatus('Keine Verbindung zum Server.', 'err'); }
 }
 
+function curHead(orig, edited) {
+  const w = whereIs(E.set.id);
+  return h('div', { class: 'cur' },
+    h('div', { class: 'crumb' }, w ? (+w.kl - 6) + '. Oberstufe › ' + FACH[w.f][1] + ' › ' + w.it.k : E.set.fach),
+    h('h2', null, w ? w.it.n : E.set.title),
+    h('div', { class: 'meta' }, edited ? '✏️ Bearbeitet' + (typeof edited === 'string' ? ' (gespeichert ' + fmtTime(edited) + ')' : '') + ' · jetzt ' + E.set.cards.length + ' Karten, im Original ' + orig.cards.length + '.' : 'Original · ' + orig.cards.length + ' Karten.'));
+}
 function render() {
-  const setSel = h('select', { class: 'sel' }, window.SETS.map(s => h('option', { value: s.id, selected: s === E.set }, s.title)));
-  setSel.addEventListener('change', () => {
-    if (E.dirty && !E.leaveOk) { E.leaveOk = true; setSel.value = E.set.id; return setStatus('Nicht gespeichert! Speichere zuerst – oder wähle nochmals, um die Änderungen zu verwerfen.', 'err'); }
-    E.leaveOk = false; load(setSel.value);
-  });
   const search = h('input', { id: 'search', class: 'inp', type: 'search', placeholder: '🔍 Suchen …', value: E.search, style: 'min-width:220px' });
   search.addEventListener('input', () => { E.search = search.value; renderList(); });
   const orig = window.SETS_ORIG.find(s => s.id === E.set.id), edited = window.SETS_EDITED[E.set.id];
@@ -175,15 +245,17 @@ function render() {
   app.replaceChildren(...[
     h('a', { href: '/lehrperson/' }, '← Lehrpersonen-Seite'),
     h('h1', null, '✏️ Fragen bearbeiten'),
-    h('p', { class: 'sub' }, 'Ändere Fragen und Antworten, lösche Karten oder füge neue hinzu.', h('br'), 'Nach dem Speichern gilt es für Quiz Live und Memory, bei dir und bei allen SuS.'),
+    h('p', { class: 'sub' }, 'Ändere Fragen und Antworten, lösche Karten oder füge neue hinzu.', h('br'), 'Nach dem Speichern gilt es in allen Lernspielen, bei dir und bei allen SuS.'),
     srv && !srv.redis ? h('div', { class: 'info err' }, 'Speichern ist noch nicht möglich: Die Redis-Datenbank ist in Vercel nicht eingerichtet.') : null,
     srv === false ? h('div', { class: 'info warn' }, 'Der Server ist nicht erreichbar (Seite läuft nicht auf Vercel?). Du kannst schauen, aber nicht speichern.') : null,
-    h('div', { class: 'row' }, h('b', null, 'Fragensatz:'), setSel),
-    h('div', { class: 'info' }, edited ? 'Bearbeitet' + (typeof edited === 'string' ? ' (gespeichert ' + fmtTime(edited) + ')' : '') + ' · jetzt ' + E.set.cards.length + ' Karten, im Original ' + orig.cards.length + '.' : 'Original aus dem Lehrmittel · ' + orig.cards.length + ' Karten.'),
-    h('div', { class: 'chips', id: 'chips' }),
-    h('div', { class: 'info warn', id: 'few', style: 'display:none' }),
-    h('div', { class: 'row', style: 'margin-bottom:12px' }, h('button', { class: 'btn', onclick: addCard }, '+ Neue Karte'), search),
-    h('div', { class: 'list', id: 'list' }),
+    picker(),
+    curHead(orig, edited),
+    h('div', { class: 'wrap' },
+      h('nav', { class: 'side', id: 'chips', 'aria-label': 'Filter' }),
+      h('div', null,
+        h('div', { class: 'info warn', id: 'few', style: 'display:none;margin-top:0' }),
+        h('div', { class: 'row', style: 'margin-bottom:12px' }, h('button', { class: 'btn', onclick: addCard }, '+ Neue Karte'), search),
+        h('div', { class: 'list', id: 'list' }))),
     h('div', { class: 'bar' }, h('div', { class: 'in' },
       h('button', { class: 'btn', onclick: save }, '💾 Speichern'),
       h('button', { class: 'btn ghost need-dirty', disabled: !E.dirty, onclick: () => load(E.set.id) }, '↩︎ Änderungen verwerfen'),

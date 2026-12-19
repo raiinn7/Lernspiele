@@ -110,11 +110,8 @@ function setup() {
   const n = ids().length;
   const setSel = h('select', { class: 'sel' }, window.SETS.map(x => h('option', { value: x.id, selected: x === O.set }, x.title)));
   setSel.addEventListener('change', () => { useSet(setSel.value); setup(); });
-  const tops = h('div', { class: 'tops' }, Object.entries(O.set.topics).filter(([k]) => O.set.cards.some(c => c.t === k && !c.loc && !c.w)).map(([k, v]) => { // nur Themen mit Begriffskarten
-    const cb = h('input', { type: 'checkbox', checked: O.topics.has(k) });
-    cb.addEventListener('change', () => { cb.checked ? O.topics.add(k) : O.topics.delete(k); setup(); });
-    return h('label', null, cb, v);
-  }));
+  const tops = window.topicGrid({ topics: O.set.topics, selected: [...O.topics], count: k => O.set.cards.filter(c => c.t === k && !c.loc && !c.w).length, // nur Begriffskarten
+    onChange: a => { O.topics = new Set(a); setup(); } });
   const nSel = h('select', { class: 'sel' }, [8, 12, 16, 20].map(v => h('option', { value: v, selected: v === O.n }, v + ' Steine')));
   nSel.addEventListener('change', () => { O.n = +nSel.value; setup(); });
   const mode = (k, t, s) => { const r = h('input', { type: 'radio', name: 'm', checked: O.mode === k }); r.addEventListener('change', () => { O.mode = k; setup(); });
@@ -127,7 +124,7 @@ function setup() {
     h('p', { class: 'sub' }, 'Baue die Domino-Schlange: Lies die offene Frage und lege den Stein an, der links die passende Antwort hat. Auf seiner rechten Seite steht dann die nächste Frage – bis zum Ziel.'),
     h('div', { class: 'card' },
       window.fragenPicker({ current: O.set.id, math: false, onPick: id => { useSet(id); setup(); } }),
-      h('h2', null, 'Themen'), tops,
+      tops,
       n < O.n && n >= 4 ? h('p', { class: 'muted' }, 'Mit diesen Themen gibt es nur ' + n + ' Steine.') : null,
       n < 4 ? h('p', { class: 'err' }, 'Wähle mehr Themen aus.') : null,
       h('div', { class: 'row', style: 'margin:6px 0 14px' }, h('b', null, 'Länge: '), nSel),

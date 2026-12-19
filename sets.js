@@ -702,3 +702,43 @@ window.fragenPicker = function (opts) {
   };
   document.body ? start() : document.addEventListener('DOMContentLoaded', start);
 })();
+
+/* ---------- Themenauswahl für alle Spiele: Kacheln in zwei Spalten, mit Anzahl Fragen, «Alle»/«Keine» ----------
+   o = { topics: { key: 'Name' }, selected: [keys], count: key => Anzahl (Themen mit 0 werden ausgeblendet), onChange: neueAuswahl => … } */
+window.topicGrid = function (o) {
+  if (!document.getElementById('tgStyle')) { const st = document.createElement('style'); st.id = 'tgStyle'; st.textContent = `
+.tg{margin:6px 0 10px}
+.tg-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.tg-head b{font-size:17px}.tg-n{color:#868e96;font-size:14px;margin-right:auto}
+.tg-head button{border:1px solid #ced4da;background:#fff;border-radius:999px;padding:4px 12px;font:600 13px "Segoe UI",system-ui,sans-serif;color:#495057;cursor:pointer}
+.tg-head button:hover{border-color:#0b7285;color:#0b7285}
+.tg-grid{columns:2 230px;column-gap:8px}
+.tg-it{position:relative;display:flex;align-items:center;gap:10px;break-inside:avoid;margin:0 0 8px;padding:8px 10px 8px 12px;border:2px solid #dee2e6;border-radius:10px;background:#fff;cursor:pointer;user-select:none;font-size:15px;line-height:1.25}
+.tg-it:hover{border-color:#adb5bd}.tg-it:focus-within{outline:2px solid #66c2cf;outline-offset:1px}
+.tg-it input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.tg-box{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid #adb5bd;display:grid;place-items:center;font-size:14px;font-weight:900;color:transparent;background:#fff}
+.tg-it.on{border-color:#0b7285;background:#e3f2f4}.tg-it.on .tg-box{background:#0b7285;border-color:#0b7285;color:#fff}
+.tg-name{flex:1;font-weight:600}
+.tg-cnt{flex:none;font-size:12px;color:#868e96;background:#f1f3f5;border-radius:999px;padding:2px 8px}.tg-it.on .tg-cnt{background:#fff}`; document.head.appendChild(st); }
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const keys = Object.keys(o.topics).filter(k => !o.count || o.count(k) > 0);
+  const sel = new Set((o.selected || []).filter(k => keys.includes(k)));
+  const fire = () => o.onChange && o.onChange(keys.filter(k => sel.has(k)));
+  const root = mk('div', 'tg'), head = mk('div', 'tg-head'), grid = mk('div', 'tg-grid');
+  const nInfo = mk('span', 'tg-n');
+  const upd = () => { nInfo.textContent = sel.size + ' von ' + keys.length + ' gewählt'; grid.querySelectorAll('.tg-it').forEach(l => { const on = sel.has(l.dataset.k); l.classList.toggle('on', on); l.querySelector('input').checked = on; }); };
+  const all = mk('button', '', 'Alle'), none = mk('button', '', 'Keine'); all.type = none.type = 'button';
+  all.onclick = () => { keys.forEach(k => sel.add(k)); upd(); fire(); }; none.onclick = () => { sel.clear(); upd(); fire(); };
+  head.append(mk('b', '', o.title || 'Themen'), nInfo, all, none);
+  keys.forEach(k => {
+    const l = mk('label', 'tg-it'); l.dataset.k = k;
+    const cb = mk('input'); cb.type = 'checkbox';
+    cb.onchange = () => { cb.checked ? sel.add(k) : sel.delete(k); upd(); fire(); };
+    const n = o.count ? o.count(k) : null;
+    l.append(cb, mk('span', 'tg-box', '✓'), mk('span', 'tg-name', o.topics[k]), n != null ? mk('span', 'tg-cnt', String(n)) : '');
+    if (n != null) l.title = n + (n === 1 ? ' Frage' : ' Fragen');
+    grid.append(l);
+  });
+  root.append(head, grid); upd();
+  return root;
+};

@@ -756,7 +756,7 @@ function questionCard(re) {
   return h('div', { class: 'card' }, h('h2', null, 'Fragen'),
     window.fragenPicker({ current: C.src === 'math' ? 'math' : SET.id, math: true, onPick: id => { if (id === 'math') C.src = 'math'; else { C.src = 'set'; useSet(id); C.topics = Object.keys(SET.topics); } re(); } }),
     C.src === 'set' ? [
-      h('div', { class: 'tops' }, Object.entries(SET.topics).map(([k, v]) => h('label', null, h('input', { type: 'checkbox', checked: C.topics.includes(k), onchange: e => { C.topics = e.target.checked ? [...C.topics, k] : C.topics.filter(x => x !== k); re(); } }), v))),
+      window.topicGrid({ topics: SET.topics, selected: C.topics, count: k => CARDS.filter(c => c.t === k && !c.loc).length, onChange: a => { C.topics = a; re(); } }),
       h('p', { class: nCards >= 4 ? 'muted' : 'err' }, nCards + ' Fragen' + (nCards < 4 ? ' – wähle mehr Themen.' : ''))]
       : [h('div', { class: 'ops' }, [['+', 'Plus'], ['−', 'Minus'], ['·', 'Mal'], [':', 'Geteilt']].map(([o, t]) => h('label', null, h('input', { type: 'checkbox', checked: C.ops.includes(o), onchange: e => { C.ops = e.target.checked ? [...C.ops, o] : C.ops.filter(x => x !== o); re(); } }), o + ' ' + t))),
         h('div', { class: 'row', style: 'margin-top:6px' }, h('b', null, 'Stufe:'), (() => { const s = h('select', { class: 'sel' }, Object.entries(MATH_LV).map(([k, v]) => h('option', { value: k, selected: +k === C.lv }, v))); s.onchange = () => { C.lv = +s.value; local('angeln-cfg', C); }; return s; })())],

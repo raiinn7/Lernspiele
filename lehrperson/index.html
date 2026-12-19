@@ -63,8 +63,6 @@ h2{font-size:18px;margin:28px 0 10px}
 <div class="grid">
 <div class="card big locked" aria-disabled="true" title="Kommt bald"><span class="ic"><svg viewBox="0 0 64 64" width="44" height="44" xmlns="http://www.w3.org/2000/svg"><rect x="18" y="22" width="28" height="36" rx="2" fill="#868e96"/><path d="M14 14h8v8h6v-8h8v8h6v-8h8v12H14z" fill="#495057"/><rect x="27" y="40" width="10" height="18" rx="5" fill="#343a40"/><rect x="24" y="28" width="5" height="7" fill="#343a40"/><rect x="35" y="28" width="5" height="7" fill="#343a40"/><path d="M32 4v10" stroke="#495057" stroke-width="2"/><path d="M32 4l10 3-10 3z" fill="#e03131"/><circle cx="8" cy="56" r="4" fill="#40c057"/><circle cx="56" cy="54" r="5" fill="#40c057"/></svg></span><div><b>Tower Defense <span class="wip">🔒 In Arbeit</span></b><span>Verteidige deine Burg mit richtigen Antworten. Kommt bald!</span></div></div>
 </div>
-<h2>Fragensätze</h2>
-<div class="grid" id="sets"></div>
 <p class="foot"><a href="/verbindungstest.html">🔧 Verbindungstest</a> · Quiz Live, Memory und Domino zeigen hier zusätzlich «Spiel leiten» bzw. den Klassenmodus.</p>
 </main>
 <div id="gamePill"><span class="pt"></span><button type="button">🏠 Übersicht</button></div>
@@ -74,13 +72,6 @@ h2{font-size:18px;margin:28px 0 10px}
 <script>
 const q = new URLSearchParams(location.search);
 if (q.get('set')) document.querySelectorAll('a.card').forEach(a => { const u = new URL(a.href); u.searchParams.set('set', q.get('set')); a.href = u.pathname + u.search; });
-window.SETS_READY.then(() => document.getElementById('sets').append(...window.SETS.map(s => {
-  const d = document.createElement('a'); d.className = 'card'; d.href = '/lehrperson/fragen.html?set=' + s.id;
-  const b = document.createElement('b'); b.textContent = s.title;
-  if (window.SETS_EDITED[s.id]) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'bearbeitet'; b.append(t); }
-  const sp = document.createElement('span'); sp.textContent = s.fach + ' · ' + s.cards.length + ' Karten · ' + Object.values(s.topics).join(', ');
-  d.append(b, sp); return d;
-})));
 </script>
 
 <script>
@@ -173,7 +164,6 @@ function drawBar() {
 }
 document.getElementById('openLobby').onclick = () => netCheck().then(openRoom).then(() => goAll('lobby'));
 document.querySelectorAll('a.card').forEach(a => a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.button) return; e.preventDefault(); netCheck().then(() => openGame(a.getAttribute('href'))); }));
-document.getElementById('sets').addEventListener('click', e => { const a = e.target.closest('a.card'); if (!a || !R.peer) return; e.preventDefault(); openGame(a.getAttribute('href')); });
 document.getElementById('gamePill').querySelector('button').onclick = () => closeGame();
 window.addEventListener('beforeunload', e => { if (R.peer && R.conns.size) { e.preventDefault(); e.returnValue = ''; } });
 setInterval(() => R.peer && drawBar(), 5000);
