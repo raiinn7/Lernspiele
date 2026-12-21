@@ -14,6 +14,9 @@ window.IMGS = {
   knochen: { src: 'img/knochen.png', w: 760, h: 721, pts: { 'Knochenbälkchen': [185, 175], Knochengewebe: [368, 355], Knochenmark: [153, 553], 'Blutgefässe': [143, 598], Knochenhaut: [148, 659] } },
   knie: { src: 'img/knie.png', w: 460, h: 756, pts: { Kniestrecker: [28, 76], Kniebeuger: [28, 167] } },
   arm: { src: 'img/arm.png', w: 524, h: 312, pts: { Armbeuger: [12, 120], Armstrecker: [12, 205] } },
+  mikroskop: { src: 'img/mikroskop.webp', w: 1006, h: 834, pts: { Okular: [749, 46], Objektivrevolver: [965, 300], Objektive: [965, 488], Objekttisch: [965, 558], Blende: [965, 652], Lampe: [965, 718], Grobtrieb: [31, 585], Feintrieb: [31, 676] } },
+  samen: { src: 'img/samen.webp', w: 697, h: 365, pts: { Samenhaut: [539, 76], Keimblatt: [539, 150], 'kleine Pflanze': [539, 218] } },
+  keimung: { src: 'img/keimung.webp', w: 1390, h: 562, pts: { Samenhaut: [249, 138], 'Stängel': [706, 138], 'Blätter': [1033, 138], Wurzel: [393, 497], 'Seitenwürzelchen': [758, 497] } },
   muskel: { src: 'img/muskel.png', w: 1386, h: 714, pts: { Muskel: [1114, 107], 'Muskelfaserbündel': [1114, 180], Muskelfaser: [566, 654] } },
 };
 
@@ -24,14 +27,22 @@ window.SETS = [
     fach: 'Natur und Technik',
     topics: { mik: 'Mikroskop', ver: 'Gesamtvergrösserung', exp: 'Experimentierprozess', prot: 'Zeichnung und Protokoll', sam: 'Samen und Keimung', erf: 'Entdeckungen und Fachbereiche' },
     cards: [
-    { t: 'mik', q: 'Durch diese Linse schaust du ins Mikroskop hinein.', a: 'Okular', ga: 'das', frei: 1, g: 'mikteil' },
-    { t: 'mik', q: 'Durch Drehen wählst du damit ein anderes Objektiv aus.', a: 'Objektivrevolver', ga: 'der', frei: 1, g: 'mikteil' },
-    { t: 'mik', q: 'Sie sitzen am Revolver und vergrössern 4×, 10× oder 40×.', a: 'Objektive', ga: 'pl', g: 'mikteil', d: ['Okulare', 'Blenden', 'Lampen'] },
-    { t: 'mik', q: 'Darauf legst du den Objektträger.', a: 'Objekttisch', ga: 'der', frei: 1, g: 'mikteil' },
-    { t: 'mik', q: 'Damit stellst du ein, wie stark das Präparat von unten durchleuchtet wird.', a: 'Blende', ga: 'die', frei: 1, g: 'mikteil' },
-    { t: 'mik', q: 'Mit diesem grossen Rad stellst du das Bild grob scharf.', a: 'Grobtrieb', ga: 'der', frei: 1, g: 'mikteil' },
-    { t: 'mik', q: 'Mit diesem kleinen Rad stellst du das Bild genau scharf.', a: 'Feintrieb', ga: 'der', frei: 1, g: 'mikteil' },
-    { t: 'mik', q: 'Sie beleuchtet das Präparat von unten.', a: 'Lampe', ga: 'die', g: 'mikteil', d: ['Linse', 'Lupe'] },
+    { t: 'mik', q: 'Welcher Teil des Mikroskops ist markiert?', a: 'Okular', g: 'mikteil', img: 'mikroskop', ga: 'das' },
+    { t: 'mik', q: 'Welcher Teil des Mikroskops ist markiert?', a: 'Objektivrevolver', g: 'mikteil', img: 'mikroskop', ga: 'der' },
+    { t: 'mik', q: 'Welcher Teil des Mikroskops ist markiert?', a: 'Objektive', g: 'mikteil', img: 'mikroskop', ga: 'pl' },
+    { t: 'mik', q: 'Welcher Teil des Mikroskops ist markiert?', a: 'Objekttisch', g: 'mikteil', img: 'mikroskop', ga: 'der' },
+    { t: 'mik', q: 'Welcher Teil des Mikroskops ist markiert?', a: 'Blende', g: 'mikteil', img: 'mikroskop', ga: 'die' },
+    { t: 'mik', q: 'Welcher Teil des Mikroskops ist markiert?', a: 'Lampe', g: 'mikteil', img: 'mikroskop', ga: 'die' },
+    { t: 'mik', q: 'Welcher Teil des Mikroskops ist markiert?', a: 'Grobtrieb', g: 'mikteil', img: 'mikroskop', ga: 'der' },
+    { t: 'mik', q: 'Welcher Teil des Mikroskops ist markiert?', a: 'Feintrieb', g: 'mikteil', img: 'mikroskop', ga: 'der' },
+    { t: 'mik', q: 'Wo ist das Okular? Tippe auf den richtigen Punkt.', a: 'Okular', g: 'mikteil', img: 'mikroskop', loc: true },
+    { t: 'mik', q: 'Wo ist der Objektivrevolver? Tippe auf den richtigen Punkt.', a: 'Objektivrevolver', g: 'mikteil', img: 'mikroskop', loc: true },
+    { t: 'mik', q: 'Wo sind die Objektive? Tippe auf den richtigen Punkt.', a: 'Objektive', g: 'mikteil', img: 'mikroskop', loc: true },
+    { t: 'mik', q: 'Wo ist der Objekttisch? Tippe auf den richtigen Punkt.', a: 'Objekttisch', g: 'mikteil', img: 'mikroskop', loc: true },
+    { t: 'mik', q: 'Wo ist die Blende? Tippe auf den richtigen Punkt.', a: 'Blende', g: 'mikteil', img: 'mikroskop', loc: true },
+    { t: 'mik', q: 'Wo ist die Lampe? Tippe auf den richtigen Punkt.', a: 'Lampe', g: 'mikteil', img: 'mikroskop', loc: true },
+    { t: 'mik', q: 'Wo ist der Grobtrieb? Tippe auf den richtigen Punkt.', a: 'Grobtrieb', g: 'mikteil', img: 'mikroskop', loc: true },
+    { t: 'mik', q: 'Wo ist der Feintrieb? Tippe auf den richtigen Punkt.', a: 'Feintrieb', g: 'mikteil', img: 'mikroskop', loc: true },
     { t: 'ver', q: 'Okular 10× und Objektiv 4×: Wie gross ist die Gesamtvergrösserung?', a: '40×', ga: 'zahl' },
     { t: 'ver', q: 'Okular 10× und Objektiv 10×: Wie gross ist die Gesamtvergrösserung?', a: '100×', ga: 'zahl' },
     { t: 'ver', q: 'Okular 10× und Objektiv 40×: Wie gross ist die Gesamtvergrösserung?', a: '400×', ga: 'zahl' },
@@ -56,6 +67,22 @@ window.SETS = [
     { t: 'sam', q: 'Er wächst nach der Wurzel nach oben.', a: 'Spross', ga: 'der', d: ['Samen', 'Ast', 'Dorn'] },
     { t: 'sam', q: 'Die ersten richtigen grünen Blätter der jungen Pflanze.', a: 'Laubblätter', ga: 'pl', d: ['Keimblätter', 'Blütenblätter', 'Kelchblätter'] },
     { t: 'sam', q: 'Das braucht ein Samen, damit er quellen kann.', a: 'Wasser', ga: 'das', frei: 1, d: ['Licht', 'Dünger', 'Erde'] },
+    { t: 'sam', q: 'Welcher Teil des Samens ist markiert?', a: 'Samenhaut', g: 'samenteil', img: 'samen', ga: 'die' },
+    { t: 'sam', q: 'Welcher Teil des Samens ist markiert?', a: 'Keimblatt', g: 'samenteil', img: 'samen', ga: 'das' },
+    { t: 'sam', q: 'Welcher Teil des Samens ist markiert?', a: 'kleine Pflanze', g: 'samenteil', img: 'samen', ga: 'die' },
+    { t: 'sam', q: 'Was ist bei der Keimung markiert?', a: 'Samenhaut', g: 'keimteil', img: 'keimung', ga: 'die' },
+    { t: 'sam', q: 'Was ist bei der Keimung markiert?', a: 'Wurzel', g: 'keimteil', img: 'keimung', ga: 'die' },
+    { t: 'sam', q: 'Was ist bei der Keimung markiert?', a: 'Seitenwürzelchen', g: 'keimteil', img: 'keimung', ga: 'pl' },
+    { t: 'sam', q: 'Was ist bei der Keimung markiert?', a: 'Stängel', g: 'keimteil', img: 'keimung', ga: 'der' },
+    { t: 'sam', q: 'Was ist bei der Keimung markiert?', a: 'Blätter', g: 'keimteil', img: 'keimung', ga: 'pl' },
+    { t: 'sam', q: 'Wo ist die Samenhaut? Tippe auf den richtigen Punkt.', a: 'Samenhaut', g: 'samenteil', img: 'samen', loc: true },
+    { t: 'sam', q: 'Wo ist das Keimblatt? Tippe auf den richtigen Punkt.', a: 'Keimblatt', g: 'samenteil', img: 'samen', loc: true },
+    { t: 'sam', q: 'Wo ist die kleine Pflanze? Tippe auf den richtigen Punkt.', a: 'kleine Pflanze', g: 'samenteil', img: 'samen', loc: true },
+    { t: 'sam', q: 'Wo ist die Samenhaut? Tippe auf den richtigen Punkt.', a: 'Samenhaut', g: 'keimteil', img: 'keimung', loc: true },
+    { t: 'sam', q: 'Wo ist die Wurzel? Tippe auf den richtigen Punkt.', a: 'Wurzel', g: 'keimteil', img: 'keimung', loc: true },
+    { t: 'sam', q: 'Wo sind die Seitenwürzelchen? Tippe auf den richtigen Punkt.', a: 'Seitenwürzelchen', g: 'keimteil', img: 'keimung', loc: true },
+    { t: 'sam', q: 'Wo ist der Stängel? Tippe auf den richtigen Punkt.', a: 'Stängel', g: 'keimteil', img: 'keimung', loc: true },
+    { t: 'sam', q: 'Wo sind die Blätter? Tippe auf den richtigen Punkt.', a: 'Blätter', g: 'keimteil', img: 'keimung', loc: true },
     { t: 'erf', q: 'Er entdeckte durch Zufall das Penicillin.', a: 'Alexander Fleming', ga: 'name', d: ['Louis Pasteur', 'Robert Koch', 'Isaac Newton'] },
     { t: 'erf', q: 'Das erste Antibiotikum: Es tötet Bakterien.', a: 'Penicillin', ga: 'das', d: ['Aspirin', 'Insulin', 'Vitamin C'] },
     { t: 'erf', q: 'Er wuchs in Flemings Schälchen und tötete die Bakterien.', a: 'Schimmelpilz', ga: 'der', d: ['Hefepilz', 'Fliegenpilz', 'Steinpilz'] },
@@ -66,12 +93,6 @@ window.SETS = [
     { t: 'erf', q: 'Sie vergrössert nur wenig und hat keine eigene Lampe.', a: 'Lupe', ga: 'die', g: 'geraet', d: ['Brille', 'Kamera', 'Pinzette'] },
     // ---- Aus dem NT Lerntrainer: Auswahlfragen mit eigenen falschen Antworten (w) und Erklärung (x) ----
     { t: 'mik', q: 'Welches Teil ist gemeint? «Auf dieser durchsichtigen Glasplatte liegt das Objekt.»', a: 'Objektträger', w: ['Lampe', 'Okular', 'Deckglas', 'Grobtrieb', 'Objektive', 'Objektivrevolver', 'Objekttisch', 'Blende', 'Feintrieb'] },
-    { t: 'mik', q: 'Welches Teil ist gemeint? «Durch Drehen wählst du aus, wie stark vergrössert wird.»', a: 'Objektivrevolver', w: ['Objektträger', 'Objekttisch', 'Feintrieb', 'Deckglas', 'Grobtrieb', 'Lampe', 'Objektive', 'Okular', 'Blende'] },
-    { t: 'mik', q: 'Welches Teil ist gemeint? «Damit bewegst du den Objekttisch und stellst das Bild zuerst grob scharf.»', a: 'Grobtrieb', w: ['Objekttisch', 'Lampe', 'Feintrieb', 'Objektive', 'Okular', 'Objektträger', 'Blende', 'Objektivrevolver', 'Deckglas'] },
-    { t: 'mik', q: 'Welches Teil ist gemeint? «Damit stellst du das Bild am Schluss ganz genau scharf.»', a: 'Feintrieb', w: ['Okular', 'Grobtrieb', 'Objektträger', 'Objektive', 'Lampe', 'Deckglas', 'Blende', 'Objekttisch', 'Objektivrevolver'] },
-    { t: 'mik', q: 'Welches Teil ist gemeint? «Sie leuchtet von unten durch das Objekt.»', a: 'Lampe', w: ['Blende', 'Feintrieb', 'Grobtrieb', 'Deckglas', 'Objektive', 'Objektträger', 'Objekttisch', 'Objektivrevolver', 'Okular'] },
-    { t: 'mik', q: 'Welches Teil ist gemeint? «Hier schaust du hinein. Es enthält eine Linse und vergrössert das Bild.»', a: 'Okular', w: ['Lampe', 'Objektive', 'Grobtrieb', 'Objektivrevolver', 'Deckglas', 'Blende', 'Feintrieb', 'Objektträger', 'Objekttisch'] },
-    { t: 'mik', q: 'Welches Teil ist gemeint? «Damit stellst du ein, wie stark das Objekt von unten durchleuchtet wird.»', a: 'Blende', w: ['Objekttisch', 'Okular', 'Deckglas', 'Feintrieb', 'Lampe', 'Objektträger', 'Objektivrevolver', 'Grobtrieb', 'Objektive'] },
     { t: 'mik', q: 'Welches Teil ist gemeint? «Dieses kleine, durchsichtige Glas deckt das Objekt ab.»', a: 'Deckglas', w: ['Feintrieb', 'Objektivrevolver', 'Grobtrieb', 'Blende', 'Lampe', 'Objekttisch', 'Objektträger', 'Okular', 'Objektive'] },
     { t: 'mik', q: 'Was ist die Funktion von: Feintrieb?', a: 'Damit stellst du das Bild am Schluss ganz genau scharf.', w: ['Dieses kleine, durchsichtige Glas deckt das Objekt ab.', 'Durch Drehen wählst du aus, wie stark vergrössert wird.', 'Sie leuchtet von unten durch das Objekt.', 'Hier schaust du hinein. Es enthält eine Linse und vergrössert das Bild.', 'Darauf legst du den Objektträger mit dem Objekt.', 'Damit stellst du ein, wie stark das Objekt von unten durchleuchtet wird.', 'Sie enthalten Linsen und vergrössern das Bild verschieden stark (z. B. 4×, 10×, 40×).', 'Damit bewegst du den Objekttisch und stellst das Bild zuerst grob scharf.', 'Auf dieser durchsichtigen Glasplatte liegt das Objekt.'] },
     { t: 'mik', q: 'Was ist die Funktion von: Objektive?', a: 'Sie enthalten Linsen und vergrössern das Bild verschieden stark (z. B. 4×, 10×, 40×).', w: ['Durch Drehen wählst du aus, wie stark vergrössert wird.', 'Dieses kleine, durchsichtige Glas deckt das Objekt ab.', 'Hier schaust du hinein. Es enthält eine Linse und vergrössert das Bild.', 'Auf dieser durchsichtigen Glasplatte liegt das Objekt.', 'Damit stellst du das Bild am Schluss ganz genau scharf.', 'Damit stellst du ein, wie stark das Objekt von unten durchleuchtet wird.', 'Darauf legst du den Objektträger mit dem Objekt.', 'Sie leuchtet von unten durch das Objekt.', 'Damit bewegst du den Objekttisch und stellst das Bild zuerst grob scharf.'] },
@@ -81,8 +102,6 @@ window.SETS = [
     { t: 'mik', q: 'Warum braucht man für Zellen ein Mikroskop?', a: 'Die meisten Zellen sind nur 0.01 bis 0.1 mm gross – zu klein für Auge und Lupe.', w: ['Zellen leuchten nur unter dem Mikroskop.', 'Zellen sind durchsichtig und man sieht sie nie.', 'Zellen sind etwa 1 cm gross.'] },
     { t: 'mik', q: 'Welcher Unterschied zwischen Lupe und Mikroskop stimmt?', a: 'Beim Mikroskop kann man verschiedene Vergrösserungen wählen und es hat eine Lampe.', w: ['Die Lupe hat mehrere Objektive.', 'Die Lupe vergrössert stärker als das Mikroskop.', 'Das Mikroskop hat keine Linsen.'] },
     { t: 'mik', q: 'Was kann ein Mikroskop besser als eine Lupe?', a: 'Es vergrössert viel stärker.', w: ['Es ist kleiner und leichter.', 'Man braucht kein Licht.', 'Es vergrössert weniger stark.'], x: 'Mit einer Lupe sieht man schon mehr als mit dem Auge – mit dem Mikroskop noch viel mehr.' },
-    { t: 'mik', q: 'Welches Teil ist gemeint? «Sie enthalten Linsen und vergrössern das Bild verschieden stark (z. B. 4×, 10×, 40×).»', a: 'Objektive', w: ['Deckglas', 'Okular', 'Objektivrevolver', 'Feintrieb', 'Grobtrieb', 'Blende', 'Lampe', 'Objekttisch', 'Objektträger'] },
-    { t: 'mik', q: 'Welches Teil ist gemeint? «Darauf legst du den Objektträger mit dem Objekt.»', a: 'Objekttisch', w: ['Feintrieb', 'Objektträger', 'Blende', 'Deckglas', 'Objektive', 'Objektivrevolver', 'Grobtrieb', 'Lampe', 'Okular'] },
     { t: 'mik', q: 'Was ist die Funktion von: Blende?', a: 'Damit stellst du ein, wie stark das Objekt von unten durchleuchtet wird.', w: ['Dieses kleine, durchsichtige Glas deckt das Objekt ab.', 'Damit stellst du das Bild am Schluss ganz genau scharf.', 'Durch Drehen wählst du aus, wie stark vergrössert wird.', 'Hier schaust du hinein. Es enthält eine Linse und vergrössert das Bild.', 'Damit bewegst du den Objekttisch und stellst das Bild zuerst grob scharf.', 'Sie enthalten Linsen und vergrössern das Bild verschieden stark (z. B. 4×, 10×, 40×).', 'Darauf legst du den Objektträger mit dem Objekt.', 'Auf dieser durchsichtigen Glasplatte liegt das Objekt.', 'Sie leuchtet von unten durch das Objekt.'] },
     { t: 'mik', q: 'Was ist die Funktion von: Grobtrieb?', a: 'Damit bewegst du den Objekttisch und stellst das Bild zuerst grob scharf.', w: ['Sie leuchtet von unten durch das Objekt.', 'Hier schaust du hinein. Es enthält eine Linse und vergrössert das Bild.', 'Darauf legst du den Objektträger mit dem Objekt.', 'Durch Drehen wählst du aus, wie stark vergrössert wird.', 'Damit stellst du das Bild am Schluss ganz genau scharf.', 'Dieses kleine, durchsichtige Glas deckt das Objekt ab.', 'Damit stellst du ein, wie stark das Objekt von unten durchleuchtet wird.', 'Sie enthalten Linsen und vergrössern das Bild verschieden stark (z. B. 4×, 10×, 40×).', 'Auf dieser durchsichtigen Glasplatte liegt das Objekt.'] },
     { t: 'mik', q: 'Was ist die Funktion von: Okular?', a: 'Hier schaust du hinein. Es enthält eine Linse und vergrössert das Bild.', w: ['Sie leuchtet von unten durch das Objekt.', 'Damit stellst du ein, wie stark das Objekt von unten durchleuchtet wird.', 'Damit stellst du das Bild am Schluss ganz genau scharf.', 'Durch Drehen wählst du aus, wie stark vergrössert wird.', 'Sie enthalten Linsen und vergrössern das Bild verschieden stark (z. B. 4×, 10×, 40×).', 'Damit bewegst du den Objekttisch und stellst das Bild zuerst grob scharf.', 'Darauf legst du den Objektträger mit dem Objekt.', 'Auf dieser durchsichtigen Glasplatte liegt das Objekt.', 'Dieses kleine, durchsichtige Glas deckt das Objekt ab.'] },
@@ -658,8 +677,11 @@ window.wrongIds = function (CARDS, id, n = 3) {
     const strict = c.ga && !c.frei && !c.img;
     order = strict ? [...own, ...byRel(pool.filter(i => CARDS[i].ga === c.ga)), ...byRel(pool.filter(i => CARDS[i].ga !== c.ga))] : [...own, ...byRel(pool)];
   }
+  // keine Einzahl/Mehrzahl-Variante der Lösung als falsche Antwort (z. B. Keimblatt ↔ Keimblätter)
+  const nrm = x => String(x).toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u');
+  const twin = (x, y) => { x = nrm(x); y = nrm(y); const [k, l] = x.length <= y.length ? [x, y] : [y, x]; return k.length >= 4 && l.startsWith(k) && l.length - k.length <= 2; };
   const seen = new Set([c.a]);
-  return order.filter(i => !seen.has(CARDS[i].a) && seen.add(CARDS[i].a)).slice(0, n);
+  return order.filter(i => !seen.has(CARDS[i].a) && (c.w || !twin(CARDS[i].a, c.a)) && seen.add(CARDS[i].a)).slice(0, n);
 };
 window.SETS_ORIG = JSON.parse(JSON.stringify(window.SETS)); // Originalfassung (für den Editor)
 
