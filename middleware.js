@@ -26,15 +26,15 @@ function page(msg) {
 <meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><title>Lernspiele – Lehrpersonen</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font-family:"Segoe UI",system-ui,sans-serif;background:#f3f6f4;color:#1d2b2a}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font-family:"Segoe UI",system-ui,sans-serif;background:#fbf3ee;color:#2a211d}
 form{width:100%;max-width:360px;background:#fff;border:1px solid #d5dfdc;border-radius:14px;padding:26px;display:flex;flex-direction:column;gap:12px}
 h1{margin:0;font-size:1.3rem}
 p{margin:0;color:#5d6f6c;font-size:.95rem}
 input{padding:11px 12px;border-radius:8px;border:2px solid #d5dfdc;font-size:1rem}
-input:focus{outline:none;border-color:#1f6f78}
-button{padding:11px;border:0;border-radius:8px;background:#1f6f78;color:#fff;font-weight:700;font-size:1rem;cursor:pointer}
+input:focus{outline:none;border-color:#c2410c}
+button{padding:11px;border:0;border-radius:8px;background:#c2410c;color:#fff;font-weight:700;font-size:1rem;cursor:pointer}
 .err{color:#c92a2a;font-size:.9rem}
-a{color:#1f6f78;font-size:.9rem}
+a{color:#c2410c;font-size:.9rem}
 </style></head><body>
 <form method="POST">
 <h1>🔒 Lernspiele – Lehrpersonen</h1>

@@ -719,11 +719,11 @@ window.SET_CATALOG = {
 window.fragenPicker = function (opts) {
   if (!document.getElementById('fpStyle')) { const st = document.createElement('style'); st.id = 'fpStyle'; st.textContent = `
 .fp{margin-bottom:12px}.fp-cls{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;background:#f1f3f5;border-radius:12px;margin-bottom:10px}
-.fp-cls button{border:0;border-radius:9px;padding:8px 6px;background:transparent;font:700 15px "Segoe UI",system-ui,sans-serif;color:#343a40;cursor:pointer}.fp-cls button.on{background:#0b7285;color:#fff}
+.fp-cls button{border:0;border-radius:9px;padding:8px 6px;background:transparent;font:700 15px "Segoe UI",system-ui,sans-serif;color:#343a40;cursor:pointer}.fp-cls button.on{background:var(--acc,#0b7285);color:#fff}
 @media (max-width:480px){.fp-cls button{font-size:13px;padding:8px 2px;white-space:nowrap}}
 .fp-sub{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .fp-sub button{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid #dee2e6;border-radius:12px;padding:10px 12px;background:#fff;font:inherit;cursor:pointer}
-.fp-sub button .ic{font-size:26px}.fp-sub button b{display:block;font-size:16px}.fp-sub button small{color:#868e96}.fp-sub button.on{border-color:#0b7285;background:#e3f2f4}
+.fp-sub button .ic{font-size:26px}.fp-sub button b{display:block;font-size:16px}.fp-sub button small{color:#868e96}.fp-sub button.on{border-color:var(--acc,#0b7285);background:var(--acc2,#e3f2f4)}
 .fp select{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid #ced4da;border-radius:10px;background:#fff}`; document.head.appendChild(st); }
   const CAT = window.SET_CATALOG, has = id => (window.SETS || []).some(s => s.id === id);
   const usable = it => (it.set && has(it.set)) || (it.math === 'kopf' && opts.math);
@@ -770,13 +770,13 @@ window.topicGrid = function (o) {
 .tg-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}
 .tg-head b{font-size:17px}.tg-n{color:#868e96;font-size:14px;margin-right:auto}
 .tg-head button{border:1px solid #ced4da;background:#fff;border-radius:999px;padding:4px 12px;font:600 13px "Segoe UI",system-ui,sans-serif;color:#495057;cursor:pointer}
-.tg-head button:hover{border-color:#0b7285;color:#0b7285}
+.tg-head button:hover{border-color:var(--acc,#0b7285);color:var(--acc,#0b7285)}
 .tg-grid{columns:2 230px;column-gap:8px}
 .tg-it{position:relative;display:flex;align-items:center;gap:10px;break-inside:avoid;margin:0 0 8px;padding:8px 10px 8px 12px;border:2px solid #dee2e6;border-radius:10px;background:#fff;cursor:pointer;user-select:none;font-size:15px;line-height:1.25}
-.tg-it:hover{border-color:#adb5bd}.tg-it:focus-within{outline:2px solid #66c2cf;outline-offset:1px}
+.tg-it:hover{border-color:#adb5bd}.tg-it:focus-within{outline:2px solid var(--acc,#66c2cf);outline-offset:1px}
 .tg-it input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .tg-box{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid #adb5bd;display:grid;place-items:center;font-size:14px;font-weight:900;color:transparent;background:#fff}
-.tg-it.on{border-color:#0b7285;background:#e3f2f4}.tg-it.on .tg-box{background:#0b7285;border-color:#0b7285;color:#fff}
+.tg-it.on{border-color:var(--acc,#0b7285);background:var(--acc2,#e3f2f4)}.tg-it.on .tg-box{background:var(--acc,#0b7285);border-color:var(--acc,#0b7285);color:#fff}
 .tg-name{flex:1;font-weight:600}
 .tg-cnt{flex:none;font-size:12px;color:#868e96;background:#f1f3f5;border-radius:999px;padding:2px 0;width:42px;text-align:center;font-variant-numeric:tabular-nums}.tg-it.on .tg-cnt{background:#fff}`; document.head.appendChild(st); }
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lernspiele</title><style>:root{--bg:#f3f6f4;--card:#fff;--ink:#1d2b2a;--muted:#5d6f6c;--line:#d5dfdc;--acc:#1f6f78}
+<title>Lernspiele</title><style>:root{--bg:#fbf3ee;--card:#fff;--ink:#2a211d;--muted:#6e625c;--line:#e8dcd3;--acc:#c2410c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
 main{max-width:760px;margin:0 auto;padding:32px 16px 48px}
 h1{font-size:28px;margin:0 0 4px}p.sub{color:var(--muted);margin:0 0 24px}
@@ -12,7 +12,7 @@ a.card:hover{border-color:var(--acc)}
 .card.off{opacity:.55}
 .grid.solo{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.sbtn{text-align:center;padding:14px 10px}.sbtn .ic{display:block;font-size:34px;line-height:1.2}.sbtn b{font-size:17px}.sbtn span{display:block;font-size:13px}
 .big{display:flex;align-items:center;gap:16px;padding:20px 22px}.big .ic{font-size:40px;line-height:1}.big b{font-size:21px}
-.card.main{border:2px solid var(--acc);background:#e3f0f0}
+.card.main{border:2px solid var(--acc);background:var(--acc2)}
 h2{font-size:18px;margin:28px 0 10px}
 .foot{margin-top:32px;font-size:14px;color:var(--muted)}.foot a{color:var(--acc)}
 .tag{display:inline-block;font-size:12px;background:#fff3bf;border-radius:6px;padding:1px 7px;margin-left:6px;color:#5c4400}
@@ -21,7 +21,7 @@ h2{font-size:18px;margin:28px 0 10px}
 .lbar{background:#fff;border:2px solid var(--acc);border-radius:14px;padding:12px 16px;margin:0 0 18px;display:none}
 .lbar.on{display:block}.lbar .row1{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .lbar .code{font-size:64px;line-height:1.05;font-weight:800;letter-spacing:8px;font-variant-numeric:tabular-nums;color:var(--acc)}.lbar .dot{width:12px;height:12px;border-radius:50%;background:#2f9e44;display:inline-block}
-.lbar .names{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}.lbar .names span{background:#e3f0f0;border-radius:999px;padding:3px 11px;font-size:14px;font-weight:600}
+.lbar .names{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}.lbar .names span{background:var(--acc2);border-radius:999px;padding:3px 11px;font-size:14px;font-weight:600}
 .lbar .names span.off{opacity:.45}
 .lbar .names span{display:inline-flex;align-items:center;gap:2px}
 .lbar .names .kx{border:0;background:none;color:#c92a2a;font:700 13px/1 system-ui,sans-serif;width:0;padding:0;margin:0;overflow:hidden;opacity:0;cursor:pointer;border-radius:50%;transition:width .12s,opacity .12s}
@@ -31,7 +31,7 @@ h2{font-size:18px;margin:28px 0 10px}
 .lbtn{font:600 14px/1.2 "Segoe UI",system-ui,sans-serif;border:2px solid var(--acc);background:#fff;color:var(--acc);border-radius:9px;padding:7px 12px;cursor:pointer}
 .lbtn.main{background:var(--acc);color:#fff}
 #openLobby{margin:0 0 18px}
-#gameFrame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f3f6f4;z-index:20}
+#gameFrame{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg);z-index:20}
 #gamePill{position:fixed;left:12px;bottom:12px;z-index:21;display:none;align-items:center;gap:10px;background:#1d2b2a;color:#fff;border-radius:999px;padding:10px 10px 10px 21px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:18px;font-weight:600}
 #gamePill button{font:700 18px "Segoe UI",system-ui,sans-serif;border:0;border-radius:999px;padding:9px 18px;background:#fff;color:#1d2b2a;cursor:pointer}
 

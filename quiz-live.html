@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quiz Live</title>
 <style>
-:root{--bg:#f3f6f4;--card:#fff;--ink:#1d2b2a;--muted:#5d6f6c;--line:#d5dfdc;--acc:#1f6f78;--acc2:#e3f0f0;--ok:#2b8a3e;--okbg:#e6f4ea;--bad:#c92a2a;--badbg:#fdecec;
+:root{--bg:#fbf3ee;--card:#fff;--ink:#2a211d;--muted:#6e625c;--line:#e8dcd3;--acc:#c2410c;--acc2:#fdebdf;--ok:#2b8a3e;--okbg:#e6f4ea;--bad:#c92a2a;--badbg:#fdecec;
   --k0:#d6203d;--k1:#1368ce;--k2:#b97d00;--k3:#26890c}
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -444,7 +444,7 @@ function startRace(ps, team) {
   G.units = groups.map((g, i) => {
     const tm = TEAMS[i % TEAMS.length];
     const u = { i, name: team ? 'Team ' + tm[0] + (i >= TEAMS.length ? ' ' + (Math.floor(i / TEAMS.length) + 1) : '') : H.players.get(g[0]).name,
-      emoji: team ? tm[1] : '🏃', color: team ? tm[2] : '#1f6f78', members: g, order: shuffle(pool), pos: 0, seq: 0, terms: new Map(), opts: null, lockUntil: 0, flash: null, done: false };
+      emoji: team ? tm[1] : '🏃', color: team ? tm[2] : '#c2410c', members: g, order: shuffle(pool), pos: 0, seq: 0, terms: new Map(), opts: null, lockUntil: 0, flash: null, done: false };
     g.forEach(c => H.players.get(c).unit = u);
     if (team) rebalance(u); else u.opts = raceOpts(u.order[0]);
     return u;
