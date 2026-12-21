@@ -807,7 +807,7 @@ function scrQuestion(U, d) {
   show(h('div', { class: 'hdr' }, h('div', { class: 'kg' }, fmtKg(U.kg)), h('div', { class: 'clock', id: 'uclock' })),
     h('p', { class: 'center', style: 'font-weight:800;font-size:20px;color:var(--acc);margin:4px 0' }, '🎣 Es zappelt! Beantworte richtig, um den Fisch an Land zu ziehen.'),
     h('div', { class: 'prompt' + (d.math ? ' math' : '') }, h('span', null, d.q + (d.math ? ' = ?' : '')),
-      I && d.m ? h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }), h('span', { class: 'pmark', style: `left:${100 * d.m[0] / I.w}%;top:${100 * d.m[1] / I.h}%` })) : null),
+      I ? h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }), d.m ? h('span', { class: 'pmark', style: `left:${100 * d.m[0] / I.w}%;top:${100 * d.m[1] / I.h}%` }) : null) : null),
     h('div', { class: 'readbar', id: 'readbar' }, h('i')),
     h('div', { class: 'opts' }, d.opts.map((o, i) => h('button', { disabled: true, onclick: e => { e.currentTarget.dataset.picked = '1'; document.querySelectorAll('.opts button').forEach(b => b.disabled = true); U.onAnswer(i); } }, o))));
   const opts = [...document.querySelectorAll('.opts button')]; // erst lesen, dann antworten

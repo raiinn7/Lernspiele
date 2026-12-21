@@ -137,14 +137,14 @@ function setup() {
 /* ---------- Spiel ---------- */
 // Kartenseite: Begriff, Erklärung oder Bild mit Markierung
 function face(card, k) { if (k === 'a') return card.a; const I = card.img && window.IMGS && IMGS[card.img]; if (!I) return card.q;
-  return h('div', { class: 'mpic' }, h('img', { src: I.src, alt: card.q }), h('span', { class: 'mmark', style: `left:${100 * card.m[0] / I.w}%;top:${100 * card.m[1] / I.h}%` })); }
+  return h('div', { class: 'mpic' }, h('img', { src: I.src, alt: card.q }), (card.m ? h('span', { class: 'mmark', style: `left:${100 * card.m[0] / I.w}%;top:${100 * card.m[1] / I.h}%` }) : null)); }
 // Aufgedeckte Bildkarte nochmals antippen: Bild gross anzeigen
 function zoom(card) {
   const I = IMGS[card.img];
   const close = () => { ov.remove(); document.removeEventListener('keydown', esc); };
   const esc = e => { if (e.key === 'Escape') close(); };
   const ov = h('div', { class: 'zov', onclick: close },
-    h('div', { class: 'zbox' }, h('img', { src: I.src, alt: card.q }), h('span', { class: 'mmark', style: `left:${100 * card.m[0] / I.w}%;top:${100 * card.m[1] / I.h}%` })),
+    h('div', { class: 'zbox' }, h('img', { src: I.src, alt: card.q }), (card.m ? h('span', { class: 'mmark', style: `left:${100 * card.m[0] / I.w}%;top:${100 * card.m[1] / I.h}%` }) : null)),
     h('div', { class: 'zhint' }, 'Antippen zum Schliessen'));
   document.addEventListener('keydown', esc); document.body.append(ov);
 }

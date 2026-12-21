@@ -566,7 +566,7 @@ function soloQ() {
   const opts = h('div', { class: 'opts' }, q.opts.map((o, i) => h('button', { onclick: e => soloAns(i, seq, e.currentTarget) }, o)));
   const box = document.getElementById('sq'); if (!box) return;
   box.replaceChildren(h('div', { class: 'prompt' + (q.math ? ' math' : '') }, h('span', null, q.q + (q.math ? ' = ?' : '')),
-      I && q.m ? h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }), h('span', { class: 'pmark', style: `left:${100 * q.m[0] / I.w}%;top:${100 * q.m[1] / I.h}%` })) : null),
+      I ? h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }), q.m ? h('span', { class: 'pmark', style: `left:${100 * q.m[0] / I.w}%;top:${100 * q.m[1] / I.h}%` }) : null) : null),
     opts, h('p', { id: 'fb', style: 'text-align:center;font-weight:700;font-size:20px;min-height:30px' }));
   setTimeout(() => readLock(opts.querySelectorAll('button'), 'tzs' + seq + q.q, opts), 0);
 }
@@ -667,7 +667,7 @@ function sQuestion(d) {
   show(h('div', { class: 'shead ' + S.side }, figIcon(S.fig, S.side === 'R'), S.team, h('span', { style: 'margin-left:auto;font-size:15px;font-weight:600' }, S.name)),
     mini(), h('div', { style: 'display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px' }, h('span', null, '◀ Team links'), h('span', null, '🟨 Mitte = unentschieden bei Zeitende'), h('span', null, 'Team rechts ▶')),
     h('div', { class: 'prompt' + (d.math ? ' math' : '') }, h('span', null, d.q + (d.math ? ' = ?' : '')),
-      I && d.m ? h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }), h('span', { class: 'pmark', style: `left:${100 * d.m[0] / I.w}%;top:${100 * d.m[1] / I.h}%` })) : null),
+      I ? h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }), d.m ? h('span', { class: 'pmark', style: `left:${100 * d.m[0] / I.w}%;top:${100 * d.m[1] / I.h}%` }) : null) : null),
     opts, h('p', { id: 'fb', style: 'text-align:center;font-weight:700;font-size:20px;min-height:30px' }));
 }
 
