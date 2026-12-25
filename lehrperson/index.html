@@ -187,6 +187,7 @@ window.addEventListener('message', e => {
     if (!R.app) return; R.ready = true; toFrame({ ls: 'open' }); goAll(R.app);
   } else if (m.ls === 'send') { if (rec) try { rec.conn.send(m.d); } catch (x) { } }
   else if (m.ls === 'drop') { if (rec) { rec.inGame = false; try { rec.conn.close(); } catch (x) { } } }
+  else if (m.ls === 'kick') kick(String(m.cid));
   else if (m.ls === 'exit') closeGame();
 });
 

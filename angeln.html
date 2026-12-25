@@ -79,7 +79,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .podium{display:flex;gap:14px;justify-content:center;align-items:flex-end;margin:18px 0}
 .pod{background:#fff;border:2px solid var(--line);border-radius:14px 14px 0 0;width:200px;text-align:center;padding:10px}
 .pod .m{font-size:46px}.pod b{display:block;font-size:22px}.pod .v{font-size:24px;font-weight:900;color:#0b5e8a}
-.pod.p1{height:250px;border-color:#f59f00}.pod.p2{height:210px}.pod.p3{height:180px}
+.pod.p1{min-height:250px;border-color:#f59f00}.pod.p2{min-height:210px}.pod.p3{min-height:180px}
 .fishbag{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.fishbag span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:14px}
 .code{font-size:64px;font-weight:800;letter-spacing:6px;color:var(--acc);line-height:1.1}
 .chip{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:999px;padding:5px 12px;font-weight:600;margin:0 6px 6px 0;border:1px solid var(--line)}
@@ -875,7 +875,8 @@ function scrCatch(U, r, again) {
 // Pop-up bei S- oder Z-Fang (bei allen auf dem Bildschirm)
 function bigPop(name, f) {
   const box = h('div', { class: 'bigpop' + tcls(f.rar) }, svgEl(fishSVG(f.k)), h('div', null, h('div', { class: 'bpt' }, (f.rar === 7 ? (fishOf(f.k).shark ? '🦈 ' : '🌟 ') : '🎉 ') + name + ' fängt ' + (f.acc || f.n) + '!'), h('div', null, tierBadge(f.rar), ' ' + fmtKg(f.kg))));
-  let stack = document.getElementById('pops'); if (!stack) { stack = h('div', { id: 'pops' }); document.body.append(stack); }
+  let stack = document.getElementById('pops'); if (!stack) { stack = h('div', { id: 'pops', style: H.phase === 'game' ? 'top:auto;bottom:14px' : null }); // am Beamer unten, damit die Uhr sichtbar bleibt
+    document.body.append(stack); }
   stack.append(box); setTimeout(() => box.classList.add('out'), 4500); setTimeout(() => box.remove(), 5000);
 }
 function bagOf(list) { const c = {}; list.forEach(f => { c[f.n] = c[f.n] || { k: 0, r: f.rar }; c[f.n].k++; }); return h('div', { class: 'fishbag' }, Object.entries(c).sort((a, b) => b[1].r - a[1].r).map(([n, x]) => h('span', null, h('b', { style: 'color:' + TIER_COL[x.r] }, TIERS[x.r]), ' ' + x.k + '× ' + n))); }
@@ -1022,6 +1023,7 @@ function lobby() {
 }
 // Entfernen (z. B. falscher Name): Die Person kann sofort mit einem anderen Namen wieder beitreten
 function kickPlayer(p) {
+  if (EMBED) { H.players.delete(p.cid); askKick(p.cid); return H.render && H.render(); }
   H.kicked.set(p.cid, p.base || p.name);
   send(p, { t: 'kicked', base: p.base || p.name }); H.players.delete(p.cid); try { p.conn && p.conn.close(); } catch (e) { }
   H.render && H.render();
@@ -1071,22 +1073,23 @@ function startGame() {
   drawBoard();
 }
 function endMsg(p) {
-  const r = ranking(), m = { t: 'end', kg: p.kg, n: p.n, place: r.indexOf(p) + 1, of: r.length, list: p.list, winner: r[0] ? r[0].name : '' };
+  const r = ranking(), m = { t: 'end', kg: p.kg, n: p.n, place: r.indexOf(p) + 1, of: r.length, list: p.list, winner: r[0] ? r[0].name : '', none: r.every(x => !x.kg) };
   if (TM() && p.team != null) { const ts = teamStats(); Object.assign(m, teamInfo(p), { tplace: ts.findIndex(t => t.i === p.team) + 1, tof: ts.length, twin: ts[0].T.n, tavg: (ts.find(t => t.i === p.team) || {}).avg || 0 }); }
   return m;
 }
 function endGame() {
   const G = H.game; if (!G || H.phase !== 'game') return;
-  clearInterval(G.timer); G.running = false; H.phase = 'end';
+  clearInterval(G.timer); G.running = false; H.phase = 'end'; document.getElementById('pops')?.remove();
+  const none = !H.players.size || [...H.players.values()].every(p => !p.kg); // niemand hat etwas gefangen: keine Siegerehrung
   const r = ranking(), pod = (p, i) => p ? h('div', { class: 'pod p' + (i + 1) }, h('div', { class: 'm' }, ['🥇', '🥈', '🥉'][i]), h('b', null, p.name), h('div', { class: 'v' }, fmtKg(p.kg)), h('div', { class: 'muted' }, p.n + (p.n === 1 ? ' Fisch' : ' Fische'))) : null;
   const big = r.flatMap(p => p.list.map(f => ({ p, f }))).sort((a, b) => b.f.kg - a.f.kg)[0];
   const maxN = Math.max(0, ...r.map(p => p.n)), busy = maxN > 0 ? r.filter(p => p.n === maxN) : null; // meiste Fische (bei Gleichstand alle)
   const ts = TM() ? teamStats() : null;
   const tpod = (t, i) => t ? h('div', { class: 'pod p' + (i + 1), style: 'border-color:' + t.T.c + ';background:' + t.T.bg }, h('div', { class: 'm' }, ['🥇', '🥈', '🥉'][i]), h('b', { style: 'color:' + t.T.c }, t.T.n), h('div', { class: 'v', style: 'color:' + t.T.c }, 'Ø ' + fmtKg(t.avg)), h('div', { class: 'muted' }, 'total ' + fmtKg(t.kg) + ' · ' + t.n + (t.n === 1 ? ' Fisch' : ' Fische'))) : null;
   show(h('div', { class: 'top' }, h('span', { class: 'ttl' }, 'Angelfieber' + (EMBED ? '' : ' · Code ' + H.code))),
-    h('h1', { style: 'text-align:center' }, ts ? '⏱️ Zeit ist um! 🏆 ' + ts[0].T.n + ' gewinnt!' : '⏱️ Zeit ist um!'),
-    ts ? h('div', { class: 'podium' }, tpod(ts[1], 1), tpod(ts[0], 0), tpod(ts[2], 2)) : h('div', { class: 'podium' }, pod(r[1], 1), pod(r[0], 0), pod(r[2], 2)),
-    ts && ts[3] ? h('p', { class: 'center muted' }, '4. ' + ts[3].T.n + ' – Ø ' + fmtKg(ts[3].avg) + ' pro Person') : null,
+    h('h1', { style: 'text-align:center' }, none ? '⏱️ Zeit ist um!' : ts ? '⏱️ Zeit ist um! 🏆 ' + ts[0].T.n + ' gewinnt!' : '⏱️ Zeit ist um!'),
+    none ? h('p', { class: 'center', style: 'font-size:22px' }, 'Diesmal hat niemand etwas gefangen.') : ts ? h('div', { class: 'podium' }, tpod(ts[1], 1), tpod(ts[0], 0), tpod(ts[2], 2)) : h('div', { class: 'podium' }, pod(r[1], 1), pod(r[0], 0), pod(r[2], 2)),
+    !none && ts && ts[3] ? h('p', { class: 'center muted' }, '4. ' + ts[3].T.n + ' – Ø ' + fmtKg(ts[3].avg) + ' pro Person') : null,
     h('div', { class: 'honors' },
       big ? h('div', { class: 'catch' + tcls(big.f.rar) }, h('div', { class: 'muted' }, '🏋️ Schwerster Fang'), svgEl(fishSVG(big.f.k)), tierBadge(big.f.rar), h('div', { class: 'nm' }, big.p.name + ': ' + big.f.n + ' · ' + fmtKg(big.f.kg))) : null,
       busy ? h('div', { class: 'catch' }, h('div', { class: 'muted' }, '🎣 Fleissigste:r Angler:in'), h('div', { style: 'font-size:64px;line-height:1.3' }, '🪣'), h('div', { class: 'nm' }, busy.map(p => p.name).join(' & ')), h('div', { class: 'w', style: 'font-size:30px' }, busy[0].n + (busy[0].n === 1 ? ' Fisch' : ' Fische') + ' gefangen')) : null),
@@ -1169,7 +1172,8 @@ function sData(d) {
     case 'q': S.seq = d.seq; return scrQuestion(U, d);
     case 'big': return bigPop(d.name, d.fish);
     case 'res': U.kg = d.kg; U.n = d.n; sTeamOf(U, d); return scrCatch(U, d, () => U.onCast());
-    case 'end': clearInterval(S.tick); U.kg = d.kg; sTeamOf(U, d);
+    case 'end': clearInterval(S.tick); document.getElementById('pops')?.remove(); U.kg = d.kg; sTeamOf(U, d);
+      if (d.none) return sStatus('🎣', 'Zeit ist um!', 'Diesmal hat niemand etwas gefangen.');
       if (d.team) return show(h('div', { class: 'splash' }, h('div', { class: 'emo' }, d.tplace === 1 ? '🏆' : '🎣'), h('h1', null, 'Zeit ist um!'),
         h('h2', { style: 'color:' + d.tc }, d.tplace === 1 ? d.team + ' gewinnt! 🎉' : d.twin + ' gewinnt.'),
         h('p', { style: 'font-size:20px' }, 'Dein Team: Platz ' + d.tplace + ' von ' + d.tof + ' · Ø ' + fmtKg(d.tavg) + ' pro Person · total ' + fmtKg(d.tkg)),

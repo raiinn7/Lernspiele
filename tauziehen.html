@@ -84,7 +84,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 /* Beamer: alles gross, Spielfeld so breit wie möglich (aber nie höher als der Bildschirm) */
 .wrap.wide{max-width:none;padding:10px 20px 24px}.wide .top{margin-bottom:4px}
 .wide .hud .tn{font-size:clamp(26px,3vw,56px);line-height:1.1}.wide .hud .tn small{font-size:clamp(16px,1.5vw,28px)}.wide .clock{font-size:clamp(40px,4vw,76px);line-height:1.2}
-.wide .arena{max-width:calc((100vh - 210px) * 1300 / 430);margin:0 auto}.wide .banner{font-size:clamp(34px,3vw,56px)}
+.wide .arena{max-width:calc((100vh - 210px) * 1300 / 430);margin:0 auto}.wide .siu{top:29%}.wide .banner{font-size:clamp(34px,3vw,56px)}
 .wide .feed{font-size:clamp(17px,1.6vw,30px)}.wide .stats{font-size:clamp(17px,1.4vw,26px)}
 /* gegen den Computer am Laptop: Spielfeld niedrig, damit Frage und alle vier Antworten ohne Scrollen Platz haben */
 @media (min-width:861px){
@@ -514,7 +514,7 @@ function endGame(winner) {
   const top = side => players(side).slice().sort((a, b) => b.right - a.right).slice(0, 3).filter(p => p.right > 0);
   const box = side => h('div', { class: 'card' }, h('b', { style: 'color:var(--' + side + ')' }, teamName(side) + ': ' + G.pulls[side] + ' richtige Antworten'),
     top(side).length ? h('ol', null, top(side).map(p => h('li', null, p.name + ' – ' + p.right))) : null);
-  app.querySelectorAll('.goal,.feed').forEach(e => e.remove());
+  app.querySelectorAll('.goal,.feed,.top .back').forEach(e => e.remove());
   app.append(h('div', { class: 'row', style: 'margin-top:12px;justify-content:center' }, h('button', { class: 'btn big', onclick: () => { lobby(); } }, 'Nochmals spielen'), h('button', { class: 'btn ghost', onclick: () => { lobby(); H.phase = 'setup'; H.render = null; setup(); } }, 'Einstellungen ändern')),
     h('div', { class: 'stats' }, box('L'), box('R')));
   H.players.forEach(p => p.online && send(p, endMsg(p)));

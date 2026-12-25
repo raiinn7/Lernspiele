@@ -148,7 +148,6 @@ button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:di
 <script>
 'use strict';
 const VERSION = 'V21';
-const KICK_WAIT = 5000; // ms, bis entfernte SuS wieder beitreten dürfen
 // Lehrperson = Seite unter /lehrperson/ geöffnet (passwortgeschützt). Nur dann gibt es «Spiel leiten».
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrperson/' : '/';
@@ -218,6 +217,12 @@ function spreadPts(box, I) {
     P.forEach(p => { p.x = Math.min(W, Math.max(0, p.x)); p.y = Math.min(H, Math.max(0, p.y)); });
     if (!moved) break;
   }
+  // Reihenfolge wie bei den Linienenden, damit sich die Striche nicht kreuzen
+  const seen = new Set(); P.forEach(p => {
+    if (seen.has(p)) return; const G = [p]; for (const a of G) { seen.add(a); P.forEach(b => { if (!G.includes(b) && Math.hypot(a.x - b.x, a.y - b.y) < gap + 1) G.push(b); }); }
+    const span = k => Math.max(...G.map(q => q[k])) - Math.min(...G.map(q => q[k])), k = span('y0') >= span('x0') ? 'y' : 'x';
+    const to = G.map(q => [q.x, q.y]).sort((a, b) => k === 'y' ? a[1] - b[1] : a[0] - b[0]); G.slice().sort((a, b) => a[k + '0'] - b[k + '0']).forEach((q, i) => { [q.x, q.y] = to[i]; });
+  });
   // Weit verschobene Gruppe zusätzlich nach aussen rücken, damit die Striche zu den Linien sichtbar sind (z. B. Auge auf dem Handy)
   const far = P.find(p => Math.hypot(p.x0 - p.x, p.y0 - p.y) > gap / 2 - 3);
   if (far) {
@@ -267,7 +272,7 @@ const SOLO = { topics: new Set(Object.keys(TOPICS)) };
 function soloRestart(ms) { clearTimeout(SOLO.timer); SOLO.timer = setTimeout(() => { const S = SOLO; S.lock = false; S.pos = 0; S.order = shuffle(S.pool); soloRender(); }, ms); }
 function soloSetup() {
   clearTimeout(SOLO.timer); document.querySelectorAll('.flash').forEach(e => e.remove());
-  const go = h('button', { class: 'btn', onclick: soloStart }, 'Los geht’s');
+  const go = h('button', { class: 'btn', style: 'font-size:20px;padding:14px 30px', onclick: soloStart }, 'Los geht’s');
   const upd = () => { go.disabled = idsFor(SOLO.topics).length < 4; };
   const key = 'ntquiz-best-' + SET.id + ':' + [...SOLO.topics].sort().join(',');
   const best = local(key);
@@ -275,8 +280,8 @@ function soloSetup() {
     h('h1', null, 'Alleine üben'),
     h('p', { class: 'sub' }, 'Beantworte 12 Fragen hintereinander richtig.\nBei einem Fehler beginnst du wieder bei 0.'),
     h('div', { class: 'card' }, setPicker(soloSetup), topicPicker(SOLO.topics, upd),
-      best ? h('p', { class: 'muted' }, 'Deine Bestzeit mit diesen Themen: ' + fmtTime(best)) : null,
-      h('div', { class: 'row', style: 'margin-top:10px' }, go)));
+      best ? h('p', { class: 'muted' }, 'Deine Bestzeit mit diesen Themen: ' + fmtTime(best)) : null),
+    startBar(go));
   upd();
 }
 function soloStart() {
@@ -362,9 +367,9 @@ function hostData(conn, d) {
   if (!d || typeof d !== 'object') return;
   if (d.t === 'join') {
     const cid = String(d.cid || '').slice(0, 40); if (!cid) return;
-    const kk = H.kicked.get(cid); // Entfernte SuS dürfen nach 5 s mit einem anderen Namen wieder beitreten
-    if (kk) { const wait = Math.ceil((kk.t + KICK_WAIT - Date.now()) / 1000), same = sameName(cleanName(d.name), kk.name);
-      if (wait > 0 || same) { try { conn.send({ t: 'kicked', why: wait > 0 ? 'wait' : 'name', s: wait }); } catch (e) { } return; }
+    const kk = H.kicked.get(cid); // Entfernte SuS dürfen sofort mit einem anderen Namen wieder beitreten
+    if (kk) {
+      if (sameName(cleanName(d.name), kk.name)) { try { conn.send({ t: 'kicked', why: 'name' }); } catch (e) { } return; }
       H.kicked.delete(cid); }
     let p = H.players.get(cid);
     if (!p) { p = { cid, name: uniqueName(cleanName(d.name), cid), conn, online: true, inGame: false, unit: null, kscore: 0, kres: null }; H.players.set(cid, p); }
@@ -396,7 +401,7 @@ function sync(p) {
     const K = H.K; if (!p.inGame) return send(p, { t: 'wait' });
     if (K.phase === 'q') return send(p, K.answers.has(p.cid) ? { t: 'kwait' } : kqMsg());
     if (K.phase === 'end') return send(p, kEndMsg(p));
-    return send(p, p.kres || { t: 'kwait' });
+    return send(p, p.kres || { t: 'kwait', late: true });
   }
 }
 function broadcastAll() { H.players.forEach(p => sync(p)); }
@@ -431,7 +436,7 @@ function hostLobby() {
         h('p', { class: 'muted', style: 'overflow-wrap:anywhere' }, 'Seite öffnen: ', h('b', null, joinUrl()), h('br'), '→ «Spiel beitreten» → Code und Vorname eingeben'),
         h('h2', { style: 'margin-top:18px' }, 'Dabei: ' + list.length),
         list.length ? h('div', { class: 'chips' }, list.map(p => h('span', { class: 'chip' }, p.name,
-          h('button', { title: 'Entfernen', onclick: () => { H.kicked.set(p.cid, { name: p.base || p.name, t: Date.now() }); send(p, { t: 'kicked' }); H.players.delete(p.cid); try { p.conn.close(); } catch (e) { } hostLobby(); } }, '×'))))
+          h('button', { title: 'Entfernen', onclick: () => { H.players.delete(p.cid); if (EMBED) askKick(p.cid); else { H.kicked.set(p.cid, { name: p.base || p.name }); send(p, { t: 'kicked' }); try { p.conn.close(); } catch (e) { } } hostLobby(); } }, '×'))))
           : h('p', { class: 'muted' }, 'Noch niemand. Die Namen erscheinen hier, sobald jemand beitritt.')),
       h('div', { class: 'card' },
         h('h2', null, 'Spielart'), modeBox, kopts,
@@ -803,14 +808,14 @@ function clientData(d) {
   clearInterval(C.kTimer);
   switch (d.t) {
     case 'hello': clearTimeout(C.wd); C.joined = true; C.name = d.name; store('ntquiz-join', { code: C.code, name: C.name }); rememberUrl(C.code, C.name); break;
-    case 'kicked': C.kicked = true; clientLeave(); return joinScreen(d.why === 'wait' ? `Bitte warte noch ${d.s || 1} Sekunde${d.s > 1 ? 'n' : ''} und versuche es dann nochmals – mit einem anderen Namen.` : d.why === 'name' ? 'Mit diesem Namen kannst du nicht beitreten. Wähle einen anderen Namen.' : 'Die Lehrperson hat dich aus dem Spiel genommen.\nWähle einen anderen Namen – nach 5 Sekunden kannst du wieder beitreten.');
+    case 'kicked': C.kicked = true; clientLeave(); return joinScreen(d.why === 'name' ? 'Mit diesem Namen kannst du nicht beitreten. Wähle einen anderen Namen.' : 'Die Lehrperson hat dich aus dem Spiel genommen.\nWähle einen anderen Namen, dann kannst du wieder beitreten.');
     case 'go': // anderes Spiel mit diesem Code (z. B. Tauziehen): dorthin wechseln
       if (typeof d.url === 'string' && /^[a-z-]+\.html\?/.test(d.url)) { clientLeave(); location.href = d.url; } return;
     case 'lobby': return status('Du bist dabei, ' + C.name + '!', 'Warte, bis die Lehrperson das Spiel startet.');
     case 'wait': return status('Das Spiel läuft schon.', 'Du bist bei der nächsten Runde dabei.');
     case 'race': return clientRace(d);
     case 'kq': return clientKq(d);
-    case 'kwait': return status('Antwort gesendet!', 'Warte auf die anderen …');
+    case 'kwait': if (d.late) return status('Du bist dabei, ' + C.name + '!', 'Gleich geht es weiter.'); return status('Antwort gesendet!', 'Warte auf die anderen …');
     case 'kres': return clientKres(d);
     case 'kend': return clientKend(d);
   }

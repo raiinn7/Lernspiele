@@ -167,6 +167,8 @@ class BridgePeer {
 if (EMBED) {
   // Im Rahmen führt die Leiste oben («🏠 Übersicht») zurück: gleichbedeutende Links im Spiel ausblenden
   { const st = document.createElement('style'); st.textContent = 'a[href="/lehrperson/"]{display:none!important}'; document.head.appendChild(st); }
+  // ✕ im Spiel: Die Spielleitung entfernt die Person, so bleibt der alte Name auch nach dem Spielwechsel gesperrt
+  window.askKick = cid => parent.postMessage({ ls: 'kick', cid }, location.origin);
   const _mk = makePeer;
   makePeer = id => (id && id.startsWith('lernspiele-quiz-') ? new BridgePeer(id) : _mk(id));
   // «← Alle Lernspiele» führt zurück zur Übersicht der Spielleitung (Lobby bleibt offen)

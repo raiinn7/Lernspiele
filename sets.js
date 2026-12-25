@@ -706,7 +706,7 @@ window.SETS = [
     { t: 'ohr', q: 'Hammer, Amboss und Steigbügel: Sie verstärken die Schwingungen und leiten sie an die Hörschnecke weiter.', a: 'Gehörknöchelchen', ga: 'pl', g: 'ohrteil' },
     { t: 'ohr', q: 'Sie ist mit Flüssigkeit gefüllt. Hier werden die Schwingungen in Nervenimpulse umgewandelt.', a: 'Hörschnecke', ga: 'die', g: 'ohrteil' },
     { t: 'ohr', q: 'Sie sitzen auf den Sinneszellen. Wenn sie sich bewegen, entstehen Nervenimpulse.', a: 'Härchen', ga: 'pl', g: 'ohrteil' },
-    { t: 'ohr', q: 'Er leitet die Nervenimpulse vom Ohr ins Gehirn.', a: 'Hörnerv', ga: 'der', g: 'ohrteil' },
+    { t: 'ohr', q: 'Er leitet die Nervenimpulse vom Ohr ins Gehirn.', a: 'Hörnerv', ga: 'der', g: 'ohrteil', d: ['Sehnerv', 'Gehörgang', 'Steigbügel'] },
     { t: 'ohr', q: 'Damit stellst du fest, ob du dich bewegst, liegst oder stehst. Mit dem Hören hat es nichts zu tun.', a: 'Gleichgewichtsorgan', ga: 'das', frei: 1, g: 'ohrteil' },
     { t: 'reiz', q: 'Was ist ein Reiz?', a: 'Etwas, das ein Sinnesorgan wahrnimmt, zum Beispiel Licht, Schall oder ein Geruch.', w: ['Eine Bewegung, mit der wir auf etwas antworten.', 'Ein Nerv, der zum Gehirn führt.', 'Ein Muskel, der sich zusammenzieht.'] },
     { t: 'reiz', q: 'Wo werden Reize in Nervenimpulse umgewandelt?', a: 'in den Sinneszellen der Sinnesorgane', w: ['im Gehirn', 'in den Muskeln', 'im Rückenmark'] },
