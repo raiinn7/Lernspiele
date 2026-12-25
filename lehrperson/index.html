@@ -155,6 +155,7 @@ window.addEventListener('message', e => {
   } else if (m.ls === 'send') { if (rec) try { rec.conn.send(m.d); } catch (x) { } }
   else if (m.ls === 'drop') { if (rec) { rec.inGame = false; try { rec.conn.close(); } catch (x) { } } }
   else if (m.ls === 'exit') leaveGame();
+  else if (m.ls === 'open' && /^\/lehrperson\/[\w-]+\.html(\?|$)/.test(m.href)) openGame(m.href); // Wechsel zwischen «alleine» und «leiten» im Spiel
 });
 
 async function openGame(href) {

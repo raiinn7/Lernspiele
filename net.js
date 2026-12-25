@@ -164,5 +164,7 @@ if (EMBED) {
     const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
     const u = new URL(a.href, location.href);
     if (u.origin === location.origin && /^\/lehrperson\/?(index\.html)?$/.test(u.pathname)) { e.preventDefault(); parent.postMessage({ ls: 'exit' }, location.origin); }
+    // «Spiel leiten» / «Selber alleine ausprobieren»: über die Spielleitung öffnen, sonst geht der Code der Lobby verloren
+    else if ((a.getAttribute('href') || '').startsWith('?')) { e.preventDefault(); parent.postMessage({ ls: 'open', href: u.pathname + u.search }, location.origin); }
   }, true);
 }

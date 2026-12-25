@@ -144,19 +144,23 @@ function picker() {
     extra.length ? [h('h2', { style: 'margin-top:14px' }, 'Weitere Fragensätze'), h('div', { class: 'kaps' }, extra.map(s => tile(null, s)))] : null);
 }
 
+// Pflichtfeld: auch nur Leerzeichen gelten als leer (rot nach dem Speichern)
+function need(el, text) { const f = () => el.setCustomValidity(el.value.trim() ? '' : text); f(); el.addEventListener('input', f); return el; }
+const same = (x, y) => x.trim().toLowerCase() === y.trim().toLowerCase();
 function row(c) {
   const topicSel = h('select', { class: 'sel', 'aria-label': 'Thema' }, Object.entries(E.set.topics).map(([k, v]) => h('option', { value: k, selected: k === c.t }, v)));
   topicSel.addEventListener('change', () => { c.t = topicSel.value; markDirty(); updateChips(); });
   const q = h('textarea', { rows: 2, required: true, maxlength: 600, 'aria-label': 'Frage', value: c.q || '' });
-  q.addEventListener('input', () => { c.q = q.value; markDirty(); });
+  q.addEventListener('input', () => { c.q = q.value; markDirty(); }); need(q, 'Frage eingeben');
   const lockA = !!c.img; // bei Bildfragen gehört die Antwort zur Markierung im Bild
   const a = h('input', { required: true, maxlength: 200, 'aria-label': 'Antwort', value: c.a || '', readonly: lockA, title: lockA ? 'Bei Bildfragen ist die Antwort fest, weil sie zur Markierung im Bild gehört.' : null });
-  a.addEventListener('input', () => { c.a = a.value; markDirty(); });
+  a.addEventListener('input', () => { c.a = a.value; markDirty(); }); need(a, 'Antwort eingeben');
   const I = c.img && window.IMGS[c.img];
   let wBox = null; // Auswahlfrage aus dem NT-Trainer: eigene falsche Antworten und Erklärung
   if (Array.isArray(c.w)) {
-    const w = h('textarea', { rows: Math.min(9, c.w.length), 'aria-label': 'Falsche Antworten', value: c.w.join('\n') });
+    const w = h('textarea', { rows: Math.max(3, Math.min(9, c.w.length)), 'aria-label': 'Falsche Antworten', value: c.w.join('\n') });
     w.addEventListener('input', () => { c.w = w.value.split('\n').map(v => v.trim()).filter(Boolean); markDirty(); });
+    need(w, 'Mindestens eine falsche Antwort eingeben');
     const x = h('input', { maxlength: 600, 'aria-label': 'Erklärung', value: c.x || '', placeholder: 'optional' });
     x.addEventListener('input', () => { c.x = x.value; markDirty(); });
     wBox = h('div', { class: 'c-w' }, h('div', { class: 'lab' }, 'Falsche Antworten (eine pro Zeile, pro Frage höchstens 3 zufällig)'), w, h('div', { class: 'lab', style: 'margin-top:6px' }, 'Erklärung nach dem Auflösen'), x);
@@ -224,12 +228,14 @@ function renderList() {
 }
 
 async function save() {
-  const bad = E.work.filter(c => !c.q.trim() || !c.a.trim());
+  const empty = c => !c.q.trim() || !c.a.trim(), noW = c => Array.isArray(c.w) && !c.w.length, twice = c => [...(c.w || []), ...(c.d || [])].some(x => same(x, c.a));
+  const kind = [[empty, 'keine Frage oder keine Antwort (rot markiert).'], [noW, 'keine falschen Antworten (rot markiert).'], [twice, 'die richtige Antwort auch bei den falschen Antworten.']].find(([f]) => E.work.some(f));
+  const bad = kind ? E.work.filter(kind[0]) : [];
   if (bad.length) {
-    E.filter = 'all'; E.search = ''; updateChips(); renderList();
+    E.filter = E.kind = 'all'; E.search = ''; updateChips(); renderList();
     document.querySelectorAll('.it').forEach(el => el.classList.add('bad'));
     const first = document.querySelector('[data-k="' + bad[0]._k + '"]'); if (first) first.scrollIntoView({ block: 'center' });
-    return setStatus(bad.length + (bad.length === 1 ? ' Karte hat' : ' Karten haben') + ' keine Frage oder keine Antwort (rot markiert).', 'err');
+    return setStatus(bad.length + (bad.length === 1 ? ' Karte hat' : ' Karten haben') + ' ' + kind[1], 'err');
   }
   setStatus('Speichere …', '');
   const cards = E.work.map(({ _k, _new, ...c }) => c);

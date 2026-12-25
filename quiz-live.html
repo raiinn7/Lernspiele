@@ -144,7 +144,7 @@ button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:di
 <script>window.Peer || document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script>
 'use strict';
-const VERSION = 'V21';
+const VERSION = 'V22';
 const KICK_WAIT = 5000; // ms, bis entfernte SuS wieder beitreten dürfen
 // Lehrperson = Seite unter /lehrperson/ geöffnet (passwortgeschützt). Nur dann gibt es «Spiel leiten».
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname);
@@ -571,16 +571,17 @@ function kAnswer(p, d) {
   send(p, { t: 'kwait' }); kTick(); kMaybeReveal();
 }
 function kMaybeReveal() { const K = H.K, on = kPlayers().filter(p => p.online); if (on.length && on.every(p => K.answers.has(p.cid))) kReveal(); }
+function kPlace(p) { return 1 + kPlayers().filter(x => x.kscore > p.kscore).length; } // gleiche Punkte = gleicher Platz
 function kRanked() { return kPlayers().sort((a, b) => b.kscore - a.kscore); }
 function kReveal() {
   const K = H.K; if (K.phase !== 'q') return;
   clearInterval(K.timer); K.phase = 'reveal';
   K.hist.push({ id: K.qs[K.i].id, loc: K.qs[K.i].loc, opts: K.qs[K.i].opts.slice(), correct: K.qs[K.i].correct, ans: new Map(K.answers), roster: kPlayers().map(p => ({ cid: p.cid, name: p.name })) });
   const r = kRanked(), q = K.qs[K.i];
-  r.forEach((p, i) => { const a = K.answers.get(p.cid); p.kres = { t: 'kres', ok: !!(a && a.ok), none: !a, pts: a ? a.pts : 0, total: p.kscore, rank: i + 1, n: r.length, correct: q.loc ? SHAPES[q.correct] + ' (' + CARDS[q.id].a + ')' : CARDS[q.id].a, why: CARDS[q.id].x || '', last: K.i === K.qs.length - 1 }; send(p, p.kres); });
+  r.forEach(p => { const a = K.answers.get(p.cid); p.kres = { t: 'kres', ok: !!(a && a.ok), none: !a, pts: a ? a.pts : 0, total: p.kscore, rank: kPlace(p), n: r.length, correct: q.loc ? SHAPES[q.correct] + ' (' + CARDS[q.id].a + ')' : CARDS[q.id].a, why: CARDS[q.id].x || '', last: K.i === K.qs.length - 1 }; send(p, p.kres); });
   hostKahoot();
 }
-function kEndMsg(p) { const r = kRanked(); return { t: 'kend', rank: r.indexOf(p) + 1, n: r.length, total: p.kscore }; }
+function kEndMsg(p) { return { t: 'kend', rank: kPlace(p), n: kPlayers().length, total: p.kscore }; }
 function kEnd() { const K = H.K; clearInterval(K.timer); K.phase = 'end'; H.lastK = K; kPlayers().forEach(p => send(p, kEndMsg(p))); hostKahoot(); }
 function kTick() {
   const K = H.K, t = document.getElementById('ktime'), a = document.getElementById('kans'), b = document.getElementById('kbar');
@@ -597,14 +598,14 @@ function hostKahoot() {
     const r = kRanked(), cols = ['#b98900', '#868e96', '#a05a2c'], hts = [190, 140, 100], ord = [1, 0, 2];
     return show(topbar(toLobby, 'Spiel leiten'), bar, h('div', { class: 'huge center' }, '🏆 Siegerehrung'),
       h('div', { class: 'podium' }, ord.filter(i => r[i]).map(i => h('div', { class: 'pod' }, h('div', { class: 'who' }, r[i].name), h('div', { class: 'muted' }, r[i].kscore + ' P'),
-        h('div', { class: 'blk', style: 'height:' + hts[i] + 'px;background:' + cols[i] }, (i + 1) + '.')))),
-      h('div', { class: 'board' }, r.slice(3, 10).map((p, i) => h('div', { class: 'brow' }, h('span', null, (i + 4) + '. ' + p.name), h('span', null, p.kscore + ' P')))),
+        h('div', { class: 'blk', style: 'height:' + hts[kPlace(r[i]) - 1] + 'px;background:' + cols[kPlace(r[i]) - 1] }, kPlace(r[i]) + '.')))),
+      h('div', { class: 'board' }, r.slice(3, 10).map(p => h('div', { class: 'brow' }, h('span', null, kPlace(p) + '. ' + p.name), h('span', null, p.kscore + ' P')))),
       h('div', { class: 'row', style: 'justify-content:center;margin-top:16px' }, h('button', { class: 'btn', onclick: () => printReport(K) }, '📄 Auswertung als PDF'), h('button', { class: 'btn ghost', onclick: startGame }, 'Nochmals spielen'), h('button', { class: 'btn ghost', onclick: toLobby }, 'Zur Lobby')));
   }
   if (K.phase === 'board') {
     const r = kRanked();
     return show(topbar(toLobby, 'Spiel leiten'), bar, h('h2', { class: 'center', style: 'font-size:30px' }, 'Rangliste nach Frage ' + (K.i + 1)),
-      h('div', { class: 'board' }, r.slice(0, 5).map((p, i) => h('div', { class: 'brow' }, h('span', null, (i + 1) + '. ' + p.name), h('span', null, p.kscore + ' P')))),
+      h('div', { class: 'board' }, r.slice(0, 5).map(p => h('div', { class: 'brow' }, h('span', null, kPlace(p) + '. ' + p.name), h('span', null, p.kscore + ' P')))),
       h('div', { class: 'row', style: 'justify-content:center;margin-top:16px' }, h('button', { class: 'btn', style: 'font-size:20px', onclick: kNext }, K.i === K.qs.length - 1 ? 'Zur Siegerehrung' : 'Nächste Frage')));
   }
   const rev = K.phase === 'reveal';

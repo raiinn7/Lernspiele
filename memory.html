@@ -12,7 +12,7 @@ body{background:var(--bg);color:var(--ink);font:17px/1.45 "Segoe UI",system-ui,-
 button{font:inherit;cursor:pointer;color:inherit}
 .wrap{max-width:1200px;margin:0 auto;padding:18px 16px 40px}
 .top{display:flex;align-items:center;gap:12px;margin-bottom:14px;min-height:32px}
-.top .back{background:none;border:0;color:var(--acc);padding:4px 0;font-size:15px;text-decoration:none}
+.top .back{white-space:nowrap;background:none;border:0;color:var(--acc);padding:4px 0;font-size:15px;text-decoration:none}
 .top .ttl{font-weight:700;margin-left:auto;color:var(--muted);font-size:15px;text-align:right}
 h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .sub{color:var(--muted);margin:0 0 20px}
@@ -71,7 +71,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script>
 'use strict';
 {
-const VERSION = 'V9';
+const VERSION = 'V10';
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname); // Klassenmodus nur auf der Lehrpersonen-Seite
 const TEAMS = [['Fuchs', '🦊', '#d9661f'], ['Eule', '🦉', '#7048b8'], ['Frosch', '🐸', '#2b8a3e'], ['Delfin', '🐬', '#1c6fc4'], ['Biene', '🐝', '#a37900'], ['Igel', '🦔', '#8d5e43']];
 const app = document.getElementById('app');
@@ -203,7 +203,7 @@ function finish() {
     return show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: setup }, '← Einstellungen'), h('span', { class: 'ttl' }, 'Memory')),
       h('div', { class: 'win' }, h('div', { style: 'font-size:64px' }, top.length > 1 ? '🤝' : top[0].emoji),
         h('div', { class: 'huge' }, top.length > 1 ? 'Unentschieden!' : top[0].name + ' gewinnt!'),
-        h('div', { class: 'rank' }, r.map((t, i) => h('div', { class: 'rk', style: 'border-left:8px solid ' + t.color }, h('span', null, (i + 1) + '. ' + t.emoji + ' ' + t.name), h('span', null, t.pts + (t.pts === 1 ? ' Paar' : ' Paare'))))), again));
+        h('div', { class: 'rank' }, r.map((t, i) => h('div', { class: 'rk', style: 'border-left:8px solid ' + t.color }, h('span', null, (1 + r.filter(x => x.pts > t.pts).length) + '. ' + t.emoji + ' ' + t.name), h('span', null, t.pts + (t.pts === 1 ? ' Paar' : ' Paare'))))), again));
   }
   const ms = Date.now() - G.start, k = bestKey(), best = local(k);
   const rec = !best || G.moves < best.moves || (G.moves === best.moves && ms < best.ms);

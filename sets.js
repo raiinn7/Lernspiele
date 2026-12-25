@@ -1712,7 +1712,7 @@ window.fragenPicker = function (opts) {
 @media (max-width:480px){.fp-cls button{font-size:13px;padding:8px 2px;white-space:nowrap}}
 .fp-sub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
 .fp-sub button{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid #dee2e6;border-radius:12px;padding:10px 12px;background:#fff;font:inherit;cursor:pointer}
-.fp-sub button .ic{font-size:26px}.fp-sub button b{display:block;font-size:16px}.fp-sub button small{color:#868e96}.fp-sub button.on{border-color:var(--acc,#0b7285);background:var(--acc2,#e3f2f4)}
+.fp-sub button .ic{font-size:26px}.fp-sub button>span:last-child{min-width:0;overflow-wrap:anywhere}@media (max-width:480px){.fp-sub{gap:6px}.fp-sub button{gap:6px;padding:8px}.fp-sub button .ic{font-size:20px}.fp-sub button b{font-size:15px}.fp-sub button small{font-size:12px}}.fp-sub button b{display:block;font-size:16px}.fp-sub button small{color:#868e96}.fp-sub button.on{border-color:var(--acc,#0b7285);background:var(--acc2,#e3f2f4)}
 .fp select{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid #ced4da;border-radius:10px;background:#fff}`; document.head.appendChild(st); }
   const CAT = window.SET_CATALOG, has = id => (window.SETS || []).some(s => s.id === id);
   const usable = it => (it.set && has(it.set)) || (it.math === 'kopf' && opts.math);
