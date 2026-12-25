@@ -144,7 +144,7 @@ button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:di
 <script>window.Peer || document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script>
 'use strict';
-const VERSION = 'V22';
+const VERSION = 'V23';
 const KICK_WAIT = 5000; // ms, bis entfernte SuS wieder beitreten dürfen
 // Lehrperson = Seite unter /lehrperson/ geöffnet (passwortgeschützt). Nur dann gibt es «Spiel leiten».
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname);
@@ -652,7 +652,7 @@ function buildReport(K) {
   }).sort((x, y) => y.rate - x.rate || y.pts - x.pts || x.name.localeCompare(y.name, 'de'));
   const head = h('tr', null, h('th', null, 'Platz'), h('th', { class: 'nm' }, 'Name'), H2.map((q, i) => h('th', null, 'F' + (i + 1))), h('th', null, 'Richtig'), h('th', null, '%'), h('th', null, 'Punkte'));
   const rows = stats.map((st, i) => {
-    const prev = stats[i - 1], place = prev && prev.rate === st.rate && prev.pts === st.pts ? '' : (i + 1) + '.';
+    const place = 1 + stats.findIndex(x => x.rate === st.rate && x.pts === st.pts) + '.'; // gleicher Stand = gleicher Platz
     const cells = H2.map(q => { const a = q.ans.get(st.cid); if (!q.roster.some(r => r.cid === st.cid)) return h('td', { class: 'x' }, ''); if (!a) return h('td', { class: 'x' }, '–'); return a.ok ? h('td', { class: 'r' }, '✓') : h('td', { class: 'f' }, '✗'); });
     return h('tr', null, h('td', null, place), h('td', { class: 'nm' }, st.name), cells, h('td', null, st.ok + '/' + st.present), h('td', null, pct(st.ok, st.present)), h('td', null, st.pts));
   });

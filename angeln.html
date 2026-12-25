@@ -12,7 +12,7 @@ body{background:var(--bg);color:var(--ink);font:17px/1.45 "Segoe UI",system-ui,-
 button{font:inherit;cursor:pointer;color:inherit}input,select{font:inherit}
 .wrap{max-width:1280px;margin:0 auto;padding:18px 16px 48px}
 .setg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 28px;align-items:start;margin-bottom:8px}
-.setg .lab{font-weight:700;margin-bottom:6px}.setg .sel{min-width:220px}
+.setg .lab{font-weight:700;margin-bottom:6px}.setg .sel{min-width:min(220px,100%)}
 .segb{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:#eef2f1;border-radius:11px}
 .segb button{border:0;background:transparent;border-radius:8px;padding:8px 14px;font-weight:600;font-size:15px;color:#343a40}
 .segb button:hover:not(.on){background:#fff}.segb button.on{background:var(--acc);color:#fff}
@@ -28,7 +28,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .btn:disabled{opacity:.45;cursor:default}.btn.ghost{background:#fff;color:var(--acc);border:1px solid var(--line)}
 .btn.big{font-size:22px;padding:16px 34px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.sel{padding:8px;border-radius:8px;border:1px solid var(--line);background:#fff}
+.sel{max-width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:#fff}
 .muted{color:var(--muted)}.err{color:var(--bad);min-height:1.4em}
 .grid2>*{min-width:0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:820px){.grid2{grid-template-columns:1fr}}
 .tops label,.ops label{display:inline-flex;gap:6px;align-items:center;margin:0 14px 8px 0}
@@ -98,6 +98,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .chip .x:hover{background:var(--bad);color:#fff}
 /* Lexikon */
 body:has(.opts) .diarybtn{display:none}/* verdeckt sonst eine Antwort */
+@media (max-width:600px){.hdr .back span{display:none}.hdr .back{font-size:26px;line-height:1;padding:8px 8px 8px 0}body:has(.castbtn) .diarybtn{position:static!important;display:block;margin:0 auto 20px}}/* Handy: während des Spiels unter dem Knopf «Auswerfen», nicht darüber */
 .diarybtn{position:fixed;right:14px;bottom:14px;z-index:30;border:0;border-radius:999px;padding:11px 18px;background:var(--acc);color:#fff;font:700 16px "Segoe UI",system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 .dov{position:fixed;inset:0;z-index:60;background:rgba(10,25,35,.6);display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow:auto}
 .dbox{background:#fff;border-radius:18px;max-width:900px;width:100%;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -148,7 +149,7 @@ body:has(.opts) .diarybtn{display:none}/* verdeckt sonst eine Antwort */
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V16';
+const VERSION = 'V17';
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrperson/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -782,7 +783,7 @@ function newQ(deck) {
 }
 
 /* ---------- Bildschirme der Spielenden (live und alleine gleich) ---------- */
-function backBtn(U) { return U.quit ? h('button', { class: 'back', onclick: U.quit }, '← Einstellungen') : null; } // nur alleine
+function backBtn(U) { return U.quit ? h('button', { class: 'back', title: 'Zurück zu den Einstellungen', 'aria-label': 'Zurück zu den Einstellungen', onclick: U.quit }, '←', h('span', null, ' Einstellungen')) : null; } // nur alleine
 function uHead(U) {
   return h('div', null, h('b', { style: 'font-size:20px' }, '🎣 ' + U.name),
     U.team ? h('span', { class: 'tchip', id: 'tchip', style: 'background:' + U.team.c }, U.team.n + (U.tkg != null ? ' · ' + fmtKg(U.tkg) : '')) : null,
@@ -903,7 +904,7 @@ function soloPlay() {
   const tick = setInterval(() => { const l = Math.max(0, Math.round((end - Date.now()) / 1000)); const c = document.getElementById('uclock'); if (c) c.textContent = fmt(l); if (!l) finish(); }, 250);
   U.onCast = () => { if (over) return; scrCasting(U); setTimeout(() => { if (over) return; q = newQ(deck); scrQuestion(U, q); }, 1300); };
   U.onAnswer = i => { if (over) return; const ok = q.opts[i] === q.a, r = { ok, right: q.a };
-    if (ok) { r.fish = rollFish(); U.kg = Math.round((U.kg + r.fish.kg) * 100) / 100; U.n++; U.list.push(r.fish); }
+    if (ok) { r.fish = rollFish(); U.kg = Math.round((U.kg + r.fish.kg) * 1000) / 1000; U.n++; U.list.push(r.fish); }
     scrCatch(U, r, () => U.onCast()); };
   U.quit = () => { over = true; clearInterval(tick); soloSetup(); };
   function finish() {
@@ -932,13 +933,13 @@ const TM = () => CFG.teams || 0;
 function teamOf(p) { return TM() && p.team != null ? TEAMS[p.team] : null; }
 function teamInfo(p) { const T = teamOf(p); return T ? { team: T.n, tc: T.c, tkg: teamKg(p.team) } : {}; }
 function members(t) { return [...H.players.values()].filter(p => p.team === t && (H.phase === 'lobby' ? p.online : p.played || p.online)); }
-function teamKg(t) { return Math.round(members(t).reduce((s, p) => s + (p.kg || 0), 0) * 100) / 100; }
+function teamKg(t) { return Math.round(members(t).reduce((s, p) => s + (p.kg || 0), 0) * 1000) / 1000; }
 function smallestTeam() { let b = 0; for (let t = 1; t < TM(); t++) if (members(t).length < members(b).length) b = t; return b; }
 function fixTeams() { if (!TM()) return;
   if (H.tmLast !== TM()) { shuffle(players()).forEach((p, i) => p.team = i % TM()); H.tmLast = TM(); } // Teamzahl geändert: neu verteilen
   H.players.forEach(p => { if (!(p.team >= 0 && p.team < TM())) p.team = null; }); H.players.forEach(p => { if (p.team == null) p.team = smallestTeam(); }); }
 function teamStats() {
-  return TEAMS.slice(0, TM()).map((T, i) => { const m = members(i), kg = teamKg(i); return { i, T, m, kg, n: m.reduce((s, p) => s + p.n, 0), avg: m.length ? Math.round(kg / m.length * 100) / 100 : 0 }; })
+  return TEAMS.slice(0, TM()).map((T, i) => { const m = members(i), kg = teamKg(i); return { i, T, m, kg, n: m.reduce((s, p) => s + p.n, 0), avg: m.length ? Math.round(kg / m.length * 1000) / 1000 : 0 }; })
     .sort((a, b) => b.avg - a.avg || b.kg - a.kg);
 }
 function hostSetup() {
@@ -988,7 +989,7 @@ function hostData(conn, d) {
   if (d.t === 'ans' && p.q && d.seq === p.seq) {
     const ok = p.q.opts[d.i] === p.q.a, r = { t: 'res', ok, right: p.q.a }; p.q = null;
     if (!ok) { r.cool = CFG.cool || 4; p.block = Date.now() + r.cool * 1000; }
-    if (ok) { r.fish = rollFish(); p.kg = Math.round((p.kg + r.fish.kg) * 100) / 100; p.n++; p.list.push(r.fish); G.feed.unshift({ name: p.name, fish: r.fish, tc: teamOf(p) ? teamOf(p).c : null }); G.feed.length = Math.min(G.feed.length, 30);
+    if (ok) { r.fish = rollFish(); p.kg = Math.round((p.kg + r.fish.kg) * 1000) / 1000; p.n++; p.list.push(r.fish); G.feed.unshift({ name: p.name, fish: r.fish, tc: teamOf(p) ? teamOf(p).c : null }); G.feed.length = Math.min(G.feed.length, 30);
       if (r.fish.rar >= 6) { const m = { t: 'big', name: p.name, fish: r.fish }; players().forEach(o => o !== p && send(o, m)); bigPop(p.name, r.fish); } }
     r.kg = p.kg; r.n = p.n; Object.assign(r, teamInfo(p)); send(p, r); drawBoard();
   }

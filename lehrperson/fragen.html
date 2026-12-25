@@ -41,9 +41,9 @@ a{color:var(--acc)}h1{font-size:26px;margin:6px 0 4px}.sub{color:var(--muted);ma
 .pick>h2,.side h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;background:#eef2f1;border-radius:12px;margin-bottom:10px}
 .seg button{border:0;border-radius:9px;padding:8px 6px;background:transparent;font:700 15px "Segoe UI",system-ui,sans-serif;color:#343a40;cursor:pointer}.seg button.on{background:var(--acc);color:#fff}
-.fach{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.fach{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
 .fach button{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff;font:inherit;cursor:pointer}
-.fach button.on{border-color:var(--acc);background:var(--acc2)}.fach .ic{font-size:26px}.fach b{display:block}.fach small{color:var(--muted);font-size:13px}
+.fach button.on{border-color:var(--acc);background:var(--acc2)}.fach .ic{font-size:26px}.fach b{display:block}.fach small{color:var(--muted);font-size:13px}@media (max-width:480px){.fach{gap:6px}.fach button{gap:6px;padding:8px}.fach .ic{font-size:20px}.fach b{font-size:15px}.fach small{font-size:12px}}
 .kaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 .kap{text-align:left;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:74px}
 .kap:hover:not(:disabled){border-color:#9fb5b1}
@@ -62,7 +62,7 @@ a{color:var(--acc)}h1{font-size:26px;margin:6px 0 4px}.sub{color:var(--muted);ma
 .side button.zero{color:#9aa8a5}
 .kind{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-top:6px;background:#eef2f1;color:var(--muted)}
 .kind.auswahl{background:#e7f0ff;color:#1c4f9c}.kind.bild{background:#f3e8ff;color:#6b2fa0}
-@media (max-width:760px){.wrap{grid-template-columns:1fr}.side{position:static;max-height:none;flex-direction:row;flex-wrap:wrap;gap:5px}.side h3{width:100%}.side button{border:1px solid var(--line)}.kaps{grid-template-columns:1fr 1fr}.kap{min-height:0}}
+@media (max-width:760px){.wrap{grid-template-columns:1fr}.side{position:static;max-height:none;flex-direction:row;flex-wrap:wrap;gap:5px}.side h3{width:100%}.side button{border:1px solid var(--line)}.kaps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kap{overflow-wrap:anywhere;hyphens:auto}.kap{min-height:0}}
 @media (max-width:760px){.it{grid-template-columns:1fr 44px}.it>.c-q,.it>.c-a,.it>.c-t,.it>.c-w{grid-column:1}.it>.del{grid-column:2;grid-row:1}}
 </style><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
