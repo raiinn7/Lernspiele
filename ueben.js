@@ -69,7 +69,7 @@
 .ueb-fb small{display:block;font-size:16px;font-weight:600;color:#4a3b00;margin-top:4px}
 .ueb-w{flex:none;font:600 18px/1.2 "Segoe UI",system-ui,sans-serif;border:0;border-radius:10px;padding:11px 20px;background:var(--acc);color:#fff;cursor:pointer}
 @media (min-width:861px){.ueb-split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:center}.ueb-split .ueb-q{margin:0}.ueb-split .ueb-fb{align-items:flex-start;flex-direction:column}.ueb-split .ueb-as{grid-template-columns:1fr}.ueb-split .ueb-img img{max-height:max(260px,calc(100vh - 330px))}}
-@media (max-width:600px){.ueb-mark{width:16px;height:16px;margin:-8px 0 0 -8px;border-width:2px;box-shadow:0 0 0 2px #b77a00}.ueb-q{font-size:19px;padding:12px;min-height:64px}.ueb-a{font-size:17px;padding:10px 8px;min-height:56px}.ueb-img img{max-height:38vh}.ueb-info{padding:8px 12px}.ueb-info .e{font-size:24px}.ueb-info b{font-size:16px}.ueb-info span{font-size:14px}}`;
+@media (max-width:600px){.ueb-mark{width:16px;height:16px;margin:-8px 0 0 -8px;border-width:2px;box-shadow:0 0 0 2px #b77a00}.ueb-q{font-size:19px;padding:12px;min-height:64px}.ueb-a{font-size:17px;padding:10px 8px;min-height:56px}.ueb-img img{max-height:38vh}.ueb-info{padding:8px 12px}.ueb-info .e{font-size:24px}.ueb-info b{font-size:16px}.ueb-info span{font-size:14px}.ueb-head{gap:4px;font-size:16px}.ueb-head .s{font-size:13px}}`;
     document.head.append(st);
     U.root = mk('div', 'ueb'); U.info = mk('div'); U.area = mk('div');
     const head = U.head = mk('div', 'ueb-head'); U.stat = mk('span', 's'); head.append(mk('span', '', '✏️ Schon mal üben'), U.stat);

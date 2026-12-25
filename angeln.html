@@ -1050,6 +1050,8 @@ function startGame() {
     h('div', { class: 'hdr' }, h('h1', { style: 'margin:0' }, '🎣 Angelfieber'), h('div', { class: 'clock', id: 'clock' }, fmt(G.left))),
     h('div', { class: 'board' }, h('div', null, h('h2', null, TM() ? 'Teams (Ø kg pro Person)' : 'Rangliste (kg)'), h('div', { id: 'rank' })), h('div', null, h('h2', null, 'Neueste Fänge'), h('div', { id: 'feed' }, h('p', { class: 'muted' }, 'Noch keine Fische …')))));
   H.players.forEach(p => { p.kg = 0; p.n = 0; p.list = []; p.q = null; p.played = !!p.online; });
+  const sel = JSON.stringify(pracSel()); // andere Fragen gewählt: alte Stapel verwerfen (sie enthalten Kartennummern der vorherigen Auswahl)
+  if (sel !== H.deckSel) { H.deckSel = sel; H.players.forEach(p => { p.deck = []; }); }
   H.players.forEach(p => p.online && send(p, { t: 'go-fish', kg: 0, n: 0, left: G.left, ...teamInfo(p) }));
   G.timer = setInterval(() => {
     G.left = Math.max(0, Math.round((G.end - Date.now()) / 1000));
