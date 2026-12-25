@@ -67,10 +67,11 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <body>
 <div class="wrap" id="app"></div>
 <script src="sets.js"></script>
+<script src="net.js"></script>
 <script>
 'use strict';
 {
-const VERSION = 'V8';
+const VERSION = 'V9';
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname); // Klassenmodus nur auf der Lehrpersonen-Seite
 const TEAMS = [['Fuchs', '🦊', '#d9661f'], ['Eule', '🦉', '#7048b8'], ['Frosch', '🐸', '#2b8a3e'], ['Delfin', '🐬', '#1c6fc4'], ['Biene', '🐝', '#a37900'], ['Igel', '🦔', '#8d5e43']];
 const app = document.getElementById('app');
@@ -130,8 +131,8 @@ function setup() {
         mode('solo', '🧠 Alleine spielen', 'Finde alle Paare mit möglichst wenigen Zügen.'),
         mode('class', '🖥️ Klassenmodus am Beamer', 'Teams sind abwechselnd dran. Wer ein Paar findet, bekommt einen Punkt und darf nochmals.')) : null,
       O.mode === 'class' ? h('div', { class: 'row', style: 'margin-top:12px' }, h('b', null, 'Anzahl Teams: '), teamSel) : null,
-      O.mode === 'solo' && best ? h('p', { class: 'muted' }, 'Dein Rekord bei dieser Grösse: ' + best.moves + ' Züge in ' + fmt(best.ms)) : null,
-      h('div', { class: 'row', style: 'margin-top:16px' }, go)));
+      O.mode === 'solo' && best ? h('p', { class: 'muted' }, 'Dein Rekord bei dieser Grösse: ' + best.moves + ' Züge in ' + fmt(best.ms)) : null),
+    startBar(go));
 }
 
 /* ---------- Spiel ---------- */
@@ -169,7 +170,7 @@ function flip(c) {
       a.done = b.done = true; G.found++;
       if (G.teams) { const t = G.teams[G.turn]; t.pts++; a.by = b.by = t.color; } else a.by = b.by = 'var(--ok)';
       G.open = [];
-      if (G.found === G.total) { render(); return setTimeout(finish, 900); }
+      if (G.found === G.total) { const g = G; render(); return setTimeout(() => { if (G === g) finish(); }, 900); } // nicht, wenn inzwischen «← Einstellungen» gedrückt wurde
     } else {
       G.wrong = [a, b]; if (G.teams) G.turn = (G.turn + 1) % G.teams.length;
     }
@@ -190,7 +191,7 @@ function render() {
     if (c.up) return h('div', { class: 'mc up ' + c.k + (pic ? ' zoomable' : ''), ...zo }, h('span', { class: 'tag' }, c.k === 'a' ? 'Begriff' : pic ? 'Bild · 🔍 antippen' : 'Erklärung'), face(card, c.k));
     return h('button', { class: 'mc down', 'aria-label': 'Karte aufdecken', onclick: () => flip(c) }, '?');
   }));
-  show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { clearInterval(G.timer); setup(); } }, '← Einstellungen'), h('span', { class: 'ttl' }, S.title)),
+  show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { clearInterval(G.timer); G = null; setup(); } }, '← Einstellungen'), h('span', { class: 'ttl' }, S.title)),
     h('div', { class: 'bar' }, info, turnTxt), board,
     G.wrong ? h('p', { style: 'text-align:center;color:var(--muted);margin:12px 0 0' }, 'Kein Paar. Die Karten werden zugedeckt, sobald ' + (G.teams ? 'das nächste Team' : 'du') + ' eine neue Karte ' + (G.teams ? 'aufdeckt.' : 'aufdeckst.')) : null);
 }

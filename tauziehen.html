@@ -80,6 +80,18 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
 .stats ol{margin:6px 0 0;padding-left:22px}
 .arena.solo{max-width:min(100%,calc(46vh * 1300 / 430));margin:0 auto}.arena.solo .banner{display:none}.arena.solo .siu{font-size:38px}.soloq{max-width:900px;margin:0 auto}
+.goal{text-align:center;font-weight:800;margin:8px 0 0;font-size:clamp(20px,2vw,38px)}
+/* Beamer: alles gross, Spielfeld so breit wie möglich (aber nie höher als der Bildschirm) */
+.wrap.wide{max-width:none;padding:10px 20px 24px}.wide .top{margin-bottom:4px}
+.wide .hud .tn{font-size:clamp(26px,3vw,56px);line-height:1.1}.wide .hud .tn small{font-size:clamp(16px,1.5vw,28px)}.wide .clock{font-size:clamp(40px,4vw,76px);line-height:1.2}
+.wide .arena{max-width:calc((100vh - 210px) * 1300 / 430);margin:0 auto}.wide .banner{font-size:clamp(34px,3vw,56px)}
+.wide .feed{font-size:clamp(17px,1.6vw,30px)}.wide .stats{font-size:clamp(17px,1.4vw,26px)}
+/* gegen den Computer am Laptop: Spielfeld niedrig, damit Frage und alle vier Antworten ohne Scrollen Platz haben */
+@media (min-width:861px){
+.wrap.slim{padding-top:8px;padding-bottom:12px}.slim .top{margin-bottom:2px}.slim .hud{margin-bottom:6px}.slim .hud .tn{font-size:20px;line-height:1.2}.slim .hud .tn small{font-size:14px}.slim .clock{font-size:28px;padding:0 14px}
+.slim .arena.solo{max-width:min(100%,calc(27vh * 1300 / 430))}.slim .feed{margin-top:2px}
+.slim .prompt{min-height:64px;padding:10px 16px;margin:6px 0 8px;font-size:21px}.slim .prompt.math{font-size:36px}.slim .opts button{min-height:56px;padding:9px 12px;font-size:19px}.slim #fb{margin:8px 0 0}
+.slim .qimg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:center}.slim .qimg .opts{grid-template-columns:minmax(0,1fr)}.slim .qimg .pimg img{max-height:max(150px,calc(73vh - 250px))}.slim .soloq{max-width:1050px}}
 .feed{display:flex;justify-content:space-between;margin-top:8px;font-size:15px;color:var(--muted);min-height:22px}
 /* SuS */
 .shead{display:flex;align-items:center;gap:10px;border-radius:14px;padding:8px 14px;color:#fff;font-weight:800;font-size:20px}
@@ -94,8 +106,8 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .pimg{position:relative;display:inline-block;line-height:0}.pimg img{max-height:min(380px,45vh);max-width:100%;border-radius:8px}
 .pmark{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#ffd43b;border:3px solid #c92a2a;box-shadow:0 0 0 4px rgba(255,212,59,.5);animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 10px rgba(255,212,59,.15)}}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.opts button{background:#fff;border:2px solid var(--line);border-radius:12px;padding:16px;font-size:21px;font-weight:700;min-height:70px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{overflow-wrap:anywhere;hyphens:auto;background:#fff;border:2px solid var(--line);border-radius:12px;padding:16px;font-size:21px;font-weight:700;min-height:70px}
 .opts button:hover:not(:disabled){border-color:var(--acc)}
 .cool{text-align:center;background:#fff4e6;border:2px solid #ffa94d;border-radius:14px;padding:12px;margin-top:10px;font-weight:700;color:#a14d00}.cool .cnum{font-size:40px;font-weight:900}
 .cbar{height:10px;background:#ffe8cc;border-radius:5px;overflow:hidden;margin-top:8px}.cbar i{display:block;height:100%;background:#fd7e14;animation:cbar linear forwards}@keyframes cbar{from{width:100%}to{width:0}}
@@ -112,7 +124,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V10';
+const VERSION = 'V11';
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrperson/' : '/';
 const SOLO = TEACHER && new URLSearchParams(location.search).get('solo') === '1'; // Lehrperson: alleine gegen den Computer testen, ohne Lobby
@@ -138,7 +150,6 @@ function show(...nodes) { app.replaceChildren(...nodes.flat(5).filter(n => n != 
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 function local(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
-function sess(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 const fmt = s => Math.floor(s / 60) + ':' + String(Math.max(0, s) % 60).padStart(2, '0');
 const svgEl = str => { const t = document.createElement('template'); t.innerHTML = str.trim(); return t.content.firstChild; };
 
@@ -286,14 +297,12 @@ const CPU = { leicht: ['Leicht', 10000], mittel: ['Mittel', 7000], schwer: ['Sch
 function teamName(side) { return 'Team ' + FIGS[H.cfg['fig' + side]].name; }
 
 function setup() {
+  app.className = 'wrap';
   H.cfg = Object.assign({}, CFG0, local('tauziehen-cfg') || {});
   if (![2, 4, 6, 8, 10].includes(H.cfg.cool)) H.cfg.cool = 4;
   if (![0, 5, 8, 10, 15].includes(H.cfg.need)) H.cfg.need = 0;
   if (!H.cfg.topics || !H.cfg.topics.every(t => SET.topics[t])) H.cfg.topics = Object.keys(SET.topics);
   const C = H.cfg, save = () => local('tauziehen-cfg', C), re = () => { save(); setup(); };
-  const setSel = h('select', { class: 'sel' }, window.SETS.map(x => h('option', { value: x.id, selected: x === SET }, x.title)));
-  setSel.onchange = () => { useSet(setSel.value); C.topics = Object.keys(SET.topics); re(); };
-  const src = (k, t) => h('label', { class: C.src === k ? 'on' : '' }, h('input', { type: 'radio', name: 'src', checked: C.src === k, onchange: () => { C.src = k; re(); } }), h('b', null, t));
   const nCards = CARDS.filter(c => C.topics.includes(c.t) && !c.loc).length;
   const figPick = side => h('div', { class: 'figs' }, Object.keys(FIGS).map(k => h('button', {
     class: 'figbtn' + (C['fig' + side] === k ? ' on' : ''), disabled: C[side === 'L' ? 'figR' : 'figL'] === k, title: FIGS[k].name,
@@ -307,20 +316,21 @@ function setup() {
       h('div', { class: 'card' }, h('h2', null, 'Fragen'),
         window.fragenPicker({ current: C.src === 'math' ? 'math' : SET.id, math: true, onPick: id => { if (id === 'math') C.src = 'math'; else { C.src = 'set'; useSet(id); C.topics = Object.keys(SET.topics); } re(); } }),
         C.src === 'set' ? [
-          window.topicGrid({ topics: SET.topics, selected: C.topics, count: k => CARDS.filter(c => c.t === k && !c.loc).length, onChange: a => { C.topics = a; re(); } }),
-          h('p', { class: nCards >= 4 ? 'muted' : 'err' }, nCards + ' Fragen' + (nCards < 4 ? ' – wähle mehr Themen.' : ''))]
+          window.topicGrid({ topics: SET.topics, selected: C.topics, count: k => CARDS.filter(c => c.t === k && !c.loc).length, onChange: a => { C.topics = a; re(); } })]
           : [h('div', { class: 'ops' }, [['+', 'Plus'], ['−', 'Minus'], ['·', 'Mal'], [':', 'Geteilt']].map(([o, t]) => h('label', null, h('input', { type: 'checkbox', checked: C.ops.includes(o), onchange: e => { C.ops = e.target.checked ? [...C.ops, o] : C.ops.filter(x => x !== o); re(); } }), o + ' ' + t))),
             h('div', { class: 'row', style: 'margin-top:6px' }, h('b', null, 'Stufe:'), (() => { const s = h('select', { class: 'sel' }, Object.entries(MATH_LV).map(([k, v]) => h('option', { value: k, selected: +k === C.lv }, v))); s.onchange = () => { C.lv = +s.value; save(); }; return s; })()),
-            !ok ? h('p', { class: 'err' }, 'Wähle mindestens eine Rechenart.') : null],
+          ],
         h('div', { class: 'row', style: 'margin-top:14px' }, h('b', null, 'Spielzeit:'), (() => { const s = h('select', { class: 'sel' }, [1, 2, 3, 4, 5].map(m => h('option', { value: m, selected: m === C.mins }, m + (m === 1 ? ' Minute' : ' Minuten')))); s.onchange = () => { C.mins = +s.value; save(); }; return s; })()),
+        moreBox(C.cool !== CFG0.cool || C.need !== CFG0.need || (SOLO && C.cpu !== CFG0.cpu),
         h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Wartezeit nach falscher Antwort:'), (() => { const s = h('select', { class: 'sel' }, [2, 4, 6, 8, 10].map(v => h('option', { value: v, selected: v === C.cool }, v + ' Sekunden'))); s.onchange = () => { C.cool = +s.value; save(); }; return s; })()),
         h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, 'Wer falsch antwortet, muss kurz warten. So lohnt sich blindes Raten nicht.'),
         SOLO ? h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Computer:'), (() => { const s = h('select', { class: 'sel' }, Object.entries(CPU).map(([k, [t, ms]]) => h('option', { value: k, selected: k === C.cpu }, t + ' (etwa alle ' + ms / 1000 + ' Sekunden eine richtige)'))); s.onchange = () => { C.cpu = s.value; save(); }; return s; })()) : null,
-        h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Vorsprung zum Sieg:'), (() => { const s = h('select', { class: 'sel' }, [[0, SOLO ? 'automatisch (5 richtige)' : 'automatisch nach Teamgrösse'], [5, '5 richtige pro Person (kurzes Seil)'], [8, '8 richtige pro Person'], [10, '10 richtige pro Person'], [15, '15 richtige pro Person (langes Seil)']].map(([v, t]) => h('option', { value: v, selected: v === C.need }, t))); s.onchange = () => { C.need = +s.value; save(); }; return s; })())),
+        h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Vorsprung zum Sieg:'), (() => { const s = h('select', { class: 'sel' }, [[0, SOLO ? 'automatisch (5 richtige)' : 'automatisch nach Teamgrösse'], [5, '5 richtige pro Person (kurzes Seil)'], [8, '8 richtige pro Person'], [10, '10 richtige pro Person'], [15, '15 richtige pro Person (langes Seil)']].map(([v, t]) => h('option', { value: v, selected: v === C.need }, t))); s.onchange = () => { C.need = +s.value; save(); }; return s; })()))),
       h('div', { class: 'card' }, h('h2', null, 'Figuren'),
         h('p', { class: 'muted', style: 'margin:0 0 6px' }, SOLO ? 'Du (blau)' : 'Linkes Team (blau)'), figPick('L'),
         h('p', { class: 'muted', style: 'margin:14px 0 6px' }, SOLO ? 'Computer (orange)' : 'Rechtes Team (orange)'), figPick('R'))),
-    h('div', { class: 'row', style: 'margin-top:18px' }, SOLO ? h('button', { class: 'btn big', disabled: !ok, onclick: () => { save(); soloGame(); } }, 'Los geht’s!') : h('button', { class: 'btn big', disabled: !ok, onclick: () => { save(); openRoom(); } }, 'Spiel eröffnen')));
+    startBar(SOLO ? h('button', { class: 'btn big', disabled: !ok, onclick: () => { save(); soloGame(); } }, 'Los geht’s!') : h('button', { class: 'btn big', disabled: !ok, onclick: () => { save(); openRoom(); } }, 'Spiel eröffnen'),
+      ok ? null : h('span', { class: 'why' }, C.src === 'set' ? 'Wähle mehr Themen.' : 'Wähle mindestens eine Rechenart.')));
 }
 
 function openRoom() {
@@ -355,6 +365,7 @@ function hostData(conn, d) {
     let p = H.players.get(cid);
     if (!p) { p = { cid, name: uniqueName(cleanName(d.name), cid), side: smallerSide(), right: 0, wrong: 0, q: null, deck: [] }; H.players.set(cid, p); }
     else if (p.conn && p.conn !== conn) { try { p.conn.close(); } catch (e) { } }
+    if (EMBED) p.name = uniqueName(cleanName(d.name), cid); // Namen vergibt die Spielleitung (z. B. «Lena 2», oder neuer Name nach dem Entfernen)
     p.conn = conn; p.online = true; conn._cid = cid;
     send(p, { t: 'hello', name: p.name });
     sync(p); H.render && H.render(); return;
@@ -370,6 +381,7 @@ function sync(p) {
 }
 
 function lobby() {
+  app.className = 'wrap';
   H.phase = 'lobby'; if (H.game) { clearInterval(H.game.timer); H.game = null; }
   H.players.forEach(p => { p.right = 0; p.wrong = 0; p.q = null; p.deck = []; });
   [...H.players.values()].forEach(p => { if (!p.online) H.players.delete(p.cid); });
@@ -467,7 +479,7 @@ function drawArena() {
 }
 function startGame() {
   if (!(players('L').length && players('R').length)) return;
-  H.phase = 'game'; H.render = null;
+  H.phase = 'game'; H.render = null; app.className = 'wrap wide'; // Beamer: Spielfeld über die ganze Breite
   H.players.forEach(p => { p.right = 0; p.wrong = 0; p.streak = 0; p.q = null; p.deck = []; });
   // Schrittgrösse: Wenn ein Team alles richtig hat (ca. 1 Antwort / 4 s pro Person), dauert ein Sieg rund 40 Sekunden
   const G = H.game = { pos: 0, need: needNow(), step: 1 / needNow(), left: H.cfg.mins * 60, running: false, pulls: { L: 0, R: 0 }, feed: {}, timer: null };
@@ -477,8 +489,8 @@ function startGame() {
     h('div', { class: 'tn R', style: 'color:var(--R)' }, teamName('R'), h('small', { id: 'cntR' }, '0 richtige')));
   const arena = h('div', { class: 'arena', html: arenaSVG() });
   const cd = h('div', { class: 'countdown' }, '3'); arena.append(cd);
-  show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { if (G.running) endGame(null); } }, '⏹ Spiel beenden'), h('span', { class: 'ttl' }, 'Tauziehen · Code ' + H.code)),
-    hud, arena, h('p', { class: 'muted', style: 'text-align:center;margin:8px 0 0;font-size:15px' }, '🏁 Sofort-Sieg: Fahne über die weisse Linie (' + G.need + ' richtige Antworten Vorsprung pro Person). ⏱️ Bei Zeitende gewinnt nur, wer mindestens ' + Math.round(G.need * DRAW * 10) / 10 + ' Vorsprung pro Person hat (ausserhalb der gelben Zone).'), h('div', { class: 'feed' }, h('span', { id: 'feedL', style: 'color:var(--L);font-weight:700' }), h('span', { id: 'feedR', style: 'color:var(--R);font-weight:700' })));
+  show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { if (G.running) endGame(null); } }, '⏹ Spiel beenden'), h('span', { class: 'ttl' }, 'Tauziehen' + (EMBED ? '' : ' · Code ' + H.code))),
+    hud, arena, h('p', { class: 'goal' }, 'Zieht die Fahne über eure Linie!'), h('div', { class: 'feed' }, h('span', { id: 'feedL', style: 'color:var(--L);font-weight:700' }), h('span', { id: 'feedR', style: 'color:var(--R);font-weight:700' })));
   H.players.forEach(p => p.online && send(p, { t: 'ready', ...teamInfo(p) }));
   let n = 3; const t = setInterval(() => {
     n--; if (n > 0) { cd.textContent = n; return; }
@@ -502,8 +514,9 @@ function endGame(winner) {
   const top = side => players(side).slice().sort((a, b) => b.right - a.right).slice(0, 3).filter(p => p.right > 0);
   const box = side => h('div', { class: 'card' }, h('b', { style: 'color:var(--' + side + ')' }, teamName(side) + ': ' + G.pulls[side] + ' richtige Antworten'),
     top(side).length ? h('ol', null, top(side).map(p => h('li', null, p.name + ' – ' + p.right))) : null);
-  app.append(h('div', { class: 'stats' }, box('L'), box('R')),
-    h('div', { class: 'row', style: 'margin-top:16px' }, h('button', { class: 'btn big', onclick: () => { lobby(); } }, 'Nochmals spielen'), h('button', { class: 'btn ghost', onclick: () => { lobby(); H.phase = 'setup'; H.render = null; setup(); } }, 'Einstellungen ändern')));
+  app.querySelectorAll('.goal,.feed').forEach(e => e.remove());
+  app.append(h('div', { class: 'row', style: 'margin-top:12px;justify-content:center' }, h('button', { class: 'btn big', onclick: () => { lobby(); } }, 'Nochmals spielen'), h('button', { class: 'btn ghost', onclick: () => { lobby(); H.phase = 'setup'; H.render = null; setup(); } }, 'Einstellungen ändern')),
+    h('div', { class: 'stats' }, box('L'), box('R')));
   H.players.forEach(p => p.online && send(p, endMsg(p)));
 }
 
@@ -528,7 +541,7 @@ function endFx(winner, banner) {
 /* ======================= Selber ausprobieren (Lehrperson gegen den Computer) ======================= */
 function soloGame() {
   const C = H.cfg, need = C.need || 5;
-  H.phase = 'game'; H.render = null;
+  H.phase = 'game'; H.render = null; app.className = 'wrap slim';
   const P = H.solo = { deck: [], q: null, seq: 0, right: 0, wrong: 0, streak: 0 };
   const G = H.game = { pos: 0, need, step: 1 / need, left: C.mins * 60, running: false, pulls: { L: 0, R: 0 }, feed: {}, timer: null, cpuT: null };
   const hud = h('div', { class: 'hud' },
@@ -565,9 +578,9 @@ function soloQ() {
   nextQ(P); const q = P.q, seq = ++P.seq, I = q.img && window.IMGS && IMGS[q.img];
   const opts = h('div', { class: 'opts' }, q.opts.map((o, i) => h('button', { onclick: e => soloAns(i, seq, e.currentTarget) }, o)));
   const box = document.getElementById('sq'); if (!box) return;
-  box.replaceChildren(h('div', { class: 'prompt' + (q.math ? ' math' : '') }, h('span', null, q.q + (q.math ? ' = ?' : '')),
+  box.replaceChildren(h('div', { class: I ? 'qimg' : '' }, h('div', { class: 'prompt' + (q.math ? ' math' : '') }, h('span', null, q.q + (q.math ? ' = ?' : '')),
       I ? h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }), q.m ? h('span', { class: 'pmark', style: `left:${100 * q.m[0] / I.w}%;top:${100 * q.m[1] / I.h}%` }) : null) : null),
-    opts, h('p', { id: 'fb', style: 'text-align:center;font-weight:700;font-size:20px;min-height:30px' }));
+    h('div', null, opts)), h('p', { id: 'fb', style: 'text-align:center;font-weight:700;font-size:20px;min-height:30px' }));
   setTimeout(() => readLock(opts.querySelectorAll('button'), 'tzs' + seq + q.q, opts), 0);
 }
 function soloAns(i, seq, btn) {
@@ -611,7 +624,7 @@ function sConnect() {
   if (!S.peer || S.peer.destroyed) {
     S.peer = makePeer();
     S.peer.on('open', sOpen);
-    S.peer.on('error', e => { if (e.type === 'peer-unavailable' && !S.joined) { S.gone = true; return sStatus('🤷', 'Kein Spiel mit diesem Code gefunden.', 'Geh zurück und gib den Code nochmals ein.'); } sRetry(); });
+    S.peer.on('error', e => { if (e.type === 'peer-unavailable' && !S.joined && Date.now() - S.t0 > 30000) { S.gone = true; return sStatus('🤷', 'Kein Spiel mit diesem Code gefunden.', 'Geh zurück und gib den Code nochmals ein.'); } sRetry(); });
   } else if (S.peer.open) sOpen();
 }
 const sWatch = () => S.watch || (S.watch = replyWatch(() => { const c = S.conn; if (c && c.open) c.send({ t: 'join', app: 'tz', cid: S.cid, name: S.name }); }));
@@ -665,7 +678,7 @@ function sQuestion(d) {
   }, o)));
   setTimeout(() => readLock(opts.querySelectorAll('button'), 'tz' + d.seq + d.q, opts), 0);
   show(h('div', { class: 'shead ' + S.side }, figIcon(S.fig, S.side === 'R'), S.team, h('span', { style: 'margin-left:auto;font-size:15px;font-weight:600' }, S.name)),
-    mini(), h('div', { style: 'display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px' }, h('span', null, '◀ Team links'), h('span', null, '🟨 Mitte = unentschieden bei Zeitende'), h('span', null, 'Team rechts ▶')),
+    mini(), h('div', { style: 'display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px' }, h('span', null, '◀ Team links'), h('span', null, 'Team rechts ▶')),
     h('div', { class: 'prompt' + (d.math ? ' math' : '') }, h('span', null, d.q + (d.math ? ' = ?' : '')),
       I ? h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }), d.m ? h('span', { class: 'pmark', style: `left:${100 * d.m[0] / I.w}%;top:${100 * d.m[1] / I.h}%` }) : null) : null),
     opts, h('p', { id: 'fb', style: 'text-align:center;font-weight:700;font-size:20px;min-height:30px' }));
@@ -677,7 +690,7 @@ Promise.all([netCheck(), window.SETS_READY]).then(() => {
   useSet(q.get('set') || local('lernspiele-set'));
   if (q.get('code') && !EMBED) {
     S.code = q.get('code').replace(/\D/g, '').slice(0, 5); S.name = q.get('name') || 'Gast';
-    S.cid = sess('tz-cid-' + S.code) || ('t' + Math.random().toString(36).slice(2, 12)); sess('tz-cid-' + S.code, S.cid);
+    S.cid = playerId(); S.t0 = Date.now();
     return sConnect();
   }
   if (!TEACHER) { location.replace('/quiz-live.html?join=1'); return; }

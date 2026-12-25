@@ -36,7 +36,7 @@ Die Geräte verbinden sich über PeerJS direkt und verschlüsselt miteinander.
 - Damit sich alle Geräte finden, auch wenn Vercel mehrere Instanzen startet, braucht es eine Redis-Datenbank (Vercel → Storage → Upstash for Redis, Gratis-Plan). Die Adresse kommt automatisch als Umgebungsvariable (`REDIS_URL` oder `KV_URL`).
 - Prüfen: `https://<deine-seite>/api/ws?ping=1` zeigt `"ws":true` und `"redis":true`.
 - Reserve: Läuft die Seite ohne Server (lokal, GitHub Pages), nimmt Quiz Live automatisch PeerJS (direkte Verbindung über 0.peerjs.com).
-- `verbindungstest.html` prüft auf einem Gerät jeden Schritt einzeln.
+- `verbindungstest.html` zeigt den SuS nur «Klappt» oder «Klappt nicht». Alle Schritte einzeln stehen zugeklappt unter «Details für die Lehrperson».
 - Lokal testen: `npm install`, dann `QL_PORT=3001 node api/ws.js` und die Seite mit `?wsurl=ws://127.0.0.1:3001/api/ws` öffnen.
 
 ## Seiten für SuS und Lehrpersonen
@@ -57,4 +57,6 @@ Die Geräte verbinden sich über PeerJS direkt und verschlüsselt miteinander.
 
 - `lehrperson/index.html` hält den Raum (Code) offen. Spiele werden darin im Rahmen (iframe, `?embed=1&code=…`) geöffnet und bekommen die SuS über eine Brücke (`BridgePeer` in `net.js`).
 - Beim Spielwechsel schickt die Spielleitung alle SuS mit `{t:'go'}` auf die passende Seite (`quiz-live.html`, `tauziehen.html`, `angeln.html`) oder in den Warteraum `lobby.html`.
-- «← Alle Lernspiele» im Spiel oder «🏠 Übersicht» unten links führt zurück zur Übersicht; die Lobby bleibt offen.
+- Im Spiel zeigt eine schmale Leiste ganz oben den Code, die Anzahl SuS und «🏠 Übersicht». Der Knopf führt zurück zur Übersicht; die Lobby bleibt offen.
+- Lädt die Lehrperson die Seite neu (F5), öffnet sich die Lobby mit dem gleichen Code wieder und die SuS melden sich von selbst neu an. Ein laufendes Spiel geht dabei verloren. Code und Namen liegen dafür höchstens 30 Minuten im Browser-Tab der Lehrperson (`sessionStorage`).
+- Namen: Jedes Browserfenster hat eine Kennung (`playerId` in `net.js`), die in der Lobby und in allen Spielen gleich bleibt. Gleiche Vornamen werden nummeriert («Lena», «Lena 2»).

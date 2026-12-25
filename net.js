@@ -47,7 +47,7 @@ class WsPeer {
     ws.onopen = () => {
       opened = true; this.fails = 0; const first = !this.open; this.open = true;
       this.q.splice(0).forEach(s => ws.send(s));
-      clearInterval(this._ping); this._ping = setInterval(() => { if (ws.readyState === 1) ws.send('{"p":1}'); }, 25000);
+      clearInterval(this._ping); this._ping = setInterval(() => { if (ws.readyState !== 1) return; ws.send('{"p":1}'); this.conns.forEach(c => { if (c.out && c.open) this._raw(c.other, { c: 'hey' }); }); }, 25000); // «hey»: kennt mich die Spielleitung noch?
       if (first) this.emit('open', this.id);
       else this.conns.forEach(c => c.out ? c._hi(true) : this._raw(c.other, { c: 'back' })); // nach Neuverbindung wieder anmelden
     };
@@ -73,7 +73,10 @@ class WsPeer {
       if (c && !c.closed) { clearTimeout(c._ack); c._acked = true; c.open = true; c.emit('open'); } // auch nach Neuverbindung: App meldet sich neu an
     } else if (d.c === 'back') { if (c && c.out) c._hi(true); }
     else if (d.c === 'close') { if (c) c._end(); }
-    else if ('m' in d) { if (c && c.open) c.emit('data', d.m); else if (!c) this._raw(from, { c: 'close' }); }
+    else if (d.c === 'hey' || 'm' in d) {
+      if (!c) this._raw(from, { c: this.id.startsWith('lernspiele-') ? 'back' : 'close' }); // Spielleitung wurde neu geladen und kennt die SuS nicht mehr: neu anmelden lassen
+      else if ('m' in d && c.open) c.emit('data', d.m);
+    }
   }
   connect(other) { const old = this.conns.get(other); if (old) old._end(); const c = new WsConn(this, other, true); this.conns.set(other, c); if (this.open) c._hi(); else this.on('open', () => c._hi()); return c; }
   reconnect() { }
@@ -101,9 +104,34 @@ function readLock(els, key, barBefore) {
   els.forEach(b => { if (!b.disabled) { b.disabled = true; b.classList.add('rlock'); } });
   let bar = null;
   if (barBefore && barBefore.parentNode) { bar = document.createElement('div'); bar.className = 'rlbar'; bar.innerHTML = `<i style="animation-duration:${left}ms"></i>`; barBefore.parentNode.insertBefore(bar, barBefore); }
-  setTimeout(() => { els.forEach(b => { if (b.classList.contains('rlock')) { b.classList.remove('rlock'); b.disabled = false; } }); if (bar) bar.remove(); }, left);
+  setTimeout(() => { els.forEach(b => { if (b.classList.contains('rlock')) { b.classList.remove('rlock'); b.disabled = false; } }); if (bar) bar.style.visibility = 'hidden'; }, left); // Platz behalten, damit die Antworten nicht springen
 }
-function makePeer(id) { return NET.kind === 'ws' ? new WsPeer(id) : new Peer(id, peerOpts()); }
+/* ---------- Gemeinsame Bausteine der Einstellungsseiten ----------
+   startBar: Leiste mit dem Startknopf, bleibt am unteren Rand immer sichtbar
+   moreBox: zugeklappte «Weitere Einstellungen»; bleibt beim Neuzeichnen offen, «angepasst» zeigt geänderte Werte an */
+(function () { try { const st = document.createElement('style'); st.textContent = `
+.startbar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:16px -16px 0;padding:10px 16px;background:var(--bg,#fbf3ee);border-top:1px solid var(--line,#e8dcd3);box-shadow:0 -6px 14px rgba(0,0,0,.05)}
+.startbar .why{color:var(--muted,#6e625c);font-weight:600}
+.more{margin-top:14px;border-top:1px solid var(--line,#e8dcd3);padding-top:10px}
+.more summary{cursor:pointer;font-weight:600;color:var(--acc,#c2410c);padding:4px 0}.more summary small{color:var(--muted,#6e625c);font-weight:400}`; document.head.appendChild(st); } catch (e) { } })();
+function startBar(...kids) { const d = document.createElement('div'); d.className = 'startbar'; d.append(...kids.filter(Boolean)); return d; }
+let MORE_OPEN = false;
+function moreBox(changed, ...kids) {
+  const d = document.createElement('details'), s = document.createElement('summary'); d.className = 'more'; s.textContent = 'Weitere Einstellungen';
+  if (changed) { const m = document.createElement('small'); m.textContent = ' · angepasst'; s.append(m); }
+  d.append(s, ...kids.filter(Boolean)); d.open = MORE_OPEN; d.addEventListener('toggle', () => { MORE_OPEN = d.open; }); return d;
+}
+/* ---------- Wer ist wer ----------
+   playerId: Kennung dieses Browserfensters, in Lobby und allen Spielen dieselbe (übersteht Neuladen und Spielwechsel).
+   sameName: «Lena», «Lena 2», «Lena 3» gelten als gleicher Name wie «Lena»; «Gruppe 1» und «Gruppe 2» nicht. */
+function playerId() {
+  const n = () => 's' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+  try { let p = sessionStorage.getItem('ls-pid'); if (!p) sessionStorage.setItem('ls-pid', p = n()); return p; } catch (e) { return window._pid || (window._pid = n()); }
+}
+function sameName(n, base) { n = String(n).toLowerCase(); base = String(base).toLowerCase(); return n === base || (n.startsWith(base + ' ') && /^\d+$/.test(n.slice(base.length + 1))); }
+// Zurück-Taste: Der Browser zeigt evtl. eine eingefrorene Seite ohne Verbindung → neu laden
+window.addEventListener('pageshow', e => { if (e.persisted && window._hadPeer) location.reload(); });
+function makePeer(id) { window._hadPeer = true; return NET.kind === 'ws' ? new WsPeer(id) : new Peer(id, peerOpts()); }
 const netReady = () => !!EMBED || NET.kind === 'ws' || typeof Peer !== 'undefined';
 
 /* ---------- Eingebettet in die Spielleitung (lehrperson/index.html) ----------
@@ -137,6 +165,8 @@ class BridgePeer {
   destroy() { this.destroyed = true; this.open = false; } // der Raum bleibt in der Spielleitung offen
 }
 if (EMBED) {
+  // Im Rahmen führt die Leiste oben («🏠 Übersicht») zurück: gleichbedeutende Links im Spiel ausblenden
+  { const st = document.createElement('style'); st.textContent = 'a[href="/lehrperson/"]{display:none!important}'; document.head.appendChild(st); }
   const _mk = makePeer;
   makePeer = id => (id && id.startsWith('lernspiele-quiz-') ? new BridgePeer(id) : _mk(id));
   // «← Alle Lernspiele» führt zurück zur Übersicht der Spielleitung (Lobby bleibt offen)
