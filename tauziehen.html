@@ -110,9 +110,10 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="sets.js"></script>
 <script src="peerjs.min.js"></script>
 <script src="net.js"></script>
+<script src="ueben.js"></script>
 <script>
 'use strict';
-const VERSION = 'V10';
+const VERSION = 'V11';
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrperson/' : '/';
 const SOLO = TEACHER && new URLSearchParams(location.search).get('solo') === '1'; // Lehrperson: alleine gegen den Computer testen, ohne Lobby
@@ -267,17 +268,6 @@ function optsFor(id) { // richtige Antwort + 3 Ablenker (Auswahl in sets.js: gle
   return shuffle([CARDS[id].a, ...window.wrongIds(CARDS, id).map(i => CARDS[i].a)]);
 }
 const MATH_LV = { 1: 'Leicht (bis 20, Einmaleins)', 2: 'Mittel (bis 100, Einmaleins bis 12)', 3: 'Schwer (bis 1000, grosses Einmaleins)' };
-function mathTask(ops, lv) {
-  const op = ops[rnd(0, ops.length - 1)]; let a, b, r;
-  if (op === '+') { const M = [20, 100, 1000][lv - 1]; r = rnd(lv === 1 ? 5 : 20, M); a = rnd(1, r - 1); b = r - a; }
-  if (op === '−') { const M = [20, 100, 1000][lv - 1]; a = rnd(lv === 1 ? 5 : 20, M); b = rnd(1, a - 1); r = a - b; }
-  if (op === '·') { if (lv === 1) { a = rnd(1, 10); b = rnd(1, 10); } else if (lv === 2) { a = rnd(2, 12); b = rnd(2, 12); } else { a = rnd(11, 25); b = rnd(3, 9); } r = a * b; }
-  if (op === ':') { let x, y; if (lv === 1) { x = rnd(1, 10); y = rnd(1, 10); } else if (lv === 2) { x = rnd(2, 12); y = rnd(2, 12); } else { x = rnd(11, 25); y = rnd(3, 9); } a = x * y; b = y; r = x; }
-  const set = new Set([r]), cand = shuffle([r + 1, r - 1, r + 2, r - 2, r + 10, r - 10, r + (op === '·' || op === ':' ? b : 3), r * 1 + 5]);
-  if (r > 9) cand.unshift(+String(r).split('').reverse().join(''));
-  for (const x of cand) { if (set.size >= 4) break; if (x >= 0 && x !== r) set.add(x); }
-  return { q: a + ' ' + op + ' ' + b, a: String(r), opts: shuffle([...set].map(String)), math: true };
-}
 
 /* ======================= LEHRPERSON ======================= */
 const H = { peer: null, code: '', players: new Map(), phase: 'setup', cfg: null, game: null, kicked: new Set() };
@@ -290,7 +280,8 @@ function setup() {
   if (![2, 4, 6, 8, 10].includes(H.cfg.cool)) H.cfg.cool = 4;
   if (![0, 5, 8, 10, 15].includes(H.cfg.need)) H.cfg.need = 0;
   if (!H.cfg.topics || !H.cfg.topics.every(t => SET.topics[t])) H.cfg.topics = Object.keys(SET.topics);
-  const C = H.cfg, save = () => local('tauziehen-cfg', C), re = () => { save(); setup(); };
+  const C = H.cfg, save = () => { local('tauziehen-cfg', C); if (!SOLO) pracMelden(pracSel()); }, re = () => { save(); setup(); };
+  if (!SOLO) pracMelden(pracSel());
   const setSel = h('select', { class: 'sel' }, window.SETS.map(x => h('option', { value: x.id, selected: x === SET }, x.title)));
   setSel.onchange = () => { useSet(setSel.value); C.topics = Object.keys(SET.topics); re(); };
   const src = (k, t) => h('label', { class: C.src === k ? 'on' : '' }, h('input', { type: 'radio', name: 'src', checked: C.src === k, onchange: () => { C.src = k; re(); } }), h('b', null, t));
@@ -362,9 +353,16 @@ function hostData(conn, d) {
   const p = H.players.get(conn._cid); if (!p || p.conn !== conn) return;
   if (d.t === 'ans') answer(p, d);
 }
+// Gewählte Fragen: damit üben die SuS, solange sie in der Lobby warten (ueben.js)
+function pracSel() {
+  const C = H.cfg; if (C.src === 'math') return C.ops.length ? { src: 'math', ops: C.ops, lv: C.lv } : null;
+  return CARDS.filter(c => C.topics.includes(c.t) && !c.loc).length < 4 ? null : { src: 'set', set: SET.id, topics: C.topics };
+}
+const lobbyMsg = p => ({ t: 'lobby', prac: pracMelden.last, ...teamInfo(p) });
+const pracMelden = uebenMelder(() => { if (H.phase === 'lobby' || H.phase === 'setup') players().forEach(p => send(p, lobbyMsg(p))); });
 function teamInfo(p) { return { side: p.side, team: teamName(p.side), fig: H.cfg['fig' + p.side] }; }
 function sync(p) {
-  if (H.phase === 'lobby' || H.phase === 'setup') return send(p, { t: 'lobby', ...teamInfo(p) });
+  if (H.phase === 'lobby' || H.phase === 'setup') return send(p, lobbyMsg(p));
   if (H.phase === 'game') { if (!p.q) nextQ(p); return send(p, qMsg(p)); }
   if (H.phase === 'end') return send(p, endMsg(p));
 }
@@ -373,20 +371,21 @@ function lobby() {
   H.phase = 'lobby'; if (H.game) { clearInterval(H.game.timer); H.game = null; }
   H.players.forEach(p => { p.right = 0; p.wrong = 0; p.q = null; p.deck = []; });
   [...H.players.values()].forEach(p => { if (!p.online) H.players.delete(p.cid); });
-  H.players.forEach(p => send(p, { t: 'lobby', ...teamInfo(p) }));
+  H.players.forEach(p => send(p, lobbyMsg(p)));
   H.render = () => {
     const col = side => h('div', { class: 'team ' + side }, h('h3', null, figIcon(H.cfg['fig' + side], side === 'R'), teamName(side), h('span', { class: 'muted', style: 'font-size:16px;margin-left:auto' }, players(side).length)),
-      players(side).length ? players(side).map(p => h('span', { class: 'chip', title: 'Antippen: ins andere Team', onclick: () => { p.side = side === 'L' ? 'R' : 'L'; send(p, { t: 'lobby', ...teamInfo(p) }); H.render(); } }, p.name, ' ⇄'))
+      players(side).length ? players(side).map(p => h('span', { class: 'chip', title: 'Antippen: ins andere Team', onclick: () => { p.side = side === 'L' ? 'R' : 'L'; send(p, lobbyMsg(p)); H.render(); } }, p.name, ' ⇄'))
         : h('p', { class: 'muted' }, 'Noch niemand.'));
     const n = players().length, ok = players('L').length > 0 && players('R').length > 0;
     show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { H.phase = 'setup'; H.render = null; setup(); } }, '← Einstellungen'), h('span', { class: 'ttl' }, 'Tauziehen')),
       h('div', { class: 'row', style: 'justify-content:space-between;align-items:flex-end;margin-bottom:14px' },
         h('div', null, h('div', { class: 'muted' }, 'SuS: Lernspiele-Seite → «Spiel beitreten» → Code:'), h('div', { class: 'code' }, H.code)),
         h('div', { class: 'row' },
-          h('button', { class: 'btn ghost', disabled: n < 2, onclick: () => { shuffle(players()).forEach((p, i) => { p.side = i % 2 ? 'R' : 'L'; send(p, { t: 'lobby', ...teamInfo(p) }); }); H.render(); } }, '🔀 Teams mischen'),
+          h('button', { class: 'btn ghost', disabled: n < 2, onclick: () => { shuffle(players()).forEach((p, i) => { p.side = i % 2 ? 'R' : 'L'; send(p, lobbyMsg(p)); }); H.render(); } }, '🔀 Teams mischen'),
           h('button', { class: 'btn big', disabled: !ok, onclick: startGame }, 'Start!'))),
       h('div', { class: 'teams' }, col('L'), col('R')),
       h('p', { class: 'muted' }, n + ' SuS dabei. Sofort-Sieg bei ' + needNow() + ' richtigen Antworten Vorsprung pro Person' + (H.cfg.need ? '' : ' (automatisch nach Teamgrösse)') + '. Name antippen, um jemanden ins andere Team zu schieben.' + (!ok ? ' In jedem Team muss mindestens 1 Person sein.' : '')),
+      h('p', { class: 'muted' }, '✏️ Bis du startest, können die SuS die gewählten Fragen schon üben.'),
       h('p', { class: 'foot' }, 'Lass dieses Fenster offen, solange gespielt wird. Verbindung: ' + (NET.kind === 'ws' ? 'Vercel-Server' : 'PeerJS')));
   };
   H.render();
@@ -625,7 +624,7 @@ function sOpen() {
 function sRetry() {
   if (S.gone || S.retry) return;
   S.retry = setTimeout(() => { S.retry = null; if (S.peer && (S.peer.destroyed || S.peer.disconnected)) { try { S.peer.destroy(); } catch (e) { } S.peer = null; } sConnect(); }, 2000);
-  if (S.joined) sStatus('🔌', 'Verbindung unterbrochen …', 'Ich verbinde dich neu. Lass diese Seite offen.');
+  if (S.joined && !uebenUnterbruch()) sStatus('🔌', 'Verbindung unterbrochen …', 'Ich verbinde dich neu. Lass diese Seite offen.');
 }
 function sTeam(d) { if (d.side) { S.side = d.side; S.fig = d.fig; S.team = d.team; } }
 function mini() { return h('div', { class: 'mini', title: 'Gelb = Unentschieden-Zone bei Zeitende' }, h('div', { class: 'half L' }), h('div', { class: 'half R' }), h('div', { class: 'zone', style: 'left:' + (50 - DRAW * 50) + '%;width:' + (DRAW * 100) + '%' }), h('div', { class: 'mk', id: 'mk', style: 'left:' + (50 + S.pos * 50) + '%' })); }
@@ -635,8 +634,11 @@ function sData(d) {
     case 'go': if (typeof d.url === 'string' && /^[a-z-]+\.html\?/.test(d.url)) { S.gone = true; try { S.peer && S.peer.destroy(); } catch (e) { } location.href = d.url; } return; // Spielwechsel der Lehrperson
     case 'hello': S.joined = true; S.name = d.name; break;
     case 'kicked': S.gone = true; return sStatus('🚫', 'Du bist nicht mehr im Spiel.');
-    case 'lobby': sTeam(d); return sStatus('✅', 'Du bist dabei, ' + S.name + '!', 'Du ziehst für ' + d.team + '. Warte, bis die Lehrperson startet.');
-    case 'ready': sTeam(d); return sStatus('💪', 'Gleich geht’s los!', 'Beantworte so schnell wie möglich – jede richtige Antwort zieht das Seil zu deinem Team.');
+    case 'lobby': { sTeam(d); const t = 'Du bist dabei, ' + S.name + '!', s = 'Du ziehst für ' + d.team + '. ';
+      return uebenZeigen(d.prac, [h('div', { class: 'shead ' + S.side }, figIcon(S.fig, S.side === 'R'), S.team), uebenInfo('✅', t, s + 'Du kannst üben, bis die Lehrperson startet.')],
+        el => show(h('div', { class: 'top' }, h('a', { class: 'back', href: '/' }, '← Lernspiele'), h('span', { class: 'ttl' }, S.name)), el))
+        || sStatus('✅', t, s + 'Warte, bis die Lehrperson startet.'); }
+    case 'ready': sTeam(d); window.scrollTo(0, 0); return sStatus('💪', 'Gleich geht’s los!', 'Beantworte so schnell wie möglich – jede richtige Antwort zieht das Seil zu deinem Team.');
     case 'pos': { S.pos = d.pos; const m = document.getElementById('mk'); if (m) m.style.left = (50 + S.pos * 50) + '%'; return; }
     case 'q': return sQuestion(d);
     case 'res': {

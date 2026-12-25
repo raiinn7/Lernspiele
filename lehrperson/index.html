@@ -86,12 +86,14 @@ if (q.get('set')) document.querySelectorAll('a.card').forEach(a => { const u = n
    Diese Seite hält den Raum (Code) offen. Spiele laufen im Rahmen (iframe) und bekommen die SuS über eine Brücke.
    Beim Spielwechsel schickt die Spielleitung alle SuS automatisch auf das neue Spiel (oder in den Warteraum). */
 const PREFIX = 'lernspiele-quiz-';
-const R = { peer: null, code: '', n: 0, conns: new Map(), people: new Map(), game: null, app: null, ready: false, frame: null, kicked: new Set() }; // kicked: entfernte Namen (klein geschrieben)
+const R = { peer: null, code: '', n: 0, conns: new Map(), people: new Map(), game: null, app: null, ready: false, frame: null, prac: null, beamer: false, kicked: new Set() }; // kicked: entfernte Namen (klein geschrieben), prac: zuletzt gewählte Fragen (die SuS üben damit im Warteraum, ueben.js)
 const PAGE = { quiz: 'quiz-live.html', tz: 'tauziehen.html', fish: 'angeln.html', lobby: 'lobby.html' };
 const cleanName = n => String(n || '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Gast';
 const appOf = href => { const u = new URL(href, location.href), p = u.pathname; if (u.searchParams.get('solo') === '1') return null; if (/quiz-live\.html$/.test(p) && u.searchParams.get('host') === '1') return 'quiz'; if (/tauziehen\.html$/.test(p)) return 'tz'; if (/angeln\.html$/.test(p)) return 'fish'; return null; };
 const urlFor = (app, name) => PAGE[app] + '?code=' + R.code + '&name=' + encodeURIComponent(name || 'Gast');
-function goAll(app) { R.conns.forEach(r => { if (r.name) { r.inGame = false; try { r.conn.send({ t: 'go', url: urlFor(app, r.name) }); } catch (e) { } } }); }
+// Im Warteraum geübt wird mit der zuletzt gewählten Auswahl – ausser bei Memory/Domino am Beamer: Dort schauen alle nach vorne
+const lobbyMsg = r => ({ t: 'lobby', name: r.name, prac: R.beamer ? null : R.prac });
+function goAll(app) { R.conns.forEach(r => { if (r.name) { r.inGame = false; try { r.conn.send(app === 'lobby' && r.app === 'lobby' ? lobbyMsg(r) : { t: 'go', url: urlFor(app, r.name) }); } catch (e) { } } }); } // schon im Warteraum: nicht neu laden, sonst geht die Übung verloren
 function toFrame(m) { if (R.frame && R.frame.contentWindow) R.frame.contentWindow.postMessage(m, location.origin); }
 
 function openRoom() {
@@ -122,7 +124,7 @@ function onData(rec, d) {
     if (R.app && R.ready) {
       if (rec.app === R.app) { rec.inGame = true; toFrame({ ls: 'conn', id: rec.id }); toFrame({ ls: 'data', id: rec.id, d }); }
       else rec.conn.send({ t: 'go', url: urlFor(R.app, rec.name) });
-    } else if (rec.app === 'lobby') rec.conn.send({ t: 'lobby', name: rec.name });
+    } else if (rec.app === 'lobby') rec.conn.send(lobbyMsg(rec));
     else rec.conn.send({ t: 'go', url: urlFor('lobby', rec.name) });
     drawBar(); return;
   }
@@ -135,7 +137,10 @@ window.addEventListener('message', e => {
     if (!R.app) return; R.ready = true; toFrame({ ls: 'open' }); goAll(R.app);
   } else if (m.ls === 'send') { if (rec) try { rec.conn.send(m.d); } catch (x) { } }
   else if (m.ls === 'drop') { if (rec) { rec.inGame = false; try { rec.conn.close(); } catch (x) { } } }
-  else if (m.ls === 'exit') closeGame();
+  else if (m.ls === 'prac') { // Lehrperson hat im Spiel Fragen gewählt: SuS im Warteraum üben damit
+    R.prac = m.prac || null;
+    if (!R.ready) R.conns.forEach(r => { if (r.name && r.app === 'lobby') try { r.conn.send(lobbyMsg(r)); } catch (x) { } });
+  } else if (m.ls === 'exit') closeGame();
 });
 
 async function openGame(href) {
@@ -143,17 +148,17 @@ async function openGame(href) {
   if (!R.peer && !app) { location.href = href; return; } // ohne Lobby: normal öffnen
   await openRoom();
   closeFrame();
-  R.app = app; R.ready = false;
+  R.app = app; R.ready = false; R.beamer = /\/(memory|domino)\.html/.test(href) && !/solo=1/.test(href);
   const u = new URL(href, location.href); u.searchParams.set('embed', '1'); u.searchParams.set('code', R.code);
   R.frame = document.createElement('iframe'); R.frame.id = 'gameFrame'; R.frame.src = u.pathname + u.search; R.frame.allow = 'fullscreen';
   document.body.append(R.frame); document.getElementById('gamePill').style.display = 'flex'; drawBar();
   if (!app) goAll('lobby'); // Spiel ohne SuS-Geräte (Memory, Domino …): SuS warten im Warteraum
 }
-function closeFrame() { if (R.frame) { R.frame.remove(); R.frame = null; } document.getElementById('gamePill').style.display = 'none'; R.conns.forEach(r => r.inGame = false); }
+function closeFrame() { R.beamer = false; if (R.frame) { R.frame.remove(); R.frame = null; } document.getElementById('gamePill').style.display = 'none'; R.conns.forEach(r => r.inGame = false); }
 function closeGame() { closeFrame(); const was = R.app; R.app = null; R.ready = false; if (R.peer) goAll('lobby'); drawBar(); window.scrollTo(0, 0); }
 function closeRoom() {
   R.conns.forEach(r => { try { r.conn.send({ t: 'go', url: 'index.html?ende=1' }); } catch (e) { } });
-  setTimeout(() => { try { R.peer && R.peer.destroy(); } catch (e) { } R.peer = null; R.conns.clear(); R.people.clear(); drawBar(); }, 400);
+  setTimeout(() => { try { R.peer && R.peer.destroy(); } catch (e) { } R.peer = null; R.prac = null; R.conns.clear(); R.people.clear(); drawBar(); }, 400);
 }
 // SuS entfernen (falscher Name): Sie landen im Warteraum und können sofort mit einem anderen Namen wieder beitreten
 function kick(name) {

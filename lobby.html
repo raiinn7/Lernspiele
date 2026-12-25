@@ -7,7 +7,7 @@
 <style>
 :root{--bg:#fbf3ee;--ink:#2a211d;--muted:#6e625c;--line:#e8dcd3;--acc:#c2410c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,sans-serif}
-.wrap{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 40px}.wrap:has(.ueb){max-width:1100px}.wrap:has(.ueb) .top{margin-bottom:14px}
 .top{display:flex;justify-content:space-between;color:var(--muted);font-size:15px}.top a{color:var(--acc);text-decoration:none}
 .splash{text-align:center;margin-top:48px}.emo{font-size:72px;line-height:1.1}
 h1{font-size:28px;margin:12px 0 6px}.muted{color:var(--muted)}
@@ -21,8 +21,10 @@ h1{font-size:28px;margin:12px 0 6px}.muted{color:var(--muted)}
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<script src="sets.js"></script>
 <script src="peerjs.min.js"></script>
 <script src="net.js"></script>
+<script src="ueben.js"></script>
 <script>
 'use strict';
 // Warteraum der SuS, solange die Lehrperson in der Spielleitung noch kein Spiel gewählt hat
@@ -31,15 +33,16 @@ const app = document.getElementById('app');
 const q = new URLSearchParams(location.search);
 const S = { code: (q.get('code') || '').replace(/\D/g, '').slice(0, 5), name: (q.get('name') || 'Gast').slice(0, 16), peer: null, conn: null, retry: null, gone: false, joined: false };
 try { S.cid = sessionStorage.getItem('lobby-cid-' + S.code) || ('l' + Math.random().toString(36).slice(2, 12)); sessionStorage.setItem('lobby-cid-' + S.code, S.cid); } catch (e) { S.cid = 'l' + Math.random().toString(36).slice(2, 12); }
-function view(emo, title, sub, dots) {
-  app.innerHTML = '';
+function topbar() {
   const top = document.createElement('div'); top.className = 'top';
   const a = document.createElement('a'); a.href = '/'; a.textContent = '← Lernspiele'; const n = document.createElement('span'); n.textContent = S.name;
-  top.append(a, n);
+  top.append(a, n); return top;
+}
+function view(emo, title, sub, dots) {
   const sp = document.createElement('div'); sp.className = 'splash';
   sp.innerHTML = '<div class="emo"></div><h1></h1><p class="muted"></p>' + (dots ? '<div class="dots"><span></span><span></span><span></span></div>' : '');
   sp.querySelector('.emo').textContent = emo; sp.querySelector('h1').textContent = title; sp.querySelector('p').textContent = sub || '';
-  app.append(top, sp);
+  app.replaceChildren(topbar(), sp);
 }
 function connect() {
   if (!netReady()) return view('⚠️', 'Keine Verbindung möglich', 'Mach den Verbindungstest auf der Startseite.');
@@ -59,13 +62,15 @@ function open() {
 function retry() {
   if (S.gone || S.retry) return;
   S.retry = setTimeout(() => { S.retry = null; if (S.peer && (S.peer.destroyed || S.peer.disconnected)) { try { S.peer.destroy(); } catch (e) { } S.peer = null; } connect(); }, 2000);
-  if (S.joined) view('🔌', 'Verbindung unterbrochen …', 'Ich verbinde dich neu. Lass diese Seite offen.', true);
+  if (S.joined && !uebenUnterbruch()) view('🔌', 'Verbindung unterbrochen …', 'Ich verbinde dich neu. Lass diese Seite offen.', true);
 }
 function data(d) {
   if (!d || typeof d !== 'object') return;
   if (d.t === 'go' && typeof d.url === 'string' && /^[a-z-]+\.html\?/.test(d.url)) { S.gone = true; try { S.peer.destroy(); } catch (e) { } location.href = d.url; return; }
   if (d.t === 'kicked') return kicked();
-  if (d.t === 'lobby') { S.joined = true; if (d.name) S.name = d.name; view('🎮', 'Du bist dabei, ' + S.name + '!', 'Die Lehrperson wählt gleich ein Spiel aus. Lass diese Seite offen – das Spiel startet hier automatisch.', true); }
+  if (d.t === 'lobby') { S.joined = true; if (d.name) S.name = d.name; const t = 'Du bist dabei, ' + S.name + '!', s = 'Die Lehrperson wählt gleich ein Spiel aus. ';
+    // prac: Fragen, die die Lehrperson in einem Spiel schon ausgewählt hat (ueben.js)
+    if (!uebenZeigen(d.prac, uebenInfo('🎮', t, s + 'Du kannst üben, bis es startet.'), el => app.replaceChildren(topbar(), el))) view('🎮', t, s + 'Lass diese Seite offen – das Spiel startet hier automatisch.', true); }
 }
 // Die Lehrperson hat den Namen entfernt: neuen Namen eingeben und sofort wieder beitreten
 function kicked() {
@@ -89,7 +94,7 @@ function kicked() {
   sp.append(inp, document.createElement('br'), btn, err); setTimeout(() => inp.focus(), 50);
 }
 if (!/^\d{5}$/.test(S.code)) location.replace('/quiz-live.html?join=1');
-else netCheck().then(connect);
+else view('⏳', 'Verbinde …', '', true), Promise.all([netCheck(), window.SETS_READY]).then(connect);
 </script>
 </body>
 </html>

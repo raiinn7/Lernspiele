@@ -1673,6 +1673,18 @@ window.SETS_READY = (/^https?:$/.test(location.protocol)
     new Promise(r => setTimeout(() => r(null), 2500)),
   ]) : Promise.resolve(null)).then(j => { if (j && j.sets) window.applySetEdits(j.sets); });
 
+// Änderungen nochmals holen, ohne die Grenze von 2.5 Sekunden (für das Üben im Warteraum, ueben.js).
+window.reloadSetEdits = function () {
+  const ab = new AbortController(), t = setTimeout(() => ab.abort(), 15000);
+  return fetch('/api/sets', { cache: 'no-store', signal: ab.signal }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
+    clearTimeout(t); if (!j || !j.sets) return;
+    Object.keys(window.SETS_EDITED).filter(id => !j.sets[id]).forEach(id => { // inzwischen «Original wiederherstellen»
+      window.SETS.find(x => x.id === id).cards = JSON.parse(JSON.stringify(window.SETS_ORIG.find(x => x.id === id).cards)); delete window.SETS_EDITED[id];
+    });
+    window.applySetEdits(j.sets);
+  });
+};
+
 /* ---------- Auswahl der Fragensätze: Klasse → Fach (NT / Mathe) → Kapitel bzw. Lernumgebung ----------
    Neuen Fragensatz verknüpfen: beim passenden Eintrag  set: '<id aus SETS>'  ergänzen.
    math: 'kopf' = Kopfrechnen-Generator (nur Spiele, die das können: Tauziehen, Angelfieber). */
