@@ -101,7 +101,7 @@ function ids() { return O.set.cards.map((c, i) => i).filter(i => O.topics.has(O.
 function bestKey() { return 'memory-best-' + O.set.id + ':' + [...O.topics].sort().join(',') + ':' + O.pairs; }
 
 function setup() {
-  const n = ids().length;
+  const n = window.maxTerms(O.set.cards, ids());
   const go = h('button', { class: 'btn', style: 'font-size:20px;padding:14px 30px', disabled: n < 3, onclick: start }, 'Spiel starten');
   const setSel = h('select', { class: 'sel' }, window.SETS.map(x => h('option', { value: x.id, selected: x === O.set }, x.title)));
   setSel.addEventListener('change', () => { useSet(setSel.value); setup(); });
@@ -151,7 +151,7 @@ function zoom(card) {
 }
 let G = null;
 function start() {
-  const seenA = new Set(); let pick = shuffle(ids()).filter(i => !seenA.has(O.set.cards[i].a) && seenA.add(O.set.cards[i].a)); pick = window.noClash(pick, i => O.set.cards[i].a).slice(0, O.pairs);
+  const pick = window.pickTerms(O.set.cards, ids(), O.pairs, shuffle);
   const deck = shuffle(pick.flatMap(id => [{ id, k: 'a' }, { id, k: 'q' }])).map((c, i) => ({ ...c, i, up: false, done: false, by: null }));
   G = { deck, open: [], busy: false, moves: 0, found: 0, total: pick.length, start: Date.now(), timer: null,
     teams: O.mode === 'class' ? TEAMS.slice(0, O.teams).map(t => ({ name: 'Team ' + t[0], emoji: t[1], color: t[2], pts: 0 })) : null, turn: 0 };

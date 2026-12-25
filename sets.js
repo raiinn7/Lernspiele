@@ -1635,10 +1635,20 @@ window.playCards = function (S) {
 // darum nie zusammen in einer Runde (Memory, Domino, Team-Rennen) und nie als falsche Antwort.
 const wordsOf = x => String(x).toLowerCase().split(/[^a-zäöüß0-9]+/).filter(Boolean);
 window.clash = function (x, y) {
+  if (/\d/.test(x + y)) return false; // Zahlen und Einheiten: «m/s²» ist keine Kurzform von «0.5 m/s²»
   x = wordsOf(x); y = wordsOf(y); const [k, l] = x.length < y.length ? [x, y] : [y, x];
   return k.length > 0 && k.length < l.length && k.every(w => l.includes(w));
 };
 window.noClash = function (list, text) { const out = []; list.forEach(i => { if (!out.some(j => window.clash(text(i), text(j)))) out.push(i); }); return out; };
+// Memory und Domino: Begriffe für eine Runde (jede Antwort einmal, keine Konflikte nach clash).
+// maxTerms = so viele sind mit diesen Karten höchstens möglich; pickTerms zieht zufällig, aber immer so viele wie möglich.
+const onceA = (cards, ids) => { const seen = new Set(); return ids.filter(i => !seen.has(cards[i].a) && seen.add(cards[i].a)); };
+window.maxTerms = function (cards, ids) { return window.noClash(onceA(cards, ids).sort((i, j) => wordsOf(cards[j].a).length - wordsOf(cards[i].a).length), i => cards[i].a).length; };
+window.pickTerms = function (cards, ids, n, shuffle) {
+  const want = Math.min(n, window.maxTerms(cards, ids)); let best = [];
+  for (let k = 0; k < 200 && best.length < want; k++) { const p = window.noClash(onceA(cards, shuffle(ids)), i => cards[i].a).slice(0, n); if (p.length > best.length) best = p; }
+  return best;
+};
 // Falsche Antworten für die Karte id (Kartennummern, höchstens n, alle mit verschiedenem Text).
 // Auswahlfragen (w): nur die eigenen, zuerst die mit derselben Form wie die Lösung.
 // Begriffe: zuerst eigene (d), dann gleiche Gruppe, gleiches Thema, Rest – mit ga und ohne frei nur Antworten derselben Form.
