@@ -23,7 +23,7 @@ function getCookie(req, name) {
 function page(msg) {
   const html = `<!doctype html><html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><title>Lernspiele – Lehrpersonen</title>
+<meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><title>Lernarena – Lehrpersonen</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;font-family:"Segoe UI",system-ui,sans-serif;background:#fbf3ee;color:#2a211d}
@@ -37,7 +37,7 @@ button{padding:11px;border:0;border-radius:8px;background:#c2410c;color:#fff;fon
 a{color:#c2410c;font-size:.9rem}
 </style></head><body>
 <form method="POST">
-<h1>🔒 Lernspiele – Lehrpersonen</h1>
+<h1>🔒 Lernarena – Lehrpersonen</h1>
 <p>Hier startest du Spiele und bearbeitest die Fragen. Bitte Passwort eingeben.</p>
 <input type="password" name="password" placeholder="Passwort" autocomplete="current-password" autofocus required>
 ${msg ? '<div class="err">' + msg + '</div>' : ''}

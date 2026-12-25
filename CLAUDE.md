@@ -1,6 +1,6 @@
 # Regeln für die Lernwebsites
 
-Diese Datei gilt für alle vier Repos: Lernportal, Lernspiele (Lernarena), NT-Tools und Mathematik-Tools.
+Diese Datei gilt für alle vier Repos: Lernportal, Lernarena, NT-Tools und Mathematik-Tools.
 Die Websites laufen auf Vercel und werden von einer Schweizer Oberstufenklasse benutzt (Schülerlaptops mit Microsoft Edge, teils Smartphones).
 
 ## Zusammenarbeit

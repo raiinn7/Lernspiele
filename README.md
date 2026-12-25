@@ -1,4 +1,4 @@
-# Lernspiele
+# Lernarena
 
 Lernspiele für die Klasse. Die Spiele funktionieren mit jedem Fragensatz.
 
@@ -57,4 +57,6 @@ Die Geräte verbinden sich über PeerJS direkt und verschlüsselt miteinander.
 
 - `lehrperson/index.html` hält den Raum (Code) offen. Spiele werden darin im Rahmen (iframe, `?embed=1&code=…`) geöffnet und bekommen die SuS über eine Brücke (`BridgePeer` in `net.js`).
 - Beim Spielwechsel schickt die Spielleitung alle SuS mit `{t:'go'}` auf die passende Seite (`quiz-live.html`, `tauziehen.html`, `angeln.html`) oder in den Warteraum `lobby.html`.
-- «← Alle Lernspiele» im Spiel oder «🏠 Übersicht» unten links führt zurück zur Übersicht; die Lobby bleibt offen.
+- «← Lernarena» im Spiel oder «🏠 Übersicht» unten links führt zurück zur Übersicht; die Lobby bleibt offen.
+- Personen werden an einer Kennung pro Tab erkannt (`persId()` in `net.js`), nicht am Namen. Gleiche Vornamen bekommen eine Nummer («Lena», «Lena 2»); die Spielleitung gibt diesen Namen an das Spiel weiter.
+- Interne Bezeichnungen wie `lernspiele-quiz-` oder `lernspiele-set` heissen absichtlich noch gleich: Sie sind unsichtbar, und eine Änderung würde Anmeldung und gespeicherte Auswahl zurücksetzen.

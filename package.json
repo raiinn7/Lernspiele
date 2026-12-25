@@ -1,8 +1,8 @@
 {
-  "name": "lernspiele",
+  "name": "lernarena",
   "private": true,
   "type": "module",
-  "description": "Lernspiele (statische Seiten) plus api/ws.js für die Spielverbindung auf Vercel",
+  "description": "Lernarena (statische Seiten) plus api/ws.js für die Spielverbindung auf Vercel",
   "dependencies": {
     "@vercel/functions": "^3.13.0",
     "ioredis": "^5.4.2",

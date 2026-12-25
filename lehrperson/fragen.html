@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Fragen bearbeiten – Lernspiele</title>
+<title>Fragen bearbeiten – Lernarena</title>
 <style>:root{--bg:#fbf3ee;--card:#fff;--ink:#2a211d;--muted:#6e625c;--line:#e8dcd3;--acc:#c2410c;--acc2:#fdebdf;--ok:#2b8a3e;--bad:#c92a2a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
 main{max-width:1100px;margin:0 auto;padding:20px 16px 120px}
@@ -29,6 +29,9 @@ a{color:var(--acc)}h1{font-size:26px;margin:6px 0 4px}.sub{color:var(--muted);ma
 .pic{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:4px}.pic img{height:44px;border:1px solid var(--line);border-radius:4px;background:#fff}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
 .bar .in{max-width:1100px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* Editor im Rahmen der Spielleitung: links unten steht die Code-Leiste, Knöpfe daneben bzw. darüber */
+.embed .bar{padding-left:400px}.embed .bar .in{max-width:none;margin:0}
+@media (max-width:900px){.embed .bar{padding-left:16px;padding-bottom:78px}.embed main{padding-bottom:230px}.embed .toast{bottom:190px}}
 .st{margin-left:auto;font-size:14px;color:var(--muted)}.st.ok{color:var(--ok)}.st.err{color:var(--bad)}.st.dirty{color:#b35c00;font-weight:600}
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1d2b2a;color:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-size:15px;z-index:9}
 .toast button{background:none;border:0;color:#9ee0e6;font:inherit;font-weight:700;cursor:pointer}
@@ -65,6 +68,7 @@ a{color:var(--acc)}h1{font-size:26px;margin:6px 0 4px}.sub{color:var(--muted);ma
 </head>
 <body><main id="app">Lade …</main>
 <script src="/sets.js"></script>
+<script src="/net.js"></script><!-- nur für «← Lehrpersonen-Seite» bei offener Lobby (Editor im Rahmen der Spielleitung) -->
 <script>
 'use strict';
 function h(tag, props, ...kids) {
@@ -93,6 +97,8 @@ function load(id) {
 }
 function setStatus(t, cls) { E.status = t; E.stCls = cls; const s = document.querySelector('.st'); if (s) { s.textContent = t; s.className = 'st ' + cls; } }
 function markDirty() { if (!E.dirty) { E.dirty = true; } setStatus('Nicht gespeicherte Änderungen', 'dirty'); document.querySelectorAll('.need-dirty').forEach(b => b.disabled = false); }
+window.hasUnsaved = () => E.dirty; // fragt die Spielleitung (lehrperson/index.html), bevor sie den Editor schliesst
+if (EMBED) document.body.classList.add('embed'); // Platz für die Code-Leiste unten links
 window.addEventListener('beforeunload', e => { if (E.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
 // Fragetyp einer Karte: Auswahlfrage (eigene falsche Antworten), Bildfrage oder Begriff

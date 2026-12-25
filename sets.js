@@ -1,4 +1,4 @@
-// Fragensätze für alle Lernspiele.
+// Fragensätze für alle Spiele der Lernarena.
 // Jede Karte: t = Thema, q = Frage/Erklärung, a = Antwort/Begriff.
 // Optional: g = Gruppe für passende Ablenker, img = Bildfrage («Welches … ist markiert?»; Markierung = Linienende aus IMGS.pts oder m),
 // loc: true = «Wo ist …?»: die SuS tippen im Bild auf den richtigen Punkt (nur Quiz Live, nicht Memory).
@@ -669,32 +669,32 @@ window.SETS = [
     { t: 'reiz', q: 'Mit diesem Sinnesorgan nimmst du diesen Reiz wahr: Duftstoffe: Gerüche.', a: 'Nase', ga: 'die', frei: 1, g: 'sinn' },
     { t: 'reiz', q: 'Mit diesem Sinnesorgan nimmst du diesen Reiz wahr: Geschmacksstoffe: süss, sauer, salzig, bitter, umami.', a: 'Zunge', ga: 'die', frei: 1, g: 'sinn' },
     { t: 'reiz', q: 'Mit diesem Sinnesorgan nimmst du diesen Reiz wahr: Berührung, Druck, Wärme, Kälte und Schmerz.', a: 'Haut', ga: 'die', frei: 1, g: 'sinn' },
-    { t: 'nerv', q: 'Hier werden die Nervenimpulse beurteilt. Hier entscheidest du und hier spürst du zum Beispiel Schmerz.', a: 'Gehirn', ga: 'das' },
+    { t: 'nerv', q: 'Hier werden die Nervenimpulse beurteilt. Hier entscheidest du und hier spürst du zum Beispiel Schmerz.', a: 'Gehirn', ga: 'das', d: ['Rückenmark', 'peripheres Nervensystem', 'vegetatives Nervensystem'] },
     { t: 'nerv', q: 'Es liegt in einem Kanal in der Wirbelsäule und leitet die Nervenimpulse weiter. Bei Reflexen schickt es sofort selbst Nervenimpulse in die Muskeln.', a: 'Rückenmark', ga: 'das' },
-    { t: 'nerv', q: 'Sie leiten Nervenimpulse von den Sinnesorganen ins Rückenmark.', a: 'Empfindungsnerven', ga: 'pl' },
-    { t: 'nerv', q: 'Sie leiten Nervenimpulse vom Rückenmark zu den Muskeln, Organen und Drüsen.', a: 'Bewegungsnerven', ga: 'pl' },
+    { t: 'nerv', q: 'Sie leiten Nervenimpulse von den Sinnesorganen ins Rückenmark.', a: 'Empfindungsnerven', ga: 'pl', d: ['Bewegungsnerven', 'Sehnerven', 'Hörnerven'] },
+    { t: 'nerv', q: 'Sie leiten Nervenimpulse vom Rückenmark zu den Muskeln, Organen und Drüsen.', a: 'Bewegungsnerven', ga: 'pl', d: ['Empfindungsnerven', 'Sinneszellen', 'Geruchsnerven'] },
     { t: 'nerv', q: 'Das Gehirn und das Rückenmark zusammen.', a: 'zentrales Nervensystem', ga: 'das', g: 'ns' },
     { t: 'nerv', q: 'Alle Bewegungsnerven und Empfindungsnerven zusammen.', a: 'peripheres Nervensystem', ga: 'das', g: 'ns' },
     { t: 'nerv', q: 'Es steuert die Reflexe und die bewussten und unbewussten Reaktionen.', a: 'somatisches Nervensystem', ga: 'das', g: 'ns' },
     { t: 'nerv', q: 'Es steuert vor allem die Organe und Drüsen, zum Beispiel die Verdauung, die Tränendrüsen, das Atmen und das Blinzeln.', a: 'vegetatives Nervensystem', ga: 'das', g: 'ns' },
-    { t: 'nerv', q: 'Reiz: ein leichter Schlag mit der Handkante unterhalb der Kniescheibe Reaktion: Der Unterschenkel geht nach oben, das Bein streckt sich.', a: 'Kniesehnenreflex', ga: 'der', frei: 1, g: 'reflex' },
-    { t: 'nerv', q: 'Reiz: helles Licht im Auge Reaktion: Die Pupille wird kleiner.', a: 'Pupillenreflex', ga: 'der', frei: 1, g: 'reflex' },
-    { t: 'nerv', q: 'Reiz: eine Berührung der Wimpern oder ein Windstoss ins Auge Reaktion: Man schliesst den Augendeckel.', a: 'Lidschlussreflex', ga: 'der', frei: 1, g: 'reflex' },
+    { t: 'nerv', q: 'Reiz: ein leichter Schlag mit der Handkante unterhalb der Kniescheibe. Reaktion: Der Unterschenkel geht nach oben, das Bein streckt sich.', a: 'Kniesehnenreflex', ga: 'der', frei: 1, g: 'reflex' },
+    { t: 'nerv', q: 'Reiz: helles Licht im Auge. Reaktion: Die Pupille wird kleiner.', a: 'Pupillenreflex', ga: 'der', frei: 1, g: 'reflex' },
+    { t: 'nerv', q: 'Reiz: eine Berührung der Wimpern oder ein Windstoss ins Auge. Reaktion: Man schliesst den Augendeckel.', a: 'Lidschlussreflex', ga: 'der', frei: 1, g: 'reflex' },
     { t: 'nerv', q: 'Reiz: Beim Verschlucken gelangt Essen oder Trinken in die Luftröhre. Reaktion: Man muss husten.', a: 'Hustenreflex', ga: 'der', frei: 1, g: 'reflex' },
     { t: 'nerv', q: 'Reiz: Man fällt hin. Reaktion: Man stützt sich mit den Händen ab.', a: 'Stützreflex', ga: 'der', frei: 1, g: 'reflex' },
     { t: 'auge', q: 'Sie bricht die Lichtstrahlen zum ersten Mal.', a: 'Hornhaut', ga: 'die' },
     { t: 'auge', q: 'Sie lässt je nach Grösse mehr oder weniger Licht ins Auge.', a: 'Pupille', ga: 'die' },
-    { t: 'auge', q: 'Sie bricht die Lichtstrahlen ein zweites Mal und kann ihre Form verändern, damit nahe oder entfernte Gegenstände scharf gesehen werden.', a: 'Linse', ga: 'die' },
+    { t: 'auge', q: 'Sie bricht die Lichtstrahlen ein zweites Mal und kann ihre Form verändern, damit nahe oder entfernte Gegenstände scharf gesehen werden.', a: 'Linse', ga: 'die', d: ['Hornhaut', 'Pupille', 'Netzhaut'] },
     { t: 'auge', q: 'Hier entsteht ein umgekehrtes, verkleinertes Bild. Ihre Sinneszellen wandeln das Licht in Nervenimpulse um.', a: 'Netzhaut', ga: 'die' },
-    { t: 'auge', q: 'Er leitet die Nervenimpulse zum Gehirn.', a: 'Sehnerv', ga: 'der', d: ['Hörnerv', 'Ringmuskel', 'Glaskörper'] },
-    { t: 'auge', q: 'Er verändert die Wölbung der Linse.', a: 'Ringmuskel', ga: 'der', d: ['Sehnerv', 'Augenmuskel', 'Glaskörper'] },
-    { t: 'sehen', q: 'Lichtsinneszellen für Hell und Dunkel. Sie arbeiten auch bei wenig Licht.', a: 'Stäbchen', ga: 'pl' },
-    { t: 'sehen', q: 'Lichtsinneszellen für die Farben. Sie brauchen viel Licht.', a: 'Zapfen', ga: 'pl' },
+    { t: 'auge', q: 'Er leitet die Nervenimpulse vom Auge zum Gehirn.', a: 'Sehnerv', ga: 'der', d: ['Hörnerv', 'Ringmuskel', 'Glaskörper'] },
+    { t: 'auge', q: 'Er verändert die Wölbung der Linse.', a: 'Ringmuskel', ga: 'der', d: ['Sehnerv', 'blinder Fleck', 'Glaskörper'] },
+    { t: 'sehen', q: 'Lichtsinneszellen für Hell und Dunkel. Sie arbeiten auch bei wenig Licht.', a: 'Stäbchen', ga: 'pl', d: ['Zapfen', 'Nervenzellen', 'Nervenfasern'] },
+    { t: 'sehen', q: 'Lichtsinneszellen für die Farben. Sie brauchen viel Licht.', a: 'Zapfen', ga: 'pl', d: ['Stäbchen', 'Nervenzellen', 'Nervenfasern'] },
     { t: 'sehen', q: 'Sie verändert die Grösse der Pupille.', a: 'Iris', ga: 'die' },
     { t: 'sehen', q: 'Die Öffnung, durch die das Licht ins Auge fällt.', a: 'Pupille', ga: 'die' },
     { t: 'sehen', q: 'Hier verlässt der Sehnerv das Auge. Hier gibt es keine Lichtsinneszellen.', a: 'blinder Fleck', ga: 'der' },
     { t: 'sehen', q: 'Die Stelle des schärfsten Sehens. Hier gibt es besonders viele Zapfen.', a: 'gelber Fleck', ga: 'der' },
-    { t: 'sehen', q: 'Er leitet die Nervenimpulse von der Netzhaut ins Gehirn.', a: 'Sehnerv', ga: 'der' },
+    { t: 'sehen', q: 'Er leitet die Nervenimpulse von der Netzhaut ins Gehirn.', a: 'Sehnerv', ga: 'der', d: ['Hörnerv', 'Geruchsnerv', 'blinder Fleck'] },
     { t: 'fehler', q: 'Man sieht beim Blick in die Ferne und beim Blick in die Nähe scharf.', a: 'Normalsichtigkeit', ga: 'die', g: 'fehler' },
     { t: 'fehler', q: 'Das Auge ist zu lang. Man sieht nahe Gegenstände scharf, weit entfernte unscharf.', a: 'Kurzsichtigkeit', ga: 'die', g: 'fehler' },
     { t: 'fehler', q: 'Das Auge ist zu kurz. Man sieht weit entfernte Gegenstände scharf, nahe unscharf.', a: 'Weitsichtigkeit', ga: 'die', g: 'fehler' },
@@ -706,7 +706,7 @@ window.SETS = [
     { t: 'ohr', q: 'Hammer, Amboss und Steigbügel: Sie verstärken die Schwingungen und leiten sie an die Hörschnecke weiter.', a: 'Gehörknöchelchen', ga: 'pl', g: 'ohrteil' },
     { t: 'ohr', q: 'Sie ist mit Flüssigkeit gefüllt. Hier werden die Schwingungen in Nervenimpulse umgewandelt.', a: 'Hörschnecke', ga: 'die', g: 'ohrteil' },
     { t: 'ohr', q: 'Sie sitzen auf den Sinneszellen. Wenn sie sich bewegen, entstehen Nervenimpulse.', a: 'Härchen', ga: 'pl', g: 'ohrteil' },
-    { t: 'ohr', q: 'Er leitet die Nervenimpulse ins Gehirn.', a: 'Hörnerv', ga: 'der', g: 'ohrteil' },
+    { t: 'ohr', q: 'Er leitet die Nervenimpulse vom Ohr zum Gehirn.', a: 'Hörnerv', ga: 'der', g: 'ohrteil', d: ['Sehnerv', 'Geruchsnerv', 'Gehörgang'] },
     { t: 'ohr', q: 'Damit stellst du fest, ob du dich bewegst, liegst oder stehst. Mit dem Hören hat es nichts zu tun.', a: 'Gleichgewichtsorgan', ga: 'das', frei: 1, g: 'ohrteil' },
     { t: 'reiz', q: 'Was ist ein Reiz?', a: 'Etwas, das ein Sinnesorgan wahrnimmt, zum Beispiel Licht, Schall oder ein Geruch.', w: ['Eine Bewegung, mit der wir auf etwas antworten.', 'Ein Nerv, der zum Gehirn führt.', 'Ein Muskel, der sich zusammenzieht.'] },
     { t: 'reiz', q: 'Wo werden Reize in Nervenimpulse umgewandelt?', a: 'in den Sinneszellen der Sinnesorgane', w: ['im Gehirn', 'in den Muskeln', 'im Rückenmark'] },
@@ -873,20 +873,20 @@ window.SETS = [
     { t: 'ohr', q: 'Wie hoch ist ungefähr der Schallpegel? «tropfender Wasserhahn (1 m)»', a: '20 dB', w: ['140 dB', '130 dB', '110 dB', '100 dB', '90 dB'] },
     { t: 'ohr', q: 'Wie hoch ist ungefähr der Schallpegel? «Summen einer Mücke (direkt am Ohr)»', a: '10 dB', w: ['140 dB', '130 dB', '110 dB', '100 dB', '90 dB'] },
     { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'zentrales Nervensystem', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'das' },
-    { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Gehirn', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'das' },
-    { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Rückenmark', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'das' },
+    { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Gehirn', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'das', d: ['Rückenmark', 'Wirbelsäule', 'peripheres Nervensystem'] },
+    { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Rückenmark', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'das', d: ['Gehirn', 'Wirbelsäule', 'Wirbel'] },
     { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Wirbelsäule', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'die' },
     { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'peripheres Nervensystem', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'das' },
-    { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Bewegungsnerven', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'pl' },
-    { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Empfindungsnerven', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'pl' },
+    { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Bewegungsnerven', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'pl', d: ['Empfindungsnerven', 'Rückenmark', 'Wirbel'] },
+    { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Empfindungsnerven', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'pl', d: ['Bewegungsnerven', 'Rückenmark', 'Wirbel'] },
     { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Wirbel', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'der' },
     { t: 'nerv', q: 'Wo ist «zentrales Nervensystem»? Tippe auf den richtigen Punkt.', a: 'zentrales Nervensystem', g: 'b-k3-nerven', img: 'k3-nerven', loc: true },
     { t: 'nerv', q: 'Wo ist «Gehirn»? Tippe auf den richtigen Punkt.', a: 'Gehirn', g: 'b-k3-nerven', img: 'k3-nerven', loc: true },
     { t: 'nerv', q: 'Wo ist «Rückenmark»? Tippe auf den richtigen Punkt.', a: 'Rückenmark', g: 'b-k3-nerven', img: 'k3-nerven', loc: true },
     { t: 'nerv', q: 'Wo ist «Wirbelsäule»? Tippe auf den richtigen Punkt.', a: 'Wirbelsäule', g: 'b-k3-nerven', img: 'k3-nerven', loc: true },
     { t: 'nerv', q: 'Wo ist «peripheres Nervensystem»? Tippe auf den richtigen Punkt.', a: 'peripheres Nervensystem', g: 'b-k3-nerven', img: 'k3-nerven', loc: true },
-    { t: 'nerv', q: 'Wo ist «Bewegungsnerven»? Tippe auf den richtigen Punkt.', a: 'Bewegungsnerven', g: 'b-k3-nerven', img: 'k3-nerven', loc: true },
-    { t: 'nerv', q: 'Wo ist «Empfindungsnerven»? Tippe auf den richtigen Punkt.', a: 'Empfindungsnerven', g: 'b-k3-nerven', img: 'k3-nerven', loc: true },
+    { t: 'nerv', q: 'Wo sind «Bewegungsnerven»? Tippe auf den richtigen Punkt.', a: 'Bewegungsnerven', g: 'b-k3-nerven', img: 'k3-nerven', loc: true },
+    { t: 'nerv', q: 'Wo sind «Empfindungsnerven»? Tippe auf den richtigen Punkt.', a: 'Empfindungsnerven', g: 'b-k3-nerven', img: 'k3-nerven', loc: true },
     { t: 'nerv', q: 'Wo ist «Wirbel»? Tippe auf den richtigen Punkt.', a: 'Wirbel', g: 'b-k3-nerven', img: 'k3-nerven', loc: true },
     { t: 'auge', q: 'Welcher Teil des Auges ist markiert?', a: 'Hornhaut', g: 'b-k3-auge', img: 'k3-auge', ga: 'die' },
     { t: 'auge', q: 'Welcher Teil des Auges ist markiert?', a: 'Pupille', g: 'b-k3-auge', img: 'k3-auge', ga: 'die' },
@@ -906,27 +906,27 @@ window.SETS = [
     { t: 'auge', q: 'Was ist bei der Akkommodation markiert?', a: 'stark gebrochene Lichtstrahlen', g: 'b-k3-akkom', img: 'k3-akkom', ga: 'pl' },
     { t: 'auge', q: 'Wo ist «Ringmuskel entspannt»? Tippe auf den richtigen Punkt.', a: 'Ringmuskel entspannt', g: 'b-k3-akkom', img: 'k3-akkom', loc: true },
     { t: 'auge', q: 'Wo ist «schwach gewölbte Linse»? Tippe auf den richtigen Punkt.', a: 'schwach gewölbte Linse', g: 'b-k3-akkom', img: 'k3-akkom', loc: true },
-    { t: 'auge', q: 'Wo ist «schwach gebrochene Lichtstrahlen»? Tippe auf den richtigen Punkt.', a: 'schwach gebrochene Lichtstrahlen', g: 'b-k3-akkom', img: 'k3-akkom', loc: true },
+    { t: 'auge', q: 'Wo sind «schwach gebrochene Lichtstrahlen»? Tippe auf den richtigen Punkt.', a: 'schwach gebrochene Lichtstrahlen', g: 'b-k3-akkom', img: 'k3-akkom', loc: true },
     { t: 'auge', q: 'Wo ist «Ringmuskel angespannt»? Tippe auf den richtigen Punkt.', a: 'Ringmuskel angespannt', g: 'b-k3-akkom', img: 'k3-akkom', loc: true },
     { t: 'auge', q: 'Wo ist «stark gewölbte Linse»? Tippe auf den richtigen Punkt.', a: 'stark gewölbte Linse', g: 'b-k3-akkom', img: 'k3-akkom', loc: true },
-    { t: 'auge', q: 'Wo ist «stark gebrochene Lichtstrahlen»? Tippe auf den richtigen Punkt.', a: 'stark gebrochene Lichtstrahlen', g: 'b-k3-akkom', img: 'k3-akkom', loc: true },
+    { t: 'auge', q: 'Wo sind «stark gebrochene Lichtstrahlen»? Tippe auf den richtigen Punkt.', a: 'stark gebrochene Lichtstrahlen', g: 'b-k3-akkom', img: 'k3-akkom', loc: true },
     { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'Lichtstrahlen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'pl' },
     { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'Nervenzellen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'pl' },
     { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'Lichtsinneszellen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'pl' },
-    { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'Stäbchen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'pl' },
-    { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'Zapfen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'pl' },
+    { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'Stäbchen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'pl', d: ['Zapfen', 'Nervenzellen', 'Nervenfasern'] },
+    { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'Zapfen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'pl', d: ['Stäbchen', 'Nervenzellen', 'Nervenfasern'] },
     { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'gelber Fleck', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'der' },
     { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'blinder Fleck', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'der' },
     { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'Nervenfasern', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'pl' },
     { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'Sehnerv', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'der' },
-    { t: 'sehen', q: 'Wo ist «Lichtstrahlen»? Tippe auf den richtigen Punkt.', a: 'Lichtstrahlen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
-    { t: 'sehen', q: 'Wo ist «Nervenzellen»? Tippe auf den richtigen Punkt.', a: 'Nervenzellen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
-    { t: 'sehen', q: 'Wo ist «Lichtsinneszellen»? Tippe auf den richtigen Punkt.', a: 'Lichtsinneszellen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
-    { t: 'sehen', q: 'Wo ist «Stäbchen»? Tippe auf den richtigen Punkt.', a: 'Stäbchen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
-    { t: 'sehen', q: 'Wo ist «Zapfen»? Tippe auf den richtigen Punkt.', a: 'Zapfen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
+    { t: 'sehen', q: 'Wo sind «Lichtstrahlen»? Tippe auf den richtigen Punkt.', a: 'Lichtstrahlen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
+    { t: 'sehen', q: 'Wo sind «Nervenzellen»? Tippe auf den richtigen Punkt.', a: 'Nervenzellen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
+    { t: 'sehen', q: 'Wo sind «Lichtsinneszellen»? Tippe auf den richtigen Punkt.', a: 'Lichtsinneszellen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
+    { t: 'sehen', q: 'Wo sind «Stäbchen»? Tippe auf den richtigen Punkt.', a: 'Stäbchen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
+    { t: 'sehen', q: 'Wo sind «Zapfen»? Tippe auf den richtigen Punkt.', a: 'Zapfen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
     { t: 'sehen', q: 'Wo ist «gelber Fleck»? Tippe auf den richtigen Punkt.', a: 'gelber Fleck', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
     { t: 'sehen', q: 'Wo ist «blinder Fleck»? Tippe auf den richtigen Punkt.', a: 'blinder Fleck', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
-    { t: 'sehen', q: 'Wo ist «Nervenfasern»? Tippe auf den richtigen Punkt.', a: 'Nervenfasern', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
+    { t: 'sehen', q: 'Wo sind «Nervenfasern»? Tippe auf den richtigen Punkt.', a: 'Nervenfasern', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
     { t: 'sehen', q: 'Wo ist «Sehnerv»? Tippe auf den richtigen Punkt.', a: 'Sehnerv', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
     { t: 'ohr', q: 'Welcher Teil des Ohrs ist markiert?', a: 'Ohrmuschel', g: 'b-k3-ohr', img: 'k3-ohr', ga: 'die' },
     { t: 'ohr', q: 'Welcher Teil des Ohrs ist markiert?', a: 'Gehörgang', g: 'b-k3-ohr', img: 'k3-ohr', ga: 'der' },
@@ -941,7 +941,7 @@ window.SETS = [
     { t: 'ohr', q: 'Wo ist «Gleichgewichtsorgan»? Tippe auf den richtigen Punkt.', a: 'Gleichgewichtsorgan', g: 'b-k3-ohr', img: 'k3-ohr', loc: true },
     { t: 'ohr', q: 'Wo ist «Hörnerv»? Tippe auf den richtigen Punkt.', a: 'Hörnerv', g: 'b-k3-ohr', img: 'k3-ohr', loc: true },
     { t: 'ohr', q: 'Wo ist «Hörschnecke»? Tippe auf den richtigen Punkt.', a: 'Hörschnecke', g: 'b-k3-ohr', img: 'k3-ohr', loc: true },
-    { t: 'ohr', q: 'Wo ist «Gehörknöchelchen»? Tippe auf den richtigen Punkt.', a: 'Gehörknöchelchen', g: 'b-k3-ohr', img: 'k3-ohr', loc: true },
+    { t: 'ohr', q: 'Wo sind «Gehörknöchelchen»? Tippe auf den richtigen Punkt.', a: 'Gehörknöchelchen', g: 'b-k3-ohr', img: 'k3-ohr', loc: true },
     { t: 'ohr', q: 'Was ist bei der Hörschnecke markiert?', a: 'Gleichgewichtsorgan', g: 'b-k3-schnecke', img: 'k3-schnecke', ga: 'das' },
     { t: 'ohr', q: 'Was ist bei der Hörschnecke markiert?', a: 'Hörschnecke', g: 'b-k3-schnecke', img: 'k3-schnecke', ga: 'die' },
     { t: 'ohr', q: 'Was ist bei der Hörschnecke markiert?', a: 'Gehörknöchelchen', g: 'b-k3-schnecke', img: 'k3-schnecke', ga: 'pl' },
@@ -949,16 +949,16 @@ window.SETS = [
     { t: 'ohr', q: 'Was ist bei der Hörschnecke markiert?', a: 'Membran mit Sinneszellen', g: 'b-k3-schnecke', img: 'k3-schnecke', ga: 'die' },
     { t: 'ohr', q: 'Wo ist «Gleichgewichtsorgan»? Tippe auf den richtigen Punkt.', a: 'Gleichgewichtsorgan', g: 'b-k3-schnecke', img: 'k3-schnecke', loc: true },
     { t: 'ohr', q: 'Wo ist «Hörschnecke»? Tippe auf den richtigen Punkt.', a: 'Hörschnecke', g: 'b-k3-schnecke', img: 'k3-schnecke', loc: true },
-    { t: 'ohr', q: 'Wo ist «Gehörknöchelchen»? Tippe auf den richtigen Punkt.', a: 'Gehörknöchelchen', g: 'b-k3-schnecke', img: 'k3-schnecke', loc: true },
-    { t: 'ohr', q: 'Wo ist «Härchen»? Tippe auf den richtigen Punkt.', a: 'Härchen', g: 'b-k3-schnecke', img: 'k3-schnecke', loc: true },
+    { t: 'ohr', q: 'Wo sind «Gehörknöchelchen»? Tippe auf den richtigen Punkt.', a: 'Gehörknöchelchen', g: 'b-k3-schnecke', img: 'k3-schnecke', loc: true },
+    { t: 'ohr', q: 'Wo sind «Härchen»? Tippe auf den richtigen Punkt.', a: 'Härchen', g: 'b-k3-schnecke', img: 'k3-schnecke', loc: true },
     { t: 'ohr', q: 'Wo ist «Membran mit Sinneszellen»? Tippe auf den richtigen Punkt.', a: 'Membran mit Sinneszellen', g: 'b-k3-schnecke', img: 'k3-schnecke', loc: true },
     { t: 'nase', q: 'Was ist beim Geruchssinn markiert?', a: 'Geruchssinneszellen', g: 'b-k3-geruch', img: 'k3-geruch', ga: 'pl' },
     { t: 'nase', q: 'Was ist beim Geruchssinn markiert?', a: 'Gerüche von aussen', g: 'b-k3-geruch', img: 'k3-geruch', ga: 'pl' },
     { t: 'nase', q: 'Was ist beim Geruchssinn markiert?', a: 'Gerüche vom Mund', g: 'b-k3-geruch', img: 'k3-geruch', ga: 'pl' },
     { t: 'nase', q: 'Was ist beim Geruchssinn markiert?', a: 'Rachen', g: 'b-k3-geruch', img: 'k3-geruch', ga: 'der' },
-    { t: 'nase', q: 'Wo ist «Geruchssinneszellen»? Tippe auf den richtigen Punkt.', a: 'Geruchssinneszellen', g: 'b-k3-geruch', img: 'k3-geruch', loc: true },
-    { t: 'nase', q: 'Wo ist «Gerüche von aussen»? Tippe auf den richtigen Punkt.', a: 'Gerüche von aussen', g: 'b-k3-geruch', img: 'k3-geruch', loc: true },
-    { t: 'nase', q: 'Wo ist «Gerüche vom Mund»? Tippe auf den richtigen Punkt.', a: 'Gerüche vom Mund', g: 'b-k3-geruch', img: 'k3-geruch', loc: true },
+    { t: 'nase', q: 'Wo sind «Geruchssinneszellen»? Tippe auf den richtigen Punkt.', a: 'Geruchssinneszellen', g: 'b-k3-geruch', img: 'k3-geruch', loc: true },
+    { t: 'nase', q: 'Wo sind «Gerüche von aussen»? Tippe auf den richtigen Punkt.', a: 'Gerüche von aussen', g: 'b-k3-geruch', img: 'k3-geruch', loc: true },
+    { t: 'nase', q: 'Wo sind «Gerüche vom Mund»? Tippe auf den richtigen Punkt.', a: 'Gerüche vom Mund', g: 'b-k3-geruch', img: 'k3-geruch', loc: true },
     { t: 'nase', q: 'Wo ist «Rachen»? Tippe auf den richtigen Punkt.', a: 'Rachen', g: 'b-k3-geruch', img: 'k3-geruch', loc: true },
     ]
   },
@@ -1492,7 +1492,7 @@ window.SETS = [
     { t: 'trenn', q: 'Was ist bei der Chromatografie markiert?', a: 'Farben aus Filzstiften', g: 'b-k6-chrom', img: 'k6-chrom', ga: 'pl' },
     { t: 'trenn', q: 'Was ist bei der Chromatografie markiert?', a: 'Lösungsmittel', g: 'b-k6-chrom', img: 'k6-chrom', ga: 'das' },
     { t: 'trenn', q: 'Wo ist «Trägermaterial»? Tippe auf den richtigen Punkt.', a: 'Trägermaterial', g: 'b-k6-chrom', img: 'k6-chrom', loc: true },
-    { t: 'trenn', q: 'Wo ist «Farben aus Filzstiften»? Tippe auf den richtigen Punkt.', a: 'Farben aus Filzstiften', g: 'b-k6-chrom', img: 'k6-chrom', loc: true },
+    { t: 'trenn', q: 'Wo sind «Farben aus Filzstiften»? Tippe auf den richtigen Punkt.', a: 'Farben aus Filzstiften', g: 'b-k6-chrom', img: 'k6-chrom', loc: true },
     { t: 'trenn', q: 'Wo ist «Lösungsmittel»? Tippe auf den richtigen Punkt.', a: 'Lösungsmittel', g: 'b-k6-chrom', img: 'k6-chrom', loc: true },
     { t: 'trenn', q: 'Welches Trennverfahren ist gemeint? Es trennt flüssige Stoffe von festen Stoffen mit einem Filter.', a: 'Filtrieren', w: ['Extrahieren', 'Destillieren', 'Adsorbieren', 'Chromatografieren'] },
     { t: 'trenn', q: 'Welche Trenneigenschaft wird beim Filtrieren ausgenutzt?', a: 'Partikelgrösse', w: ['Löslichkeit', 'Siedetemperatur', 'Haftfähigkeit', 'Dichte'] },
@@ -1631,6 +1631,14 @@ window.playCards = function (S) {
   });
   return out.concat(extra);
 };
+// Begriff und genauere Form desselben Begriffs («Linse» / «stark gewölbte Linse»): Beide wären richtig,
+// darum nie zusammen in einer Runde (Memory, Domino, Team-Rennen) und nie als falsche Antwort.
+const wordsOf = x => String(x).toLowerCase().split(/[^a-zäöüß0-9]+/).filter(Boolean);
+window.clash = function (x, y) {
+  x = wordsOf(x); y = wordsOf(y); const [k, l] = x.length < y.length ? [x, y] : [y, x];
+  return k.length > 0 && k.length < l.length && k.every(w => l.includes(w));
+};
+window.noClash = function (list, text) { const out = []; list.forEach(i => { if (!out.some(j => window.clash(text(i), text(j)))) out.push(i); }); return out; };
 // Falsche Antworten für die Karte id (Kartennummern, höchstens n, alle mit verschiedenem Text).
 // Auswahlfragen (w): nur die eigenen, zuerst die mit derselben Form wie die Lösung.
 // Begriffe: zuerst eigene (d), dann gleiche Gruppe, gleiches Thema, Rest – mit ga und ohne frei nur Antworten derselben Form.
@@ -1652,7 +1660,7 @@ window.wrongIds = function (CARDS, id, n = 3) {
   const nrm = x => String(x).toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u');
   const twin = (x, y) => { x = nrm(x); y = nrm(y); const [k, l] = x.length <= y.length ? [x, y] : [y, x]; return k.length >= 4 && l.startsWith(k) && l.length - k.length <= 2; };
   const seen = new Set([c.a]);
-  return order.filter(i => !seen.has(CARDS[i].a) && (c.w || !twin(CARDS[i].a, c.a)) && seen.add(CARDS[i].a)).slice(0, n);
+  return order.filter(i => !seen.has(CARDS[i].a) && (c.w || (!twin(CARDS[i].a, c.a) && !window.clash(CARDS[i].a, c.a))) && seen.add(CARDS[i].a)).slice(0, n);
 };
 window.SETS_ORIG = JSON.parse(JSON.stringify(window.SETS)); // Originalfassung (für den Editor)
 
@@ -1692,7 +1700,7 @@ window.fragenPicker = function (opts) {
 .fp{margin-bottom:12px}.fp-cls{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;background:#f1f3f5;border-radius:12px;margin-bottom:10px}
 .fp-cls button{border:0;border-radius:9px;padding:8px 6px;background:transparent;font:700 15px "Segoe UI",system-ui,sans-serif;color:#343a40;cursor:pointer}.fp-cls button.on{background:var(--acc,#0b7285);color:#fff}
 @media (max-width:480px){.fp-cls button{font-size:13px;padding:8px 2px;white-space:nowrap}}
-.fp-sub{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.fp-sub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
 .fp-sub button{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid #dee2e6;border-radius:12px;padding:10px 12px;background:#fff;font:inherit;cursor:pointer}
 .fp-sub button .ic{font-size:26px}.fp-sub button b{display:block;font-size:16px}.fp-sub button small{color:#868e96}.fp-sub button.on{border-color:var(--acc,#0b7285);background:var(--acc2,#e3f2f4)}
 .fp select{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid #ced4da;border-radius:10px;background:#fff}`; document.head.appendChild(st); }

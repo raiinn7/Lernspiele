@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Verbindungstest – Lernspiele</title>
+<title>Verbindungstest – Lernarena</title>
 <style>:root{--bg:#fbf3ee;--card:#fff;--ink:#2a211d;--muted:#6e625c;--line:#e8dcd3;--acc:#c2410c;--ok:#2f9e44;--bad:#e03131;--warn:#e8890c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
 main{max-width:760px;margin:0 auto;padding:28px 16px 48px}h1{font-size:28px;margin:0 0 4px}h2{font-size:20px;margin:28px 0 8px}
@@ -18,7 +18,7 @@ textarea{width:100%;height:150px;font:13px/1.4 Consolas,monospace;border:1px sol
 </style><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body><main>
-<a href="index.html">← Lernspiele</a>
+<a href="index.html">← Lernarena</a>
 <h1>🔧 Verbindungstest</h1>
 <p class="sub">Öffne diese Seite auf dem Gerät, das bei Quiz Live nicht verbinden kann (z. B. auf einem Schüler-Laptop). Der Test läuft von selbst und dauert etwa 15 Sekunden.</p>
 <div id="steps"></div>
@@ -47,7 +47,7 @@ Gib dann auf dem Schüler-Laptop den Code ein.</p>
 const $ = id => document.getElementById(id);
 const R = {}; // Ergebnisse
 const LOG = [];
-function log(t) { LOG.push(t); $('log').value = 'Verbindungstest Lernspiele · ' + new Date().toLocaleString('de-CH') + '\n' + LOG.join('\n'); }
+function log(t) { LOG.push(t); $('log').value = 'Verbindungstest Lernarena · ' + new Date().toLocaleString('de-CH') + '\n' + LOG.join('\n'); }
 function step(id, title) {
   const el = document.createElement('div'); el.className = 'card step';
   el.innerHTML = '<span class="ic">⏳</span><div><b></b><span class="d">läuft …</span></div>';
@@ -126,7 +126,7 @@ function verdict() {
   if (R.ws === true && R.redis) t = 'Die Spielverbindung über deine Seite klappt. Quiz Live sollte auf diesem Gerät funktionieren. Die Schritte zur Reserve-Verbindung (PeerJS) sind dann egal.';
   else if (R.ws === true) { cls = 'warn'; t = 'Die Spielverbindung klappt, aber Redis ist noch nicht eingerichtet. Mit vielen Geräten können sich dann nicht alle finden. Richte die Redis-Datenbank in Vercel ein (Anleitung).'; }
   else if (R.ws === false) { cls = 'bad'; t = 'Deine Seite ist erreichbar, aber die WebSocket-Verbindung zu ihr wird blockiert. Bitte die ICT der Schule, WebSocket-Verbindungen (wss://) zu ' + location.host + ' zu erlauben.'; }
-  else if (!R.lib) { cls = 'bad'; t = 'Die Verbindungs-Bibliothek wird auf diesem Gerät blockiert. Bitte die ICT der Schule, die Lernspiele-Seite freizugeben.'; }
+  else if (!R.lib) { cls = 'bad'; t = 'Die Verbindungs-Bibliothek wird auf diesem Gerät blockiert. Bitte die ICT der Schule, die Lernarena-Seite freizugeben.'; }
   else if (!R.rtc) { cls = 'bad'; t = 'WebRTC ist in diesem Browser abgeschaltet. Quiz Live braucht WebRTC. Die ICT der Schule muss das in den Edge-Richtlinien erlauben.'; }
   else if (!R.srv) { cls = 'bad'; t = 'Der Verbindungsserver 0.peerjs.com ist von diesem Gerät aus nicht erreichbar. Das passt zum Fehlerbild «bleibt bei Verbinde hängen». Bitte die ICT der Schule, *.peerjs.com (WebSocket über Port 443) im Webfilter freizugeben.'; }
   else if (!(ice.host || ice.srflx || ice.relay)) { cls = 'bad'; t = 'WebRTC findet auf diesem Gerät keinen Netzwerkweg. Wahrscheinlich ist WebRTC per Edge-Richtlinie (z. B. WebRtcIPHandling) oder Firewall eingeschränkt. Das muss die ICT der Schule freigeben.'; }

@@ -62,9 +62,9 @@ class WsPeer {
   _raw(to, d) { const s = JSON.stringify({ to, d }); if (this.ws && this.ws.readyState === 1) this.ws.send(s); else if (this.q.length < 300) this.q.push(s); }
   _in({ from, d, bye }) {
     let c = this.conns.get(from);
-    if (bye) { if (c && !c.closed) { clearTimeout(c._bye); c._bye = setTimeout(() => c._end(), 12000); } return; } // kurz warten: vielleicht nur Neuverbindung
+    if (bye) { if (c && !c.closed) { c.away = Date.now(); clearTimeout(c._bye); c._bye = setTimeout(() => c._end(), 12000); } return; } // kurz warten: vielleicht nur Neuverbindung
     if (!d || typeof d !== 'object') return;
-    if (c) clearTimeout(c._bye);
+    if (c) { c.away = 0; clearTimeout(c._bye); }
     if (d.c === 'hi') {
       if (!c) { c = new WsConn(this, from, false); this.conns.set(from, c); this.emit('connection', c); }
       this._raw(from, { c: 'ack' });
@@ -93,15 +93,35 @@ function replyWatch(rejoin, ms) {
 /* Lesesperre: Bei jeder neuen Frage sind die Antworten zuerst 4 s ausgegraut (gegen blindes Drücken).
    key = Kennung der Frage; wird dieselbe Frage neu gezeichnet, läuft die Sperre einfach weiter. */
 const READ_MS = 4000, RL = { key: null, until: 0 };
-(function () { try { const st = document.createElement('style'); st.textContent = '.rlock{opacity:.45!important;cursor:not-allowed!important}.rlbar{height:8px;background:#e9eef1;border-radius:4px;overflow:hidden;margin:0 0 10px}.rlbar i{display:block;height:100%;background:#74c0fc;animation:rlfill linear forwards}@keyframes rlfill{from{width:0}to{width:100%}}'; document.head.appendChild(st); } catch (e) { } })();
+(function () { try { const st = document.createElement('style'); st.textContent = '.rlock{opacity:.45!important;cursor:not-allowed!important}.rlbar{height:8px;background:#e9eef1;border-radius:4px;overflow:hidden;margin:0 0 10px}.rlbar i{display:block;height:100%;background:#74c0fc;animation:rlfill linear forwards}@keyframes rlfill{from{width:0}to{width:100%}}.rlin{grid-column:1/-1;margin:0}'; document.head.appendChild(st); } catch (e) { } })();
 function readLock(els, key, barBefore) {
   if (key !== RL.key) { RL.key = key; RL.until = Date.now() + READ_MS; }
   const left = RL.until - Date.now(); els = [...els].filter(Boolean);
   if (left <= 50 || !els.length) return;
   els.forEach(b => { if (!b.disabled) { b.disabled = true; b.classList.add('rlock'); } });
   let bar = null;
-  if (barBefore && barBefore.parentNode) { bar = document.createElement('div'); bar.className = 'rlbar'; bar.innerHTML = `<i style="animation-duration:${left}ms"></i>`; barBefore.parentNode.insertBefore(bar, barBefore); }
-  setTimeout(() => { els.forEach(b => { if (b.classList.contains('rlock')) { b.classList.remove('rlock'); b.disabled = false; } }); if (bar) bar.remove(); }, left);
+  if (barBefore && barBefore.parentNode) { bar = document.createElement('div'); bar.className = 'rlbar'; bar.innerHTML = `<i style="animation-duration:${left}ms"></i>`;
+    // Bildfragen (Raster .split: Bild links, Antworten rechts): Balken zu den Antworten, sonst rutschen diese unter das Bild
+    if (barBefore.parentNode.classList.contains('split')) { bar.classList.add('rlin'); barBefore.prepend(bar); } else barBefore.parentNode.insertBefore(bar, barBefore); }
+  setTimeout(() => { els.forEach(b => { if (b.classList.contains('rlock')) { b.classList.remove('rlock'); b.disabled = false; } }); if (bar) bar.style.visibility = 'hidden'; }, left); // Platz behalten: Die Antworten sollen beim Freigeben nicht verrutschen
+}
+/* Personen: Jeder Tab der SuS hat eine Kennung (pid), die beim Seitenwechsel (Warteraum → Quiz → Tauziehen …) gleich bleibt.
+   So sind zwei Kinder mit gleichem Vornamen zwei Personen, und dieselbe Person zählt nach dem Seitenwechsel nicht doppelt. */
+let PID = '';
+function persId() {
+  if (!PID) {
+    try { PID = sessionStorage.getItem('ls-pid') || ''; } catch (e) { }
+    if (!PID) PID = 'p' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+    try { sessionStorage.setItem('ls-pid', PID); } catch (e) { }
+  }
+  return PID;
+}
+const baseName = n => String(n || '').replace(/ \d+$/, '').toLowerCase(); // «Lena 2» → «lena»
+const blockedName = (old, n) => [String(old || '').toLowerCase(), baseName(old)].includes(String(n || '').toLowerCase()); // entfernter Name (mit oder ohne Nummer)
+function uniqueIn(taken, n) { // freier Name: «Lena», «Lena 2», «Lena 3» … (höchstens 16 Zeichen); taken = Set mit klein geschriebenen Namen
+  if (!taken.has(n.toLowerCase())) return n;
+  const b = n.replace(/ \d+$/, '');
+  for (let i = 2; ; i++) { const s = ' ' + i, x = b.slice(0, 16 - s.length).trimEnd() + s; if (!taken.has(x.toLowerCase())) return x; }
 }
 function makePeer(id) { return NET.kind === 'ws' ? new WsPeer(id) : new Peer(id, peerOpts()); }
 const netReady = () => !!EMBED || NET.kind === 'ws' || typeof Peer !== 'undefined';
@@ -139,7 +159,7 @@ class BridgePeer {
 if (EMBED) {
   const _mk = makePeer;
   makePeer = id => (id && id.startsWith('lernspiele-quiz-') ? new BridgePeer(id) : _mk(id));
-  // «← Alle Lernspiele» führt zurück zur Übersicht der Spielleitung (Lobby bleibt offen)
+  // «← Lernarena» führt zurück zur Übersicht der Spielleitung (Lobby bleibt offen)
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
     const u = new URL(a.href, location.href);

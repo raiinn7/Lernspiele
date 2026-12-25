@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lobby – Lernspiele</title>
+<title>Lobby – Lernarena</title>
 <style>
 :root{--bg:#fbf3ee;--ink:#2a211d;--muted:#6e625c;--line:#e8dcd3;--acc:#c2410c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,sans-serif}
@@ -34,7 +34,7 @@ try { S.cid = sessionStorage.getItem('lobby-cid-' + S.code) || ('l' + Math.rando
 function view(emo, title, sub, dots) {
   app.innerHTML = '';
   const top = document.createElement('div'); top.className = 'top';
-  const a = document.createElement('a'); a.href = '/'; a.textContent = '← Lernspiele'; const n = document.createElement('span'); n.textContent = S.name;
+  const a = document.createElement('a'); a.href = '/'; a.textContent = '← Lernarena'; const n = document.createElement('span'); n.textContent = S.name;
   top.append(a, n);
   const sp = document.createElement('div'); sp.className = 'splash';
   sp.innerHTML = '<div class="emo"></div><h1></h1><p class="muted"></p>' + (dots ? '<div class="dots"><span></span><span></span><span></span></div>' : '');
@@ -52,7 +52,7 @@ function connect() {
 }
 function open() {
   const c = S.peer.connect(PREFIX + S.code, { reliable: true }); S.conn = c;
-  c.on('open', () => c.send({ t: 'join', app: 'lobby', cid: S.cid, name: S.name }));
+  c.on('open', () => c.send({ t: 'join', app: 'lobby', cid: S.cid, pid: persId(), name: S.name }));
   c.on('data', d => { if (c === S.conn) data(d); });
   c.on('close', () => { if (c === S.conn) retry(); });
 }
@@ -71,7 +71,7 @@ function data(d) {
 function kicked() {
   S.gone = true; S.joined = false; clearTimeout(S.retry); S.retry = null;
   const c = S.conn; S.conn = null; try { c && c.close(); } catch (e) { }
-  const old = (S.name || '').toLowerCase();
+  const old = S.name;
   view('✏️', 'Bitte gib deinen richtigen Namen ein', 'Die Lehrperson hat dich aus der Lobby genommen – wahrscheinlich wegen des Namens. Du kannst sofort wieder beitreten.');
   const sp = app.querySelector('.splash');
   const inp = document.createElement('input'); inp.className = 'inp'; inp.maxLength = 16; inp.placeholder = 'Dein richtiger Name'; inp.autocomplete = 'off';
@@ -80,7 +80,7 @@ function kicked() {
   const go = () => {
     const n = inp.value.replace(/\s+/g, ' ').trim().slice(0, 16);
     if (!n) { err.textContent = 'Bitte gib deinen Namen ein.'; return inp.focus(); }
-    if (n.toLowerCase() === old) { err.textContent = 'Bitte nimm einen anderen Namen.'; return inp.focus(); }
+    if (blockedName(old, n)) { err.textContent = 'Bitte nimm einen anderen Namen.'; return inp.focus(); }
     S.name = n; S.gone = false;
     try { const u = new URL(location.href); u.searchParams.set('name', n); history.replaceState(null, '', u); } catch (e) { }
     connect();

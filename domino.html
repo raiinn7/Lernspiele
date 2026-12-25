@@ -75,10 +75,11 @@ button.tile:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 0 #
 <body>
 <div class="wrap" id="app"></div>
 <script src="sets.js"></script>
+<script src="net.js"></script><!-- nur für «← Lernarena» bei offener Lobby (Spiel im Rahmen der Spielleitung) -->
 <script>
 'use strict';
 {
-const VERSION = 'V1';
+const VERSION = 'V2';
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname); // Klassenmodus nur auf der Lehrpersonen-Seite
 const app = document.getElementById('app');
 function h(tag, props, ...kids) {
@@ -108,6 +109,7 @@ function ids() { const seen = new Set(); return O.set.cards.map((c, i) => i).fil
 const bestKey = () => 'domino-best-' + O.set.id + ':' + [...O.topics].sort().join(',') + ':' + O.n;
 
 function setup() {
+  G = null; // laufendes Spiel verlassen
   const n = ids().length;
   const setSel = h('select', { class: 'sel' }, window.SETS.map(x => h('option', { value: x.id, selected: x === O.set }, x.title)));
   setSel.addEventListener('change', () => { useSet(setSel.value); setup(); });
@@ -120,7 +122,7 @@ function setup() {
   const teamSel = h('select', { class: 'sel' }, [2, 3, 4, 5, 6].map(v => h('option', { value: v, selected: v === O.teams }, v + ' Teams')));
   teamSel.addEventListener('change', () => { O.teams = +teamSel.value; });
   const best = local(bestKey());
-  show(h('div', { class: 'top' }, h('a', { class: 'back', href: TEACHER ? '/lehrperson/' : '/' }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, 'Domino')),
+  show(h('div', { class: 'top' }, h('a', { class: 'back', href: TEACHER ? '/lehrperson/' : '/' }, '← Lernarena'), h('span', { class: 'ttl' }, 'Domino')),
     h('h1', null, '🁫 Domino'),
     h('p', { class: 'sub' }, 'Baue die Domino-Schlange: Lies die offene Frage und lege den Stein an, der links die passende Antwort hat. Auf seiner rechten Seite steht dann die nächste Frage – bis zum Ziel.'),
     h('div', { class: 'card' },
@@ -140,7 +142,7 @@ function setup() {
 /* ---------- Spiel ---------- */
 let G = null;
 function start() {
-  const pick = shuffle(ids()).slice(0, O.n), C = O.set.cards;
+  const pick = window.noClash(shuffle(ids()), i => O.set.cards[i].a).slice(0, O.n), C = O.set.cards;
   // Stein i: links Antwort von Frage i-1, rechts Frage i  (Stein 0 = START, letzter = ZIEL)
   const tiles = pick.map((id, i) => ({ k: i, a: i ? C[pick[i - 1]] : null, q: C[id] }));
   tiles.push({ k: pick.length, a: C[pick[pick.length - 1]], q: null });
@@ -166,6 +168,7 @@ function tileEl(t, onclick) {
     h('div', { class: 'hq' }, t.q ? qView(t.q) : h('b', { class: 'goal' }, '🏁 ZIEL')));
 }
 function place(t, el) {
+  if (G.busy) return; // nach einem Fehler im Klassenmodus kurz warten, bis das nächste Team dran ist
   const need = G.chain.length; // Stein mit dieser Nummer passt als nächstes
   if (t.k === need) {
     G.chain.push(t); G.pool = G.pool.filter(x => x !== t);
@@ -176,7 +179,7 @@ function place(t, el) {
   G.err++; if (G.teams) G.turn = (G.turn + 1) % G.teams.length;
   el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
   flash(false, 'Passt nicht: «' + t.a.a + '» ist nicht die Antwort.', 1500);
-  if (G.teams) setTimeout(render, 900); else render(false, true);
+  if (G.teams) { const g = G; g.busy = true; setTimeout(() => { if (G !== g) return; g.busy = false; render(); }, 900); } else render(false, true);
 }
 function render(placed, keep) {
   const big = !!G.teams, open = G.chain[G.chain.length - 1].q;

@@ -126,7 +126,8 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .pimg{position:relative;display:inline-block;line-height:0}.pimg img{max-height:min(380px,45vh);max-width:100%;border-radius:8px}
 .pmark{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#ffd43b;border:3px solid #c92a2a;box-shadow:0 0 0 4px rgba(255,212,59,.5);animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 10px rgba(255,212,59,.15)}}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media (max-width:600px){.opts button{overflow-wrap:anywhere;hyphens:auto;font-size:17px!important;padding:12px 8px!important}}
 .opts button{background:#fff;border:2px solid var(--line);border-radius:12px;padding:16px;font-size:21px;font-weight:700;min-height:70px}
 .opts button:hover:not(:disabled){border-color:var(--acc)}.opts button:disabled:not(.ok):not(.bad){opacity:.45;cursor:not-allowed}
 .readbar{height:8px;background:#e9eef1;border-radius:4px;overflow:hidden;margin:0 0 10px}.readbar i{display:block;height:100%;width:0;background:#74c0fc;animation:readfill 4s linear forwards}.readbar.done{visibility:hidden}@keyframes readfill{to{width:100%}}
@@ -145,7 +146,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V14';
+const VERSION = 'V15';
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrperson/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -883,7 +884,7 @@ function bagOf(list) { const c = {}; list.forEach(f => { c[f.n] = c[f.n] || { k:
 function soloSetup() {
   loadCfg(); const re = () => { local('angeln-cfg', CFG); soloSetup(); };
   const best = local('angeln-best');
-  show(h('div', { class: 'top' }, h('a', { class: 'back', href: HOME }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, 'Angelfieber')),
+  show(h('div', { class: 'top' }, h('a', { class: 'back', href: HOME }, '← Lernarena'), h('span', { class: 'ttl' }, 'Angelfieber')),
     h('h1', null, '🎣 Angelfieber'),
     h('p', { class: 'sub' }, 'Wirf die Angel aus und beantworte die Frage: Ist sie richtig, fängst du einen Fisch. Wie gross er ist, ist Glückssache! Wie viele Kilo schaffst du in der Zeit?'),
     questionCard(re), regionPick(re), lexikon(),
@@ -919,8 +920,7 @@ function players(side) { return [...H.players.values()].filter(p => p.online && 
 function cleanName(n) { return String(n || '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Gast'; }
 function uniqueName(n, cid) {
   const taken = new Set([...H.players.values()].filter(p => p.cid !== cid).map(p => p.name.toLowerCase()));
-  if (!taken.has(n.toLowerCase())) return n;
-  for (let i = 2; ; i++) if (!taken.has((n + ' ' + i).toLowerCase())) return n + ' ' + i;
+  return uniqueIn(taken, n);
 }
 const TM = () => CFG.teams || 0;
 function teamOf(p) { return TM() && p.team != null ? TEAMS[p.team] : null; }
@@ -937,7 +937,7 @@ function teamStats() {
 }
 function hostSetup() {
   diaryBtn(); loadCfg(); const re = () => { local('angeln-cfg', CFG); hostSetup(); };
-  show(h('div', { class: 'top' }, h('a', { class: 'back', href: HOME }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, 'Angelfieber')),
+  show(h('div', { class: 'top' }, h('a', { class: 'back', href: HOME }, '← Lernarena'), h('span', { class: 'ttl' }, 'Angelfieber')),
     h('h1', null, '🎣 Angelfieber'),
     h('p', { class: 'sub' }, 'Alle angeln gleichzeitig: Auswerfen, Frage beantworten, Fisch fangen. Wie schwer der Fisch ist, entscheidet das Glück. Wer am Schluss die meisten Kilo hat, gewinnt.'),
     questionCard(re, false),
@@ -967,7 +967,7 @@ function hostData(conn, d) {
   if (d.t === 'join') {
     if (d.app !== 'fish') { try { conn.send({ t: 'go', url: 'angeln.html?code=' + H.code + '&name=' + encodeURIComponent(cleanName(d.name)) }); } catch (e) { } return; }
     const cid = String(d.cid || '').slice(0, 40); if (!cid) return;
-    if (H.kicked.has(cid)) { if (cleanName(d.name).toLowerCase() === H.kicked.get(cid)) { try { conn.send({ t: 'kicked', why: 'name' }); } catch (e) { } return; } H.kicked.delete(cid); }
+    if (H.kicked.has(cid)) { if (blockedName(H.kicked.get(cid), cleanName(d.name))) { try { conn.send({ t: 'kicked', why: 'name' }); } catch (e) { } return; } H.kicked.delete(cid); }
     let p = H.players.get(cid);
     if (!p) { p = { cid, name: uniqueName(cleanName(d.name), cid), kg: 0, n: 0, list: [], deck: [], q: null }; H.players.set(cid, p); }
     if (TM() && p.team == null) p.team = smallestTeam();
@@ -1003,7 +1003,7 @@ function lobby() {
     const kick = p => h('button', { class: 'x', title: 'Entfernen (z. B. falscher Name) – kann sofort mit anderem Namen wieder beitreten', 'aria-label': p.name + ' entfernen', onclick: e => { e.stopPropagation(); kickPlayer(p); } }, '✕');
     show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { H.phase = 'setup'; H.render = null; hostSetup(); } }, '← Einstellungen'), h('span', { class: 'ttl' }, 'Angelfieber')),
       h('div', { class: 'row', style: 'justify-content:space-between;align-items:flex-end;margin-bottom:14px' },
-        h('div', null, h('div', { class: 'muted' }, 'SuS: Lernspiele-Seite → «Spiel beitreten» → Code:'), h('div', { class: 'code' }, H.code)),
+        h('div', null, h('div', { class: 'muted' }, 'SuS: Lernarena-Seite → «Spiel beitreten» → Code:'), h('div', { class: 'code' }, H.code)),
         h('button', { class: 'btn big', disabled: n < 1, onclick: startGame }, 'Start! (' + CFG.mins + ' Min.)')),
       h('div', { class: 'lake lobbylake', html: lakeSVG('idle') }),
       h('h2', { style: 'margin-top:14px' }, n + ' Fischer:innen am Steg'),
@@ -1021,7 +1021,7 @@ function lobby() {
 }
 // Entfernen (z. B. falscher Name): Die Person kann sofort mit einem anderen Namen wieder beitreten
 function kickPlayer(p) {
-  H.kicked.set(p.cid, p.name.replace(/ \d+$/, '').toLowerCase());
+  H.kicked.set(p.cid, p.name);
   send(p, { t: 'kicked' }); H.players.delete(p.cid); try { p.conn && p.conn.close(); } catch (e) { }
   H.render && H.render();
 }
@@ -1042,7 +1042,12 @@ function drawBoard() {
     else { const r = ranking(), top = r[0] ? r[0].kg || 1 : 1;
       rk.replaceChildren(...r.slice(0, 10).map((p, i) => h('div', { class: 'rk' }, h('span', { class: 'pl' }, ['🥇', '🥈', '🥉'][i] || i + 1), h('span', null, p.name, h('small', null, p.n + (p.n === 1 ? ' Fisch' : ' Fische'))), h('span', { class: 'v' }, fmtKg(p.kg)), h('div', { class: 'bar' }, h('i', { style: 'width:' + (100 * p.kg / top) + '%' }))))); }
   }
-  if (fd) fd.replaceChildren(...G.feed.map(f => h('div', { class: 'feeditem' + tcls(f.fish.rar), style: f.tc ? 'border-left:7px solid ' + f.tc : null }, h('span', { class: 'tier', style: 'width:30px;height:30px;font-size:17px;background:' + TIER_COL[f.fish.rar] }, TIERS[f.fish.rar]), svgEl(fishSVG(f.fish.k)), h('span', null, h('b', { style: f.tc ? 'color:' + f.tc : null }, f.name), ' fängt ' + (f.fish.acc || f.fish.n) + ' – ' + fmtKg(f.fish.kg) + (f.fish.rar >= 6 ? ' 🎉 ' + TIERS[f.fish.rar] + '-Tier!' : '')), f.fish.crown ? h('span', { title: CROWNS[f.fish.crown][0], html: crownSVG(f.fish.crown, 24) }) : null)));
+  // Neueste Fänge: nur neue Zeilen einfügen, die bisherigen bleiben stehen (sonst flackert die ganze Liste)
+  const feedRow = f => f.el || (f.el = h('div', { class: 'feeditem' + tcls(f.fish.rar), style: f.tc ? 'border-left:7px solid ' + f.tc : null }, h('span', { class: 'tier', style: 'width:30px;height:30px;font-size:17px;background:' + TIER_COL[f.fish.rar] }, TIERS[f.fish.rar]), svgEl(fishSVG(f.fish.k)), h('span', null, h('b', { style: f.tc ? 'color:' + f.tc : null }, f.name), ' fängt ' + (f.fish.acc || f.fish.n) + ' – ' + fmtKg(f.fish.kg) + (f.fish.rar >= 6 ? ' 🎉 ' + TIERS[f.fish.rar] + '-Tier!' : '')), f.fish.crown ? h('span', { title: CROWNS[f.fish.crown][0], html: crownSVG(f.fish.crown, 24) }) : null));
+  if (fd && G.feed.length) {
+    G.feed.forEach((f, i) => { const old = !!f.el, el = feedRow(f); if (fd.children[i] !== el) { if (old) el.style.animation = 'none'; fd.insertBefore(el, fd.children[i] || null); } });
+    while (fd.children.length > G.feed.length) fd.lastChild.remove();
+  }
   if (fd) { // Neueste Fänge: so viele, wie bis ganz unten Platz haben (mindestens bis zum Ende der Rangliste)
     const lim = Math.max(rk ? rk.getBoundingClientRect().bottom : 0, innerHeight - 12);
     [...fd.children].forEach((el, i) => { if (i >= 3 && el.getBoundingClientRect().bottom > lim + 1) el.remove(); });
@@ -1104,13 +1109,13 @@ function sKicked(why) {
   const go = () => {
     const n = cleanName(inp.value);
     if (!inp.value.trim()) { err.textContent = 'Bitte gib deinen Namen ein.'; return inp.focus(); }
-    if (n.toLowerCase() === S.name.replace(/ \d+$/, '').toLowerCase()) { err.textContent = 'Bitte nimm einen anderen Namen.'; return inp.focus(); }
+    if (blockedName(S.name, n)) { err.textContent = 'Bitte nimm einen anderen Namen.'; return inp.focus(); }
     S.name = n; if (S.U) S.U.name = n; S.gone = false;
     try { const u = new URL(location.href); u.searchParams.set('name', n); history.replaceState(null, '', u); } catch (e) { }
     sConnect();
   };
   inp.onkeydown = e => { if (e.key === 'Enter') go(); };
-  show(h('div', { class: 'top' }, h('a', { class: 'back', href: '/' }, '← Lernspiele'), h('span', { class: 'ttl' }, 'Angelfieber')),
+  show(h('div', { class: 'top' }, h('a', { class: 'back', href: '/' }, '← Lernarena'), h('span', { class: 'ttl' }, 'Angelfieber')),
     h('div', { class: 'splash' }, h('div', { class: 'emo' }, '✏️'), h('h2', null, 'Bitte gib deinen richtigen Namen ein'),
       h('p', { class: 'muted' }, 'Die Lehrperson hat dich aus der Lobby genommen – wahrscheinlich wegen des Namens. Du kannst sofort wieder beitreten.'),
       inp, h('div', { style: 'margin-top:14px' }, h('button', { class: 'btn big', onclick: go }, 'Wieder beitreten')), err));
@@ -1121,7 +1126,7 @@ function sTeamOf(U, d) { // Team und Teamstand der SuS (Teamversion)
   const c = document.getElementById('tchip'); if (c && U.team) c.textContent = U.team.n + (U.tkg != null ? ' · ' + fmtKg(U.tkg) : '');
 }
 function sStatus(emo, title, sub) {
-  show(h('div', { class: 'top' }, h('a', { class: 'back', href: '/' }, '← Lernspiele'), h('span', { class: 'ttl' }, S.name)),
+  show(h('div', { class: 'top' }, h('a', { class: 'back', href: '/' }, '← Lernarena'), h('span', { class: 'ttl' }, S.name)),
     h('div', { class: 'splash' }, h('div', { class: 'emo' }, emo), S.U && S.U.team ? h('div', null, h('span', { class: 'tchip', style: 'background:' + S.U.team.c + ';font-size:20px;padding:6px 18px;margin:0 0 8px' }, S.U.team.n)) : null, h('h2', null, title), sub ? h('p', { class: 'muted' }, sub) : null));
 }
 function sConnect() {
@@ -1135,7 +1140,7 @@ function sConnect() {
 }
 function sOpen() {
   const c = S.peer.connect(PREFIX + S.code, { reliable: true }); S.conn = c;
-  c.on('open', () => c.send({ t: 'join', app: 'fish', cid: S.cid, name: S.name }));
+  c.on('open', () => c.send({ t: 'join', app: 'fish', cid: S.cid, pid: persId(), name: S.name }));
   c.on('data', d => { if (c === S.conn) { sWatch().got(); sData(d); } });
   c.on('close', () => { if (c === S.conn) sRetry(); });
 }
@@ -1146,7 +1151,7 @@ function sRetry() {
 }
 const sLeft = () => Math.max(0, Math.round((S.end - Date.now()) / 1000));
 function sTime(left) { S.end = Date.now() + left * 1000; clearInterval(S.tick); S.tick = setInterval(() => { const c = document.getElementById('uclock'); if (c) c.textContent = fmt(sLeft()); }, 250); }
-const sWatch = () => S.watch || (S.watch = replyWatch(() => { const c = S.conn; if (c && c.open) c.send({ t: 'join', app: 'fish', cid: S.cid, name: S.name }); }));
+const sWatch = () => S.watch || (S.watch = replyWatch(() => { const c = S.conn; if (c && c.open) c.send({ t: 'join', app: 'fish', cid: S.cid, pid: persId(), name: S.name }); }));
 function sData(d) {
   if (!d || typeof d !== 'object') return;
   const U = S.U || (S.U = { name: S.name, kg: 0, n: 0,
