@@ -149,8 +149,9 @@ function zoom(card) {
     h('div', { class: 'zhint' }, 'Antippen zum Schliessen'));
   document.addEventListener('keydown', esc); document.body.append(ov);
 }
-let G = null;
+let G = null, lockT = 0;
 function start() {
+  lockT = Date.now() + 600; // Doppelklick auf «Spiel starten» deckt keine Karte auf
   const pick = window.pickTerms(O.set.cards, ids(), O.pairs, shuffle);
   const deck = shuffle(pick.flatMap(id => [{ id, k: 'a' }, { id, k: 'q' }])).map((c, i) => ({ ...c, i, up: false, done: false, by: null }));
   G = { deck, open: [], busy: false, moves: 0, found: 0, total: pick.length, start: Date.now(), timer: null,
@@ -161,7 +162,7 @@ function start() {
 }
 function cols(n) { const w = app.clientWidth; if (w < 560) return n <= 12 ? 3 : 4; return n <= 12 ? 4 : n <= 16 ? 4 : n <= 20 ? 5 : 6; }
 function flip(c) {
-  if (G.busy || c.up || c.done) return;
+  if (Date.now() < lockT || G.busy || c.up || c.done) return;
   if (G.wrong) { G.wrong.forEach(x => x.up = false); G.wrong = null; G.open = []; } // falsches Paar erst beim nächsten Klick zudecken
   c.up = true; G.open.push(c);
   if (G.open.length === 2) {
