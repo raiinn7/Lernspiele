@@ -1691,7 +1691,7 @@ window.wrongIds = function (CARDS, id, n = 3) {
 window.SETS_ORIG = JSON.parse(JSON.stringify(window.SETS)); // Originalfassung (für den Editor)
 
 // Änderungen aus dem Fragen-Editor der Lehrperson: liegen auf dem Server (api/sets) und ersetzen die Karten hier.
-// Die Spiele warten mit «SETS_READY» darauf (höchstens 2.5 Sekunden, sonst gelten die Karten aus dieser Datei).
+// Die Spiele warten mit «SETS_READY» darauf.
 window.SETS_EDITED = {};
 // Korrigierte Fragen: gelten auch dort, wo im Editor noch die alte Fassung gespeichert ist (Satz, Antwort, alt → neu)
 const FIXED_Q = [
@@ -1747,23 +1747,58 @@ window.applySetEdits = function (sets) {
   });
   window.normalizeSets();
 };
-window.SETS_READY = (/^https?:$/.test(location.protocol)
-  ? Promise.race([
-    fetch('/api/sets', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
-    new Promise(r => setTimeout(() => r(null), 2500)),
-  ]) : Promise.resolve(null)).then(j => { if (j && j.sets) window.applySetEdits(j.sets); });
-
-// Änderungen nochmals holen, ohne die Grenze von 2.5 Sekunden (für das Üben im Warteraum, ueben.js).
-window.reloadSetEdits = function () {
-  const ab = new AbortController(), t = setTimeout(() => ab.abort(), 15000);
-  return fetch('/api/sets', { cache: 'no-store', signal: ab.signal }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
-    clearTimeout(t); if (!j || !j.sets) return;
-    Object.keys(window.SETS_EDITED).filter(id => !j.sets[id]).forEach(id => { // inzwischen «Original wiederherstellen»
-      window.SETS.find(x => x.id === id).cards = JSON.parse(JSON.stringify(window.SETS_ORIG.find(x => x.id === id).cards)); delete window.SETS_EDITED[id];
-    });
-    window.applySetEdits(j.sets);
-  });
+// Stand vom Server übernehmen; was dort nicht (mehr) bearbeitet ist, gilt wieder im Original
+window.useOriginal = function (id) {
+  window.SETS.find(x => x.id === id).cards = JSON.parse(JSON.stringify(window.SETS_ORIG.find(x => x.id === id).cards)); delete window.SETS_EDITED[id]; window.normalizeSets();
 };
+window.syncSetEdits = function (sets) {
+  Object.keys(window.SETS_EDITED).filter(id => !sets[id]).forEach(window.useOriginal); // inzwischen «Original wiederherstellen»
+  window.applySetEdits(sets);
+};
+// → { sets } = Antwort, null = keine Antwort oder Fehler, false = Seite läuft ohne Server (nichts zu holen)
+function fetchSets(ms) {
+  const ab = new AbortController(), t = setTimeout(() => ab.abort(), ms);
+  return fetch('/api/sets', { cache: 'no-store', signal: ab.signal }).then(r => r.status === 404 ? false : r.ok ? r.json() : null)
+    .then(j => j === false ? false : j && j.sets ? j : null).catch(() => null).finally(() => clearTimeout(t));
+}
+// Änderungen nochmals holen (für das Üben im Warteraum, ueben.js).
+window.reloadSetEdits = () => fetchSets(15000).then(j => { if (j) window.syncSetEdits(j.sets); });
+
+window.SETS_READY = (function () {
+  if (!/^https?:$/.test(location.protocol)) return Promise.resolve();
+  const q = new URLSearchParams(location.search), file = location.pathname.split('/').pop();
+  // Dieses Gerät stellt die Fragen selbst (Lehrperson leitet oder jemand spielt alleine): Es wartet auf die bearbeiteten Fragen
+  // und fragt nach, wenn sie nicht kommen. Nie still mit den Originalfragen spielen.
+  const own = /^(quiz-live|tauziehen|angeln|memory|domino)(\.html)?$/.test(file)
+    && (/^\/lehrperson\//.test(location.pathname) || q.get('solo') === '1' || (/^(angeln|memory|domino)/.test(file) && !q.get('code')));
+  // Alle anderen (SuS im Live-Spiel) bekommen die Fragen von der Lehrperson; fürs Üben im Warteraum holt ueben.js sie bei Bedarf nach
+  if (!own) return Promise.race([fetchSets(15000), new Promise(r => setTimeout(() => r(null), 2500))]).then(j => { if (j) window.applySetEdits(j.sets); });
+  let box = null;
+  const view = (title, text, buttons) => {
+    if (box) box.remove();
+    box = document.createElement('div'); box.id = 'setsWait'; box.setAttribute('role', 'status');
+    box.style.cssText = 'position:fixed;inset:0;z-index:60;background:var(--bg,#fbf3ee);display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;font:18px/1.4 "Segoe UI",system-ui,sans-serif;color:#2a211d';
+    const add = (tag, css, txt) => { const e = document.createElement(tag); e.style.cssText = css; e.textContent = txt; box.append(e); return e; };
+    add('b', 'font-size:24px', title); if (text) add('div', 'max-width:460px', text);
+    (buttons || []).forEach(([txt, main, go]) => { const b = add('button', 'font:700 18px "Segoe UI",system-ui,sans-serif;padding:12px 22px;border-radius:12px;cursor:pointer;border:2px solid var(--acc,#c2410c);' + (main ? 'background:var(--acc,#c2410c);color:#fff' : 'background:#fff;color:var(--acc,#c2410c)'), txt); b.type = 'button'; b.onclick = go; });
+    document.body.append(box);
+  };
+  const dom = document.body ? Promise.resolve() : new Promise(r => document.addEventListener('DOMContentLoaded', r));
+  return new Promise(done => {
+    const end = j => { if (box) box.remove(); box = null; if (j) window.applySetEdits(j.sets); done(); };
+    const run = async () => {
+      const t = setTimeout(() => dom.then(() => { if (!over) view('⏳ Fragen werden geladen …'); }), 1200); let over = false;
+      const t0 = Date.now(); let j = await fetchSets(12000);
+      if (j === null && Date.now() - t0 < 6000) { await new Promise(r => setTimeout(r, 700)); j = await fetchSets(8000); } // kurzer Aussetzer: ein zweiter Versuch
+      over = true; clearTimeout(t);
+      if (j !== null) return end(j);
+      await dom;
+      view('Bearbeitete Fragen nicht geladen', /^\/lehrperson\//.test(location.pathname) ? 'Deine Änderungen aus dem Fragen-Editor fehlen. Ist das Internet langsam?' : 'Änderungen deiner Lehrperson fehlen. Ist das Internet langsam?',
+        [['Nochmals versuchen', true, () => { view('⏳ Fragen werden geladen …'); run(); }], ['Mit Originalfragen spielen', false, () => end(null)]]);
+    };
+    run();
+  });
+})();
 
 /* ---------- Auswahl der Fragensätze: Klasse → Fach (NT / Mathe) → Kapitel bzw. Lernumgebung ----------
    Neuen Fragensatz verknüpfen: beim passenden Eintrag  set: '<id aus SETS>'  ergänzen.
