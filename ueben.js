@@ -113,7 +113,7 @@
   // «Wo ist …?»: Punkte, die auf diesem Bildschirm zu nahe beieinander liegen, weglassen (sonst trifft man am Handy den falschen)
   function points(I, a) {
     const small = innerWidth <= 600, w = Math.min(innerWidth, 1100) - (small ? 60 : 68), k = Math.min(1, w / I.w, (small ? innerHeight * .38 : Math.min(420, innerHeight * .48)) / I.h);
-    const dist = (x, y) => k * Math.hypot(I.pts[x][0] - I.pts[y][0], I.pts[x][1] - I.pts[y][1]), rest = shuffle(Object.keys(I.pts).filter(n => n !== a)), out = [a];
+    const dist = (x, y) => k * Math.hypot(I.pts[x][0] - I.pts[y][0], I.pts[x][1] - I.pts[y][1]), rest = shuffle(Object.keys(I.pts).filter(n => n !== a && !window.alsoRight(a, n))), out = [a];
     rest.forEach(n => { if (out.every(o => dist(n, o) >= 38)) out.push(n); });
     if (out.length < 2 && rest.length) out.push(rest.sort((x, y) => dist(y, a) - dist(x, a))[0]);
     return out;

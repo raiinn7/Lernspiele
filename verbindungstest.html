@@ -14,15 +14,21 @@ a{color:var(--acc)}.sub{color:var(--muted);margin:0 0 20px}
 .inp{font:22px "Segoe UI",system-ui,sans-serif;padding:8px 12px;border:2px solid var(--line);border-radius:10px;width:150px;letter-spacing:3px}
 .code{font-size:44px;font-weight:800;letter-spacing:6px;color:var(--acc)}
 .verdict{border-left:6px solid var(--acc)}.verdict.ok{border-color:var(--ok)}.verdict.bad{border-color:var(--bad)}.verdict.warn{border-color:var(--warn)}
+.res{display:flex;gap:18px;align-items:center;padding:24px 22px;border-width:3px;margin:20px 0}.res .ic{font-size:52px;line-height:1}.res b{display:block;font-size:30px;line-height:1.2}.res.ok{border-color:var(--ok);background:#ebfbee}.res.bad{border-color:var(--bad);background:#fff5f5}
+details{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;font-weight:600;color:var(--acc);padding:4px 0}
 textarea{width:100%;height:150px;font:13px/1.4 Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:8px}
 </style><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body><main>
-<a href="index.html">← Lernarena</a>
+<a href="/">← Lernarena</a>
 <h1>🔧 Verbindungstest</h1>
-<p class="sub">Öffne diese Seite auf dem Gerät, das bei Quiz Live nicht verbinden kann (z. B. auf einem Schüler-Laptop). Der Test läuft von selbst und dauert etwa 15 Sekunden.</p>
-<div id="steps"></div>
+<div id="big" class="card res" role="status"><span class="ic">⏳</span><div><b>Wird getestet …</b></div></div>
+<p><button class="btn ghost" id="again" type="button" onclick="location.reload()" hidden>Nochmals testen</button></p>
+
+<details><summary>Details für die Lehrperson</summary>
+<p class="sub">Öffne diese Seite auf dem Gerät, das nicht verbinden kann (z. B. auf einem Schüler-Laptop). Der ganze Test dauert etwa 15 Sekunden.</p>
 <div id="verdict"></div>
+<div id="steps"></div>
 
 <h2>Test mit zweitem Gerät</h2>
 <p class="sub" style="margin-bottom:8px">Prüft die direkte Verbindung zwischen zwei Geräten, genau wie bei Quiz Live.<br>
@@ -38,6 +44,7 @@ Gib dann auf dem Schüler-Laptop den Code ein.</p>
 <p class="sub" style="margin-bottom:8px">Diesen Text kannst du kopieren und weiterleiten, z. B. an die ICT-Verantwortlichen deiner Schule.</p>
 <textarea id="log" readonly></textarea>
 <div class="row" style="margin-top:8px"><button class="btn ghost" id="copyBtn">Text kopieren</button></div>
+</details>
 </main>
 <script src="peerjs.min.js"></script>
 <script src="net.js"></script>
@@ -77,6 +84,8 @@ async function run() {
       setTimeout(() => fin(false, 'nein – keine Antwort nach 8 Sekunden. Die WebSocket-Verbindung wird wahrscheinlich blockiert (Webfilter/Proxy).'), 8000);
     });
   }
+
+  if (R.ws === true) big(true); else if (R.ws === false) big(false); // ohne eigenen Server zählt die Reserve-Verbindung (siehe verdict)
 
   // 1 Bibliothek
   R.lib = typeof Peer !== 'undefined';
@@ -120,6 +129,11 @@ async function run() {
   verdict();
 }
 
+// Das Ergebnis für die SuS: nur «Klappt» oder «Klappt nicht»
+function big(ok) {
+  const b = $('big'); b.className = 'card res ' + (ok ? 'ok' : 'bad'); b.querySelector('.ic').textContent = ok ? '✅' : '❌';
+  b.querySelector('b').textContent = ok ? 'Klappt' : 'Klappt nicht, melde dich bei deiner Lehrperson'; $('again').hidden = ok;
+}
 function verdict() {
   let cls = 'ok', t = '';
   const ice = R.ice || {};
@@ -132,6 +146,7 @@ function verdict() {
   else if (!(ice.host || ice.srflx || ice.relay)) { cls = 'bad'; t = 'WebRTC findet auf diesem Gerät keinen Netzwerkweg. Wahrscheinlich ist WebRTC per Edge-Richtlinie (z. B. WebRtcIPHandling) oder Firewall eingeschränkt. Das muss die ICT der Schule freigeben.'; }
   else if (!ice.srflx && !ice.relay) { cls = 'warn'; t = 'Der Server ist erreichbar, aber STUN/TURN werden blockiert. Verbindungen klappen dann nur, wenn beide Geräte sich direkt im WLAN sehen. Mach den Test mit zweitem Gerät unten.'; }
   else { t = 'Auf diesem Gerät sieht alles gut aus. Mach zur Sicherheit noch den Test mit zweitem Gerät unten.'; }
+  if (R.ws !== true && R.ws !== false) big(cls !== 'bad');
   $('verdict').innerHTML = '<div class="card verdict ' + cls + '"><b>' + (cls === 'ok' ? 'Sieht gut aus' : cls === 'warn' ? 'Teilweise blockiert' : 'Blockiert') + '</b><div></div></div>';
   $('verdict').querySelector('div div').textContent = t;
   log('=> ' + t);
