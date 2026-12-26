@@ -273,7 +273,7 @@ function soloRestart(ms) { clearTimeout(SOLO.timer); SOLO.timer = setTimeout(() 
 function soloSetup() {
   clearTimeout(SOLO.timer); document.querySelectorAll('.flash').forEach(e => e.remove());
   const go = h('button', { class: 'btn', style: 'font-size:20px;padding:14px 30px', onclick: soloStart }, 'Los geht’s');
-  const upd = () => { go.disabled = idsFor(SOLO.topics).length < 4; };
+  const why = h('span', { class: 'why' }), upd = () => { go.disabled = idsFor(SOLO.topics).length < 4; why.textContent = go.disabled ? 'Wähle mehr Themen.' : ''; };
   const key = 'ntquiz-best-' + SET.id + ':' + [...SOLO.topics].sort().join(',');
   const best = local(key);
   show(topbar(home, 'Alleine üben'),
@@ -281,7 +281,7 @@ function soloSetup() {
     h('p', { class: 'sub' }, 'Beantworte 12 Fragen hintereinander richtig.\nBei einem Fehler beginnst du wieder bei 0.'),
     h('div', { class: 'card' }, setPicker(soloSetup), topicPicker(SOLO.topics, upd),
       best ? h('p', { class: 'muted' }, 'Deine Bestzeit mit diesen Themen: ' + fmtTime(best)) : null),
-    startBar(go));
+    startBar(go, why));
   upd();
 }
 function soloStart() {
