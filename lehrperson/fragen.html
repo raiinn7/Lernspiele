@@ -247,7 +247,7 @@ async function loadOther() {
   const j = await fetch('/api/sets', { cache: 'no-store', signal: AbortSignal.timeout(15000) }).then(r => r.ok ? r.json() : null).catch(() => null);
   wrap.inert = false; E.saving = false;
   if (!j || !j.sets || !j.redis) { lockBar(); return setStatus('Keine Antwort vom Server. Versuche es nochmals.', 'err'); }
-  window.syncSetEdits(j.sets); load(E.set.id); setStatus('Die andere Fassung ist geladen.', 'ok');
+  E.lost.clear(); window.syncSetEdits(j.sets); load(E.set.id); setStatus('Die andere Fassung ist geladen.', 'ok');
 }
 // Beide Wege verwerfen eine Fassung: erst ein zweiter, bewusster Klick gilt (Doppelklick zählt nicht)
 function choose(what) {
@@ -297,9 +297,9 @@ async function resetOrig() {
   setSaving(true); setStatus('Original wird wiederhergestellt …', '');
   try {
     const del = base => fetch('/api/sets?id=' + encodeURIComponent(E.set.id) + '&base=' + encodeURIComponent(base), { method: 'DELETE', signal: AbortSignal.timeout(20000) });
-    E.lost.add(E.set.id); let r = await del(baseOf(E.set.id)), done = false;
+    let r = await del(baseOf(E.set.id)), done = false;
     for (let k = 0; k < 2 && r.status === 409; k++) {
-      const j = await r.json().catch(() => ({})); if (j.error !== 'conflict') { E.confirmReset = false; render(); return setStatus('Fehler (' + (j.error || r.status) + ').', 'err'); }
+      const j = await r.json().catch(() => ({})); E.lost.delete(E.set.id); if (j.error !== 'conflict') { E.confirmReset = false; render(); return setStatus('Fehler (' + (j.error || r.status) + ').', 'err'); }
       if (!j.savedAt) { done = true; break; } // auf dem Server gilt schon das Original
       if (k || !E.tags.has(j.tag)) return conflict(j.savedAt, 'Nicht wiederhergestellt');
       r = await del(j.savedAt); // eigene Speicherung, deren Antwort verloren ging
@@ -309,7 +309,8 @@ async function resetOrig() {
     E.lost.delete(E.set.id);
     const o = window.SETS_ORIG.find(s => s.id === E.set.id); E.set.cards = copy(o.cards); delete window.SETS_EDITED[E.set.id];
     load(E.set.id); setStatus('Original wiederhergestellt ✓', 'ok');
-  } catch (e) { setStatus('Keine Antwort vom Server. Versuche es nochmals.', 'err'); } finally { wrap.inert = false; setSaving(false); }
+  } catch (e) { E.lost.add(E.set.id); // vielleicht hat der Server trotzdem gelöscht
+    setStatus('Keine Antwort vom Server. Versuche es nochmals.', 'err'); } finally { wrap.inert = false; setSaving(false); }
 }
 
 function curHead(orig, edited) {
@@ -359,7 +360,7 @@ function render() {
 }
 
 Promise.all([window.SETS_READY, fetch('/api/sets', { cache: 'no-store', signal: AbortSignal.timeout(15000) }).then(r => r.ok ? r.json() : false).catch(() => false)]).then(([, j]) => {
-  if (j && j.sets) window.syncSetEdits(j.sets); // SETS_READY wartet höchstens 2.5 s, der Editor braucht immer den gespeicherten Stand
+  if (j && j.sets) window.syncSetEdits(j.sets); // der Editor holt den gespeicherten Stand selbst
   E.server = j && typeof j.redis === 'boolean' ? { redis: j.redis, teacher: !!j.teacher } : false;
   load(new URLSearchParams(location.search).get('set') || window.SETS[0].id);
 });

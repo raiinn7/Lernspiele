@@ -1768,6 +1768,7 @@ window.reloadSetEdits = () => fetchSets(15000).then(j => { if (j) window.syncSet
 window.SETS_READY = (function () {
   if (!/^https?:$/.test(location.protocol)) return Promise.resolve();
   const q = new URLSearchParams(location.search), file = location.pathname.split('/').pop();
+  if (/^fragen(\.html)?$/.test(file)) return Promise.resolve(); // der Editor holt den Stand selbst; eine zweite, spätere Antwort würde ihn verfälschen
   // Dieses Gerät stellt die Fragen selbst (Lehrperson leitet oder jemand spielt alleine): Es wartet auf die bearbeiteten Fragen
   // und fragt nach, wenn sie nicht kommen. Nie still mit den Originalfragen spielen.
   const own = /^(quiz-live|tauziehen|angeln|memory|domino)(\.html)?$/.test(file)
