@@ -1696,6 +1696,8 @@ const FIXED_Q = [
   ['natech7-k3', 'Falsch', 'Stimmt das? «Die Bewegungsnerven leiten Nervenimpulse von den Sinnesorganen ins Rückenmark.»', 'Stimmt das? «Die Bewegungsnerven leiten Nervenimpulse von Sinnesorganen wie der Haut ins Rückenmark.»'],
   ['natech7-k3', 'Richtig', 'Stimmt das? «Bei einem Reflex ist das Gehirn nicht beteiligt.»', 'Stimmt das? «Der Kniesehnenreflex wird vom Rückenmark gesteuert, nicht vom Gehirn.»'],
   ['natech7-k3', 'die Empfindungsnerven', 'Welche Nerven leiten die Nervenimpulse von den Sinnesorganen zum Rückenmark?', 'Welche Nerven leiten die Nervenimpulse von Sinnesorganen wie der Haut zum Rückenmark?'],
+  ['natech7-k2', 'Gehirn', 'Diese Steuerzentrale lenkt auch alle Bewegungen deines Körpers.', 'Diese Steuerzentrale lenkt auch alle bewussten Bewegungen deines Körpers.'],
+  ['natech7-k2', 'das Gehirn', 'Was steuert alle Bewegungen deines Körpers?', 'Was steuert alle bewussten Bewegungen deines Körpers?'],
   ['natech7-k2', 'Stoffumwandlung', 'Was macht der Körper in den Zellen damit?', 'Was macht der Körper in den Zellen mit den aufgenommenen Stoffen?'],
   ['natech7-k2', 'Stoffumwandlung', 'Welcher Vorgang des Stoffwechsels passt zur Frage? «Was macht der Körper in den Zellen damit?»', 'Welcher Vorgang des Stoffwechsels passt zur Frage? «Was macht der Körper in den Zellen mit den aufgenommenen Stoffen?»'],
   ['natech7-k6', 'Adsorbieren', 'Welches Trennverfahren ist gemeint? Es Stoffe lagern sich an einem Haftstoff wie Aktivkohle an.', 'Welches Trennverfahren ist gemeint? Stoffe lagern sich an einem Haftstoff wie Aktivkohle an.'],
