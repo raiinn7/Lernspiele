@@ -732,7 +732,7 @@ window.SETS = [
     { t: 'nerv', q: 'Was ist ein Reflex?', a: 'eine schnelle, automatische Reaktion auf einen starken Reiz', w: ['eine Reaktion, über die man lange nachdenkt', 'ein Sinnesorgan in der Haut', 'ein Teil des Gehirns'] },
     { t: 'nerv', q: 'Woraus besteht das zentrale Nervensystem?', a: 'aus dem Gehirn und dem Rückenmark', w: ['aus allen Nerven im Arm', 'aus den Empfindungsnerven und den Bewegungsnerven', 'aus den Sinnesorganen'] },
     { t: 'nerv', q: 'Wo befindet sich das Rückenmark?', a: 'in einem Kanal in der Wirbelsäule', w: ['im Gehirn', 'im Brustkorb neben dem Herzen', 'in den Armen und Beinen'] },
-    { t: 'nerv', q: 'Stimmt das? «Beim Kniesehnenreflex ist das Gehirn nicht beteiligt.»', a: 'Richtig', w: ['Falsch'] },
+    { t: 'nerv', q: 'Stimmt das? «Der Kniesehnenreflex wird vom Rückenmark gesteuert, nicht vom Gehirn.»', a: 'Richtig', w: ['Falsch'], x: 'Das Rückenmark schickt sofort Nervenimpulse in die Muskeln. Das Gehirn erfährt erst danach davon. Das Rückenmark gehört zum zentralen Nervensystem.' },
     { t: 'nerv', q: 'Stimmt das? «Bei einem Reflex spürst du den Schmerz, bevor du die Hand wegziehst.»', a: 'Falsch', w: ['Richtig'], x: 'Die Hand wird zuerst zurückgezogen. Erst danach kommen die Nervenimpulse im Gehirn an und du spürst den Schmerz.' },
     { t: 'nerv', q: 'Stimmt das? «Reflexe sind schnelle, automatische Reaktionen auf starke Reize.»', a: 'Richtig', w: ['Falsch'] },
     { t: 'nerv', q: 'Stimmt das? «Reflexe kann man bewusst steuern.»', a: 'Falsch', w: ['Richtig'], x: 'Reflexe sind unbewusste Reaktionen, die man nicht bewusst steuern kann.' },
