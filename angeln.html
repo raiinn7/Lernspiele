@@ -149,7 +149,7 @@ body:has(.opts) .diarybtn{display:none}/* verdeckt sonst eine Antwort */
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V17';
+const VERSION = 'V18';
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrperson/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -174,7 +174,7 @@ function local(k, v) { try { if (v === undefined) return JSON.parse(localStorage
 function sess(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 const fmt = s => Math.floor(s / 60) + ':' + String(Math.max(0, s) % 60).padStart(2, '0');
 const svgEl = str => { const t = document.createElement('template'); t.innerHTML = str.trim(); return t.content.firstChild; };
-const fmtKg = kg => kg <= 0 ? '0 kg' : kg < 0.1 ? Math.max(1, Math.round(kg * 1000)) + ' g' : kg < 1 ? kg.toFixed(2).replace('.', ',') + ' kg' : kg.toFixed(1).replace('.', ',') + ' kg';
+const fmtKg = kg => kg <= 0 ? '0 kg' : kg < 0.1 ? Math.max(1, Math.round(kg * 1000)) + ' g' : kg < 100 ? kg.toFixed(2).replace('.', ',') + ' kg' : kg.toFixed(1).replace('.', ',') + ' kg';
 
 /* ---------- Fische (Glück!) ----------
    Stufen F (häufig) bis S (sehr selten). p = Wahrscheinlichkeit in %, min/max = Gewicht in kg (leichte Fische häufiger) */
@@ -791,6 +791,7 @@ function uHead(U) {
 }
 // U = { name, kg, n, onCast(), onAnswer(i) }
 function scrFish(U, left) {
+  window.scrollTo(0, 0); // der lange Einstellungs-Bildschirm war vielleicht gescrollt
   show(h('div', { class: 'hdr' }, backBtn(U), uHead(U),
       left != null ? h('div', { class: 'clock', id: 'uclock' }, fmt(left)) : null),
     h('div', { class: 'catchrow' }, h('div', { class: 'lake', html: lakeSVG('none') }), sideCard(U)),
