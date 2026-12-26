@@ -394,7 +394,7 @@ window.SETS = [
     { t: 'kreis', q: 'Der Weg des Blutes vom Herzen zu den Lungenbläschen und wieder zurück.', a: 'Lungenkreislauf', ga: 'der', g: 'kreislauf', d: ['Wasserkreislauf', 'Herzschlag'] },
     { t: 'kreis', q: 'Sauerstoffreiches Blut wird zu allen Zellen im Körper gepumpt und kommt zurück.', a: 'Körperkreislauf', ga: 'der', g: 'kreislauf', d: ['Wasserkreislauf', 'Herzschlag'] },
     { t: 'kreis', q: 'Diese Blutgefässe führen das Blut vom Herzen weg – sie haben dicke, dehnbare Wände.', a: 'Arterien', ga: 'pl', g: 'gefaess' },
-    { t: 'kreis', q: 'Diese Blutgefässe führen das Blut zum Herzen zurück – in ihnen ist der Druck niedrig.', a: 'Venen', ga: 'pl', g: 'gefaess' },
+    { t: 'kreis', q: 'Diese Blutgefässe führen das Blut zum Herzen zurück – in ihnen ist der Druck niedrig.', a: 'Venen', ga: 'pl', g: 'gefaess', d: ['Arterien', 'Kapillaren', 'Lungenbläschen'] },
     { t: 'kreis', q: 'Die grösste Arterie: Sie beginnt am Herzen.', a: 'Aorta', ga: 'die', g: 'gefaess', d: ['Hohlvene'] },
     { t: 'kreis', q: 'Die grössten Venen: Sie führen das Blut aus dem Körper zurück zum Herzen.', a: 'Hohlvenen', ga: 'pl', g: 'gefaess' },
     { t: 'kreis', q: 'Sie verhindern, dass das Blut in den Venen zurückfliesst.', a: 'Venenklappen', ga: 'pl', g: 'klappe' },
@@ -670,13 +670,13 @@ window.SETS = [
     { t: 'reiz', q: 'Mit diesem Sinnesorgan nimmst du diesen Reiz wahr: Geschmacksstoffe: süss, sauer, salzig, bitter, umami.', a: 'Zunge', ga: 'die', frei: 1, g: 'sinn' },
     { t: 'reiz', q: 'Mit diesem Sinnesorgan nimmst du diesen Reiz wahr: Berührung, Druck, Wärme, Kälte und Schmerz.', a: 'Haut', ga: 'die', frei: 1, g: 'sinn' },
     { t: 'nerv', q: 'Hier werden die Nervenimpulse beurteilt. Hier entscheidest du und hier spürst du zum Beispiel Schmerz.', a: 'Gehirn', ga: 'das', d: ['Rückenmark', 'peripheres Nervensystem', 'vegetatives Nervensystem'] },
-    { t: 'nerv', q: 'Es liegt in einem Kanal in der Wirbelsäule und leitet die Nervenimpulse weiter. Bei Reflexen schickt es sofort selbst Nervenimpulse in die Muskeln.', a: 'Rückenmark', ga: 'das' },
+    { t: 'nerv', q: 'Es liegt in einem Kanal in der Wirbelsäule und leitet die Nervenimpulse weiter. Bei Reflexen schickt es sofort selbst Nervenimpulse in die Muskeln.', a: 'Rückenmark', ga: 'das', d: ['Gehirn', 'Knochenmark', 'peripheres Nervensystem'] },
     { t: 'nerv', q: 'Sie leiten Nervenimpulse von Sinnesorganen wie der Haut ins Rückenmark.', a: 'Empfindungsnerven', ga: 'pl', d: ['Bewegungsnerven', 'Sehnerven', 'Hörnerven'] },
     { t: 'nerv', q: 'Sie leiten Nervenimpulse vom Rückenmark zu den Muskeln, Organen und Drüsen.', a: 'Bewegungsnerven', ga: 'pl', d: ['Empfindungsnerven', 'Sinneszellen', 'Geruchsnerven'] },
     { t: 'nerv', q: 'Das Gehirn und das Rückenmark zusammen.', a: 'zentrales Nervensystem', ga: 'das', g: 'ns' },
     { t: 'nerv', q: 'Alle Bewegungsnerven und Empfindungsnerven zusammen.', a: 'peripheres Nervensystem', ga: 'das', g: 'ns' },
-    { t: 'nerv', q: 'Es steuert die Reflexe und die bewussten und unbewussten Reaktionen.', a: 'somatisches Nervensystem', ga: 'das', g: 'ns' },
-    { t: 'nerv', q: 'Es steuert vor allem die Organe und Drüsen, zum Beispiel die Verdauung, die Tränendrüsen, das Atmen und das Blinzeln.', a: 'vegetatives Nervensystem', ga: 'das', g: 'ns' },
+    { t: 'nerv', q: 'Das zentrale und das periphere Nervensystem kann man in zwei Teile unterteilen. Der eine Teil steuert die Reflexe und die bewussten und unbewussten Reaktionen.', a: 'somatisches Nervensystem', ga: 'das', g: 'ns' },
+    { t: 'nerv', q: 'Es steuert vor allem die Organe und Drüsen, zum Beispiel den Darm bei der Verdauung oder die Tränendrüsen. Es kann aber auch Muskeln steuern, zum Beispiel die Muskeln für das Atmen.', a: 'vegetatives Nervensystem', ga: 'das', g: 'ns' },
     { t: 'nerv', q: 'Reiz: ein leichter Schlag mit der Handkante unterhalb der Kniescheibe. Reaktion: Der Unterschenkel geht nach oben, das Bein streckt sich.', a: 'Kniesehnenreflex', ga: 'der', frei: 1, g: 'reflex' },
     { t: 'nerv', q: 'Reiz: helles Licht im Auge. Reaktion: Die Pupille wird kleiner.', a: 'Pupillenreflex', ga: 'der', frei: 1, g: 'reflex' },
     { t: 'nerv', q: 'Reiz: eine Berührung der Wimpern oder ein Windstoss ins Auge. Reaktion: Man schliesst den Augendeckel.', a: 'Lidschlussreflex', ga: 'der', frei: 1, g: 'reflex' },
@@ -727,7 +727,8 @@ window.SETS = [
     { t: 'nerv', q: 'Welche Aufgabe haben Reflexe?', a: 'Sie schützen uns schnell vor Gefahren und Verletzungen.', w: ['Sie helfen uns, Entscheidungen zu treffen.', 'Sie machen Bewegungen langsamer und genauer.', 'Sie steuern die Verdauung.'] },
     { t: 'nerv', q: 'Warum ist ein Reflex so schnell?', a: 'Das Rückenmark schickt sofort Nervenimpulse in die Muskeln, ohne Umweg über das Gehirn.', w: ['Weil das Gehirn besonders schnell denkt.', 'Weil die Muskeln selbst entscheiden.', 'Weil die Nervenimpulse durch das Blut fliessen.'] },
     { t: 'nerv', q: 'Was gehört zum peripheren Nervensystem?', a: 'alle Bewegungsnerven und Empfindungsnerven', w: ['das Gehirn und das Rückenmark', 'nur das Gehirn', 'nur die Wirbelsäule'] },
-    { t: 'nerv', q: 'Was steuert das vegetative Nervensystem vor allem?', a: 'die Organe und Drüsen, zum Beispiel die Verdauung', w: ['nur die bewussten Bewegungen', 'nur die Reflexe', 'nur das Sehen'] },
+    { t: 'nerv', q: 'Was steuert das vegetative Nervensystem vor allem?', a: 'die Organe und Drüsen, zum Beispiel den Darm', w: ['die Reflexe, zum Beispiel den Kniesehnenreflex', 'die bewussten Reaktionen, zum Beispiel das Bremsen', 'die Knochen und Gelenke, zum Beispiel das Knie'] },
+    { t: 'nerv', q: 'In welche zwei Teile kann man das zentrale und das periphere Nervensystem unterteilen?', a: 'in das somatische und das vegetative Nervensystem', w: ['in das Gehirn und das Rückenmark', 'in die Bewegungsnerven und die Empfindungsnerven', 'in die Sinnesorgane und die Muskeln'] },
     { t: 'nerv', q: 'Welche wichtigste Aufgabe hat das Nervensystem?', a: 'Es nimmt Informationen aus der Umwelt und dem Körper auf, verarbeitet sie und steuert passende Reaktionen.', w: ['Es pumpt das Blut durch den Körper.', 'Es stützt den Körper wie ein Gerüst.', 'Es verdaut die Nahrung.'] },
     { t: 'nerv', q: 'Was ist ein Reflex?', a: 'eine schnelle, automatische Reaktion auf einen starken Reiz', w: ['eine Reaktion, über die man lange nachdenkt', 'ein Sinnesorgan in der Haut', 'ein Teil des Gehirns'] },
     { t: 'nerv', q: 'Woraus besteht das zentrale Nervensystem?', a: 'aus dem Gehirn und dem Rückenmark', w: ['aus allen Nerven im Arm', 'aus den Empfindungsnerven und den Bewegungsnerven', 'aus den Sinnesorganen'] },
@@ -876,7 +877,7 @@ window.SETS = [
     { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Gehirn', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'das', d: ['Rückenmark', 'Wirbelsäule', 'peripheres Nervensystem'] },
     { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Rückenmark', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'das', d: ['Gehirn', 'Wirbelsäule', 'Wirbel'] },
     { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Wirbelsäule', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'die' },
-    { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'peripheres Nervensystem', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'das' },
+    { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'peripheres Nervensystem', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'das', d: ['zentrales Nervensystem', 'Rückenmark', 'Wirbelsäule'] },
     { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Bewegungsnerven', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'pl', d: ['Empfindungsnerven', 'Rückenmark', 'Wirbel'] },
     { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Empfindungsnerven', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'pl', d: ['Bewegungsnerven', 'Rückenmark', 'Wirbel'] },
     { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Wirbel', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'der' },
@@ -917,8 +918,8 @@ window.SETS = [
     { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'Zapfen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'pl', d: ['Stäbchen', 'Nervenzellen', 'Nervenfasern'] },
     { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'gelber Fleck', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'der' },
     { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'blinder Fleck', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'der' },
-    { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'Nervenfasern', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'pl' },
-    { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'Sehnerv', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'der' },
+    { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'Nervenfasern', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'pl', d: ['Lichtstrahlen', 'Stäbchen', 'Zapfen'] },
+    { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'Sehnerv', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'der', d: ['blinder Fleck', 'gelber Fleck', 'Lichtstrahlen'] },
     { t: 'sehen', q: 'Wo sind «Lichtstrahlen»? Tippe auf den richtigen Punkt.', a: 'Lichtstrahlen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
     { t: 'sehen', q: 'Wo sind «Nervenzellen»? Tippe auf den richtigen Punkt.', a: 'Nervenzellen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
     { t: 'sehen', q: 'Wo sind «Lichtsinneszellen»? Tippe auf den richtigen Punkt.', a: 'Lichtsinneszellen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
@@ -1470,9 +1471,9 @@ window.SETS = [
     { t: 'trenn', q: 'Wo ist «Pore»? Tippe auf den richtigen Punkt.', a: 'Pore', g: 'b-k6-filtr', img: 'k6-filtr', loc: true },
     { t: 'trenn', q: 'Wo ist «Filtrat»? Tippe auf den richtigen Punkt.', a: 'Filtrat', g: 'b-k6-filtr', img: 'k6-filtr', loc: true },
     { t: 'trenn', q: 'Wo ist «Rückstand»? Tippe auf den richtigen Punkt.', a: 'Rückstand', g: 'b-k6-filtr', img: 'k6-filtr', loc: true },
-    { t: 'trenn', q: 'Was ist bei der Extraktion markiert?', a: 'Stoffgemisch', g: 'b-k6-extr', img: 'k6-extr', ga: 'das' },
+    { t: 'trenn', q: 'Was ist bei der Extraktion markiert?', a: 'Stoffgemisch', g: 'b-k6-extr', img: 'k6-extr', ga: 'das', d: ['Lösungsmittel', 'Extrakt', 'Destillat'] },
     { t: 'trenn', q: 'Was ist bei der Extraktion markiert?', a: 'Lösungsmittel', g: 'b-k6-extr', img: 'k6-extr', ga: 'das' },
-    { t: 'trenn', q: 'Was ist bei der Extraktion markiert?', a: 'Extrakt', g: 'b-k6-extr', img: 'k6-extr', ga: 'der' },
+    { t: 'trenn', q: 'Was ist bei der Extraktion markiert?', a: 'Extrakt', g: 'b-k6-extr', img: 'k6-extr', ga: 'der', d: ['Lösungsmittel', 'Rückstand', 'Destillat'] },
     { t: 'trenn', q: 'Wo ist «Stoffgemisch»? Tippe auf den richtigen Punkt.', a: 'Stoffgemisch', g: 'b-k6-extr', img: 'k6-extr', loc: true },
     { t: 'trenn', q: 'Wo ist «Lösungsmittel»? Tippe auf den richtigen Punkt.', a: 'Lösungsmittel', g: 'b-k6-extr', img: 'k6-extr', loc: true },
     { t: 'trenn', q: 'Wo ist «Extrakt»? Tippe auf den richtigen Punkt.', a: 'Extrakt', g: 'b-k6-extr', img: 'k6-extr', loc: true },
@@ -1484,7 +1485,7 @@ window.SETS = [
     { t: 'trenn', q: 'Wo ist «Destillat»? Tippe auf den richtigen Punkt.', a: 'Destillat', g: 'b-k6-dest', img: 'k6-dest', loc: true },
     { t: 'trenn', q: 'Was ist bei der Adsorption markiert?', a: 'Zugabe von Aktivkohle', g: 'b-k6-ads', img: 'k6-ads', ga: 'die' },
     { t: 'trenn', q: 'Was ist bei der Adsorption markiert?', a: 'Anlagerung an Aktivkohle', g: 'b-k6-ads', img: 'k6-ads', ga: 'die' },
-    { t: 'trenn', q: 'Was ist bei der Adsorption markiert?', a: 'Abtrennung mit Filter', g: 'b-k6-ads', img: 'k6-ads', ga: 'die' },
+    { t: 'trenn', q: 'Was ist bei der Adsorption markiert?', a: 'Abtrennung mit Filter', g: 'b-k6-ads', img: 'k6-ads', ga: 'die', d: ['Zugabe von Aktivkohle', 'Anlagerung an Aktivkohle', 'Destillat'] },
     { t: 'trenn', q: 'Wo ist «Zugabe von Aktivkohle»? Tippe auf den richtigen Punkt.', a: 'Zugabe von Aktivkohle', g: 'b-k6-ads', img: 'k6-ads', loc: true },
     { t: 'trenn', q: 'Wo ist «Anlagerung an Aktivkohle»? Tippe auf den richtigen Punkt.', a: 'Anlagerung an Aktivkohle', g: 'b-k6-ads', img: 'k6-ads', loc: true },
     { t: 'trenn', q: 'Wo ist «Abtrennung mit Filter»? Tippe auf den richtigen Punkt.', a: 'Abtrennung mit Filter', g: 'b-k6-ads', img: 'k6-ads', loc: true },
@@ -1503,10 +1504,10 @@ window.SETS = [
     { t: 'trenn', q: 'Welches Trennverfahren ist gemeint? Es trennt mehrere Flüssigkeiten: Der Stoff mit dem tiefsten Siedepunkt verdampft und kondensiert an anderer Stelle.', a: 'Destillieren', w: ['Filtrieren', 'Extrahieren', 'Adsorbieren', 'Chromatografieren'] },
     { t: 'trenn', q: 'Welche Trenneigenschaft wird beim Destillieren ausgenutzt?', a: 'Siedetemperatur', w: ['Partikelgrösse', 'Löslichkeit', 'Haftfähigkeit', 'Dichte'] },
     { t: 'trenn', q: 'Welches Trennverfahren steckt dahinter? «Schnaps brennen, destilliertes Wasser herstellen»', a: 'Destillieren', w: ['Filtrieren', 'Extrahieren', 'Adsorbieren', 'Chromatografieren'] },
-    { t: 'trenn', q: 'Welches Trennverfahren ist gemeint? Es Stoffe lagern sich an einem Haftstoff wie Aktivkohle an.', a: 'Adsorbieren', w: ['Filtrieren', 'Extrahieren', 'Destillieren', 'Chromatografieren'] },
+    { t: 'trenn', q: 'Welches Trennverfahren ist gemeint? Stoffe lagern sich an einem Haftstoff wie Aktivkohle an.', a: 'Adsorbieren', w: ['Filtrieren', 'Extrahieren', 'Destillieren', 'Chromatografieren'] },
     { t: 'trenn', q: 'Welche Trenneigenschaft wird beim Adsorbieren ausgenutzt?', a: 'Haftfähigkeit', w: ['Partikelgrösse', 'Löslichkeit', 'Siedetemperatur', 'Dichte'] },
     { t: 'trenn', q: 'Welches Trennverfahren steckt dahinter? «Aktivkohlefilter, Kohletabletten, Cola entfärben»', a: 'Adsorbieren', w: ['Filtrieren', 'Extrahieren', 'Destillieren', 'Chromatografieren'] },
-    { t: 'trenn', q: 'Welches Trennverfahren ist gemeint? Es Stoffe wandern verschieden gut auf einem Trägermaterial und bleiben an verschiedenen Stellen hängen.', a: 'Chromatografieren', w: ['Filtrieren', 'Extrahieren', 'Destillieren', 'Adsorbieren'] },
+    { t: 'trenn', q: 'Welches Trennverfahren ist gemeint? Stoffe wandern verschieden gut auf einem Trägermaterial und bleiben an verschiedenen Stellen hängen.', a: 'Chromatografieren', w: ['Filtrieren', 'Extrahieren', 'Destillieren', 'Adsorbieren'] },
     { t: 'trenn', q: 'Welche Trenneigenschaft wird beim Chromatografieren ausgenutzt?', a: 'Haftfähigkeit', w: ['Partikelgrösse', 'Löslichkeit', 'Siedetemperatur', 'Dichte'] },
     { t: 'trenn', q: 'Welches Trennverfahren steckt dahinter? «Farbstoffe eines Filzstifts auftrennen»', a: 'Chromatografieren', w: ['Filtrieren', 'Extrahieren', 'Destillieren', 'Adsorbieren'] },
     { t: 'trenn', q: 'Welches Trennverfahren ist das? «Kaffeefilter»', a: 'Filtrieren', w: ['Extrahieren', 'Destillieren', 'Adsorbieren', 'Chromatografieren'] },
@@ -1634,12 +1635,30 @@ window.playCards = function (S) {
 // Begriff und genauere Form desselben Begriffs («Linse» / «stark gewölbte Linse»): Beide wären richtig,
 // darum nie zusammen in einer Runde (Memory, Domino, Team-Rennen) und nie als falsche Antwort.
 const wordsOf = x => String(x).toLowerCase().split(/[^a-zäöüß0-9]+/).filter(Boolean);
+// Dazu Einzahl und Mehrzahl desselben Begriffs («Keimblatt» / «Keimblätter»).
+const nrm = x => String(x).toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u');
+const twin = (x, y) => { x = nrm(x); y = nrm(y); const [k, l] = x.length <= y.length ? [x, y] : [y, x]; return x !== y && k.length >= 4 && l.startsWith(k) && l.length - k.length <= 2; };
+// Auch richtig: Lösung → Begriffe, die auf dieselbe Frage ebenfalls stimmen. Sie kommen dort nie als falsche Antwort
+// und bei «Wo ist …?» nie als falscher Punkt vor.
+const ALSO = { 'Venen': ['Hohlvenen'], 'Lichtsinneszellen': ['Stäbchen', 'Zapfen'], 'Bewegungsnerven': ['peripheres Nervensystem'], 'Empfindungsnerven': ['peripheres Nervensystem'],
+  'Filter': ['Filterpapier'], 'Filterpapier': ['Filter'], 'Trägermaterial': ['Filterpapier', 'Filter'],
+  'Nervenfasern': ['Sehnerv'] };
+window.alsoRight = (a, x) => (ALSO[a] || []).includes(x);
+// Nur für die Auswahlfragen (bei «Wo ist …?» sind die Punkte eindeutig); wichtig für ältere Speicherstände ohne eigene falsche Antworten (d).
+const ALSO_TERM = { 'Stäbchen': ['Lichtsinneszellen'], 'Zapfen': ['Lichtsinneszellen'], 'Gehirn': ['zentrales Nervensystem'], 'Ringmuskel': ['Augenmuskel'],
+  'Rückenmark': ['zentrales Nervensystem', 'somatisches Nervensystem', 'vegetatives Nervensystem'], 'Nervenfasern': ['Nervenzellen'], 'Sehnerv': ['Nervenfasern'], 'Extrakt': ['Filtrat', 'Stoffgemisch'], 'Stoffgemisch|k6-extr': ['Rückstand', 'Filter', 'Filterpapier', 'Trichter', 'Abtrennung mit Filter'], 'peripheres Nervensystem|k3-nerven': ['Bewegungsnerven', 'Empfindungsnerven'], 'Abtrennung mit Filter': ['Filterpapier', 'Rückstand', 'Stoffgemisch', 'Trichter'],
+  'somatisches Nervensystem': ['Gehirn', 'Rückenmark'], 'Stoffumwandlung': ['Stoffwechsel'] };
 window.clash = function (x, y) {
   if (/\d/.test(x + y)) return false; // Zahlen und Einheiten: «m/s²» ist keine Kurzform von «0.5 m/s²»
+  if (twin(x, y)) return true;
   x = wordsOf(x); y = wordsOf(y); const [k, l] = x.length < y.length ? [x, y] : [y, x];
   return k.length > 0 && k.length < l.length && k.every(w => l.includes(w));
 };
-window.noClash = function (list, text) { const out = []; list.forEach(i => { if (!out.some(j => window.clash(text(i), text(j)))) out.push(i); }); return out; };
+// Diese Paare passen je auf dieselbe Frage. In Memory, Domino und Team-Rennen kommen sie darum nie in der gleichen Runde vor.
+const APART = [['Venen', 'Hohlvenen'], ['Stoffumwandlung', 'Stoffwechsel'], ['Lichtsinneszellen', 'Stäbchen'], ['Lichtsinneszellen', 'Zapfen'], ['Filter', 'Filterpapier'], ['Trägermaterial', 'Filterpapier'],
+  ['Extrakt', 'Stoffgemisch'], ['Extrakt', 'Filtrat']];
+const apart = (x, y) => window.clash(x, y) || APART.some(p => p.includes(x) && p.includes(y) && x !== y);
+window.noClash = function (list, text) { const out = []; list.forEach(i => { if (!out.some(j => apart(text(i), text(j)))) out.push(i); }); return out; };
 // Memory und Domino: Begriffe für eine Runde (jede Antwort einmal, keine Konflikte nach clash).
 // maxTerms = so viele sind mit diesen Karten höchstens möglich; pickTerms zieht zufällig, aber immer so viele wie möglich.
 const onceA = (cards, ids) => { const seen = new Set(); return ids.filter(i => !seen.has(cards[i].a) && seen.add(cards[i].a)); };
@@ -1666,11 +1685,8 @@ window.wrongIds = function (CARDS, id, n = 3) {
     const strict = c.ga && !c.frei && !c.img;
     order = strict ? [...own, ...byRel(pool.filter(i => CARDS[i].ga === c.ga)), ...byRel(pool.filter(i => CARDS[i].ga !== c.ga))] : [...own, ...byRel(pool)];
   }
-  // keine Einzahl/Mehrzahl-Variante der Lösung als falsche Antwort (z. B. Keimblatt ↔ Keimblätter)
-  const nrm = x => String(x).toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u');
-  const twin = (x, y) => { x = nrm(x); y = nrm(y); const [k, l] = x.length <= y.length ? [x, y] : [y, x]; return k.length >= 4 && l.startsWith(k) && l.length - k.length <= 2; };
   const seen = new Set([c.a]);
-  return order.filter(i => !seen.has(CARDS[i].a) && (c.w || (!twin(CARDS[i].a, c.a) && !window.clash(CARDS[i].a, c.a))) && seen.add(CARDS[i].a)).slice(0, n);
+  return order.filter(i => !seen.has(CARDS[i].a) && (c.w || (!window.clash(CARDS[i].a, c.a) && !window.alsoRight(c.a, CARDS[i].a) && !(ALSO_TERM[c.a] || []).includes(CARDS[i].a) && !(ALSO_TERM[c.a + '|' + c.img] || []).includes(CARDS[i].a))) && seen.add(CARDS[i].a)).slice(0, n);
 };
 window.SETS_ORIG = JSON.parse(JSON.stringify(window.SETS)); // Originalfassung (für den Editor)
 
@@ -1681,12 +1697,24 @@ window.SETS_EDITED = {};
 const FIXED_Q = [
   ['natech7-k3', 'Sehnerv', 'Er leitet die Nervenimpulse zum Gehirn.', 'Er leitet die Nervenimpulse vom Auge zum Gehirn.'],
   ['natech7-k3', 'Hörnerv', 'Er leitet die Nervenimpulse ins Gehirn.', 'Er leitet die Nervenimpulse vom Ohr zum Gehirn.'],
+  ['natech7-k3', 'somatisches Nervensystem', 'Es steuert die Reflexe und die bewussten und unbewussten Reaktionen.', 'Das zentrale und das periphere Nervensystem kann man in zwei Teile unterteilen. Der eine Teil steuert die Reflexe und die bewussten und unbewussten Reaktionen.'],
+  ['natech7-k3', 'vegetatives Nervensystem', 'Es steuert vor allem die Organe und Drüsen, zum Beispiel die Verdauung, die Tränendrüsen, das Atmen und das Blinzeln.', 'Es steuert vor allem die Organe und Drüsen, zum Beispiel den Darm bei der Verdauung oder die Tränendrüsen. Es kann aber auch Muskeln steuern, zum Beispiel die Muskeln für das Atmen.'],
+  ['natech7-k3', 'Empfindungsnerven', 'Sie leiten Nervenimpulse von den Sinnesorganen ins Rückenmark.', 'Sie leiten Nervenimpulse von Sinnesorganen wie der Haut ins Rückenmark.'],
+  ['natech7-k3', 'Falsch', 'Stimmt das? «Die Bewegungsnerven leiten Nervenimpulse von den Sinnesorganen ins Rückenmark.»', 'Stimmt das? «Die Bewegungsnerven leiten Nervenimpulse von Sinnesorganen wie der Haut ins Rückenmark.»'],
+  ['natech7-k3', 'Richtig', 'Stimmt das? «Bei einem Reflex ist das Gehirn nicht beteiligt.»', 'Stimmt das? «Der Kniesehnenreflex wird vom Rückenmark gesteuert, nicht vom Gehirn.»'],
+  ['natech7-k3', 'die Empfindungsnerven', 'Welche Nerven leiten die Nervenimpulse von den Sinnesorganen zum Rückenmark?', 'Welche Nerven leiten die Nervenimpulse von Sinnesorganen wie der Haut zum Rückenmark?'],
+  ['natech7-k2', 'Gehirn', 'Diese Steuerzentrale lenkt auch alle Bewegungen deines Körpers.', 'Diese Steuerzentrale lenkt auch alle bewussten Bewegungen deines Körpers.'],
+  ['natech7-k2', 'das Gehirn', 'Was steuert alle Bewegungen deines Körpers?', 'Was steuert alle bewussten Bewegungen deines Körpers?'],
+  ['natech7-k2', 'Stoffumwandlung', 'Was macht der Körper in den Zellen damit?', 'Was macht der Körper in den Zellen mit den aufgenommenen Stoffen?'],
+  ['natech7-k2', 'Stoffumwandlung', 'Welcher Vorgang des Stoffwechsels passt zur Frage? «Was macht der Körper in den Zellen damit?»', 'Welcher Vorgang des Stoffwechsels passt zur Frage? «Was macht der Körper in den Zellen mit den aufgenommenen Stoffen?»'],
+  ['natech7-k6', 'Adsorbieren', 'Welches Trennverfahren ist gemeint? Es Stoffe lagern sich an einem Haftstoff wie Aktivkohle an.', 'Welches Trennverfahren ist gemeint? Stoffe lagern sich an einem Haftstoff wie Aktivkohle an.'],
+  ['natech7-k6', 'Chromatografieren', 'Welches Trennverfahren ist gemeint? Es Stoffe wandern verschieden gut auf einem Trägermaterial und bleiben an verschiedenen Stellen hängen.', 'Welches Trennverfahren ist gemeint? Stoffe wandern verschieden gut auf einem Trägermaterial und bleiben an verschiedenen Stellen hängen.'],
 ];
 window.applySetEdits = function (sets) {
   Object.entries(sets || {}).forEach(([id, e]) => {
     const S = window.SETS.find(x => x.id === id);
     if (!S || !e || !Array.isArray(e.cards)) return;
-    FIXED_Q.forEach(([s, a, alt, neu]) => { if (s === id) e.cards.forEach(c => { if (c && c.a === a && c.q === alt) c.q = neu; }); });
+    FIXED_Q.forEach(([s, a, alt, neu]) => { if (s === id) e.cards.forEach(c => { if (c && c.a === a && c.q === alt) { c.q = neu; const o = window.SETS_ORIG.find(x => x.id === s).cards.find(x => x.q === neu && x.a === a); if (o && o.x && !c.x) c.x = o.x; } }); });
     S.cards = e.cards; window.SETS_EDITED[id] = e.savedAt || true;
   });
   window.normalizeSets();
