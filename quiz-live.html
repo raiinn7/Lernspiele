@@ -147,7 +147,7 @@ button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:di
 <script>window.Peer || document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script>
 'use strict';
-const VERSION = 'V25';
+const VERSION = 'V26';
 // Lehrperson = Seite unter /lehrperson/ geöffnet (passwortgeschützt). Nur dann gibt es «Spiel leiten».
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrperson/' : '/';
@@ -188,7 +188,7 @@ function idsFor(topics) { return CARDS.map((c, i) => i).filter(i => topics.has(C
 // Auswahlfragen (w) haben eigene Ablenker: dort darf dieselbe Antwort (z. B. «Richtig») mehrmals vorkommen
 function uniqA(ids) { const seen = new Set(), key = c => c.w ? 'w:' + c.q + '|' + c.a : (c.loc ? 'wo:' : '') + c.a; return ids.filter(i => !seen.has(key(CARDS[i])) && seen.add(key(CARDS[i]))); }
 // «Wo ist …?»: Namen der Punkte im Bild (richtiger + andere), n = höchstens so viele
-function locNames(c, n) { const all = Object.keys(IMGS[c.img].pts); return shuffle([c.a, ...shuffle(all.filter(x => x !== c.a)).slice(0, (n || 99) - 1)]); }
+function locNames(c, n) { const all = Object.keys(IMGS[c.img].pts).filter(x => !window.alsoRight(c.a, x)); return shuffle([c.a, ...shuffle(all.filter(x => x !== c.a)).slice(0, (n || 99) - 1)]); }
 function optsFor(id) { // richtige Antwort + 3 Ablenker (Auswahl in sets.js: gleiche Form, eigene, Gruppe, Thema)
   return shuffle([id, ...window.wrongIds(CARDS, id)]);
 }
