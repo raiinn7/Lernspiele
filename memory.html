@@ -71,7 +71,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script>
 'use strict';
 {
-const VERSION = 'V10';
+const VERSION = 'V11';
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname); // Klassenmodus nur auf der Lehrpersonen-Seite
 const TEAMS = [['Fuchs', '🦊', '#d9661f'], ['Eule', '🦉', '#7048b8'], ['Frosch', '🐸', '#2b8a3e'], ['Delfin', '🐬', '#1c6fc4'], ['Biene', '🐝', '#a37900'], ['Igel', '🦔', '#8d5e43']];
 const app = document.getElementById('app');
@@ -131,8 +131,8 @@ function setup() {
         mode('solo', '🧠 Alleine spielen', 'Finde alle Paare mit möglichst wenigen Zügen.'),
         mode('class', '🖥️ Klassenmodus am Beamer', 'Teams sind abwechselnd dran. Wer ein Paar findet, bekommt einen Punkt und darf nochmals.')) : null,
       O.mode === 'class' ? h('div', { class: 'row', style: 'margin-top:12px' }, h('b', null, 'Anzahl Teams: '), teamSel) : null,
-      O.mode === 'solo' && best ? h('p', { class: 'muted' }, 'Dein Rekord bei dieser Grösse: ' + best.moves + ' Züge in ' + fmt(best.ms)) : null,
-      h('div', { class: 'row', style: 'margin-top:16px' }, go)));
+      O.mode === 'solo' && best ? h('p', { class: 'muted' }, 'Dein Rekord bei dieser Grösse: ' + best.moves + ' Züge in ' + fmt(best.ms)) : null),
+    startBar(go));
 }
 
 /* ---------- Spiel ---------- */

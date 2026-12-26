@@ -36,7 +36,7 @@ Die Geräte verbinden sich über PeerJS direkt und verschlüsselt miteinander.
 - Damit sich alle Geräte finden, auch wenn Vercel mehrere Instanzen startet, braucht es eine Redis-Datenbank (Vercel → Storage → Upstash for Redis, Gratis-Plan). Die Adresse kommt automatisch als Umgebungsvariable (`REDIS_URL` oder `KV_URL`).
 - Prüfen: `https://<deine-seite>/api/ws?ping=1` zeigt `"ws":true` und `"redis":true`.
 - Reserve: Läuft die Seite ohne Server (lokal, GitHub Pages), nimmt Quiz Live automatisch PeerJS (direkte Verbindung über 0.peerjs.com).
-- `verbindungstest.html` prüft auf einem Gerät jeden Schritt einzeln.
+- `verbindungstest.html` zeigt den SuS nur «Klappt» oder «Klappt nicht». Alle Schritte einzeln stehen zugeklappt unter «Details für die Lehrperson».
 - Lokal testen: `npm install`, dann `QL_PORT=3001 node api/ws.js` und die Seite mit `?wsurl=ws://127.0.0.1:3001/api/ws` öffnen.
 
 ## Seiten für SuS und Lehrpersonen
@@ -58,6 +58,7 @@ Die Geräte verbinden sich über PeerJS direkt und verschlüsselt miteinander.
 - `lehrperson/index.html` hält den Raum (Code) offen. Spiele werden darin im Rahmen (iframe, `?embed=1&code=…`) geöffnet und bekommen die SuS über eine Brücke (`BridgePeer` in `net.js`).
 - Beim Spielwechsel schickt die Spielleitung alle SuS mit `{t:'go'}` auf die passende Seite (`quiz-live.html`, `tauziehen.html`, `angeln.html`) oder in den Warteraum `lobby.html`.
 - Üben im Warteraum (`ueben.js`): Solange die SuS warten, üben sie die Fragen, die die Lehrperson gerade gewählt hat (Fragensatz und Themen oder Kopfrechnen). Die Spielleitung schickt nur die Auswahl mit (`prac` in `{t:'lobby'}`), die Karten holt sich das Gerät aus `sets.js`. Im allgemeinen Warteraum `lobby.html` gilt die zuletzt gewählte Auswahl (Nachricht `prac` aus dem Rahmen); wurde noch nichts gewählt, erscheint der normale Wartebildschirm. Bei Memory und Domino am Beamer wird nicht geübt. Hat ein Gerät einen anderen Stand der bearbeiteten Fragen als die Lehrperson (`prac.v`), holt es sie zuerst neu. Eine Frage wiederholt sich erst, wenn alle gewählten Fragen dran waren (auch falsch beantwortete; gemerkt in `sessionStorage`). Geübtes zählt nicht fürs Spiel.
-- «← Lernarena» im Spiel oder «🏠 Übersicht» unten links führt zurück zur Übersicht; die Lobby bleibt offen.
-- Personen werden an einer Kennung pro Tab erkannt (`persId()` in `net.js`), nicht am Namen. Gleiche Vornamen bekommen eine Nummer («Lena», «Lena 2»); die Spielleitung gibt diesen Namen an das Spiel weiter.
+- Im Spiel zeigt eine schmale Leiste ganz oben den Code, die Anzahl SuS und «🏠 Übersicht». Der Knopf führt zurück zur Übersicht; die Lobby bleibt offen.
+- Lädt die Lehrperson die Seite neu (F5), öffnet sich die Lobby mit dem gleichen Code wieder und die SuS melden sich von selbst neu an. Ein laufendes Spiel geht dabei verloren. Code und Namen liegen dafür höchstens 30 Minuten im Browser-Tab der Lehrperson (`sessionStorage`).
+- Namen: Jedes Browserfenster hat eine Kennung (`playerId` in `net.js`), die in der Lobby und in allen Spielen gleich bleibt. Gleiche Vornamen werden nummeriert («Lena», «Lena 2»).
 - Interne Bezeichnungen wie `lernspiele-quiz-` oder `lernspiele-set` heissen absichtlich noch gleich: Sie sind unsichtbar, und eine Änderung würde Anmeldung und gespeicherte Auswahl zurücksetzen.

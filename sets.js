@@ -1677,10 +1677,16 @@ window.SETS_ORIG = JSON.parse(JSON.stringify(window.SETS)); // Originalfassung (
 // Änderungen aus dem Fragen-Editor der Lehrperson: liegen auf dem Server (api/sets) und ersetzen die Karten hier.
 // Die Spiele warten mit «SETS_READY» darauf (höchstens 2.5 Sekunden, sonst gelten die Karten aus dieser Datei).
 window.SETS_EDITED = {};
+// Korrigierte Fragen: gelten auch dort, wo im Editor noch die alte Fassung gespeichert ist (Satz, Antwort, alt → neu)
+const FIXED_Q = [
+  ['natech7-k3', 'Sehnerv', 'Er leitet die Nervenimpulse zum Gehirn.', 'Er leitet die Nervenimpulse vom Auge zum Gehirn.'],
+  ['natech7-k3', 'Hörnerv', 'Er leitet die Nervenimpulse ins Gehirn.', 'Er leitet die Nervenimpulse vom Ohr ins Gehirn.'],
+];
 window.applySetEdits = function (sets) {
   Object.entries(sets || {}).forEach(([id, e]) => {
     const S = window.SETS.find(x => x.id === id);
     if (!S || !e || !Array.isArray(e.cards)) return;
+    FIXED_Q.forEach(([s, a, alt, neu]) => { if (s === id) e.cards.forEach(c => { if (c && c.a === a && c.q === alt) c.q = neu; }); });
     S.cards = e.cards; window.SETS_EDITED[id] = e.savedAt || true;
   });
   window.normalizeSets();
@@ -1719,7 +1725,7 @@ window.SET_CATALOG = {
 // opts: { current: Set-ID oder 'math', math: true wenn das Spiel Kopfrechnen kann, onPick(id) mit id = Set-ID oder 'math' }
 window.fragenPicker = function (opts) {
   if (!document.getElementById('fpStyle')) { const st = document.createElement('style'); st.id = 'fpStyle'; st.textContent = `
-.fp{margin-bottom:12px}.fp-cls{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;background:#f1f3f5;border-radius:12px;margin-bottom:10px}
+.fp{margin-bottom:12px}.fp-cls{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;padding:5px;background:#f1f3f5;border-radius:12px;margin-bottom:10px}
 .fp-cls button{border:0;border-radius:9px;padding:8px 6px;background:transparent;font:700 15px "Segoe UI",system-ui,sans-serif;color:#343a40;cursor:pointer}.fp-cls button.on{background:var(--acc,#0b7285);color:#fff}
 @media (max-width:480px){.fp-cls button{font-size:13px;padding:8px 2px;white-space:nowrap}}
 .fp-sub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
@@ -1731,18 +1737,21 @@ window.fragenPicker = function (opts) {
   // Ausgangslage aus dem aktuellen Fragensatz ableiten
   let P = (() => { try { return JSON.parse(localStorage.getItem('lernspiele-pick')) || {}; } catch (e) { return {}; } })();
   for (const kl of Object.keys(CAT)) for (const f of ['nt', 'mathe']) CAT[kl][f].forEach(it => { if ((opts.current === 'math' && it.math === 'kopf') || (it.set && it.set === opts.current)) P = { kl, f }; });
-  P.kl = CAT[P.kl] ? P.kl : '7'; P.f = P.f === 'mathe' ? 'mathe' : 'nt';
+  // Nur anbieten, wozu es Fragen gibt; gibt es nur eine Stufe bzw. ein Fach, braucht es dafür keine Knöpfe
+  const listOf = (kl, f) => CAT[kl][f].filter(usable), FS = ['nt', 'mathe'];
+  const KL = Object.keys(CAT).filter(kl => FS.some(f => listOf(kl, f).length));
   const box = document.createElement('div'); box.className = 'fp';
   const draw = () => {
+    if (!KL.includes(P.kl)) P.kl = KL[0] || '7';
+    const F = FS.filter(f => listOf(P.kl, f).length); if (!F.includes(P.f)) P.f = F[0] || 'nt';
     try { localStorage.setItem('lernspiele-pick', JSON.stringify(P)); } catch (e) { }
-    const list = CAT[P.kl][P.f], cnt = f => CAT[P.kl][f].filter(usable).length;
-    box.innerHTML = `<div class="fp-cls">${Object.keys(CAT).map(k => `<button type="button" data-kl="${k}" class="${k === P.kl ? 'on' : ''}">${+k - 6}. Oberstufe</button>`).join('')}</div>
-      <div class="fp-sub">${[['nt', '🔬', 'Natur und Technik', 'NaTech ' + P.kl], ['mathe', '📐', 'Mathematik', 'Lernumgebungen']].map(([f, ic, t, s]) => `<button type="button" data-f="${f}" class="${f === P.f ? 'on' : ''}"><span class="ic">${ic}</span><span><b>${t}</b><small>${s} · ${cnt(f)} verfügbar</small></span></button>`).join('')}</div>`;
-    const sel = document.createElement('select');
-    if (!list.length) sel.innerHTML = '<option>Noch keine Einträge</option>', sel.disabled = true;
-    else sel.innerHTML = (list.some(it => usable(it) && (it.set === opts.current || (it.math === 'kopf' && opts.current === 'math'))) ? '' : '<option value="" selected disabled>– auswählen –</option>') +
-      list.map((it, i) => `<option value="${i}" ${usable(it) ? '' : 'disabled'} ${usable(it) && (it.set === opts.current || (it.math === 'kopf' && opts.current === 'math')) ? 'selected' : ''}>${it.k}${it.n ? ' – ' + it.n : ''}${usable(it) ? '' : ' (folgt)'}</option>`).join('');
-    sel.onchange = () => { const it = list[+sel.value]; if (!it) return; opts.onPick(it.set && has(it.set) ? it.set : 'math'); };
+    const list = listOf(P.kl, P.f), isCur = it => it.set ? it.set === opts.current : opts.current === 'math';
+    box.innerHTML = (KL.length > 1 ? `<div class="fp-cls">${KL.map(k => `<button type="button" data-kl="${k}" class="${k === P.kl ? 'on' : ''}">${+k - 6}. Oberstufe</button>`).join('')}</div>` : '') +
+      (F.length > 1 ? `<div class="fp-sub">${[['nt', '🔬', 'Natur und Technik'], ['mathe', '📐', 'Mathematik']].filter(([f]) => F.includes(f)).map(([f, ic, t]) => `<button type="button" data-f="${f}" class="${f === P.f ? 'on' : ''}"><span class="ic">${ic}</span><b>${t}</b></button>`).join('')}</div>` : '');
+    const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Kapitel');
+    sel.innerHTML = (list.some(isCur) ? '' : '<option value="" selected disabled>– auswählen –</option>') +
+      list.map((it, i) => `<option value="${i}" ${isCur(it) ? 'selected' : ''}>${it.k}${it.n ? ' – ' + it.n : ''}</option>`).join('');
+    sel.onchange = () => { const it = list[+sel.value]; if (it) opts.onPick(it.set || 'math'); };
     box.appendChild(sel);
     box.querySelectorAll('[data-kl]').forEach(b => b.onclick = () => { P.kl = b.dataset.kl; draw(); });
     box.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { P.f = b.dataset.f; draw(); });
