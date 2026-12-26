@@ -670,7 +670,7 @@ window.SETS = [
     { t: 'reiz', q: 'Mit diesem Sinnesorgan nimmst du diesen Reiz wahr: Geschmacksstoffe: süss, sauer, salzig, bitter, umami.', a: 'Zunge', ga: 'die', frei: 1, g: 'sinn' },
     { t: 'reiz', q: 'Mit diesem Sinnesorgan nimmst du diesen Reiz wahr: Berührung, Druck, Wärme, Kälte und Schmerz.', a: 'Haut', ga: 'die', frei: 1, g: 'sinn' },
     { t: 'nerv', q: 'Hier werden die Nervenimpulse beurteilt. Hier entscheidest du und hier spürst du zum Beispiel Schmerz.', a: 'Gehirn', ga: 'das', d: ['Rückenmark', 'peripheres Nervensystem', 'vegetatives Nervensystem'] },
-    { t: 'nerv', q: 'Es liegt in einem Kanal in der Wirbelsäule und leitet die Nervenimpulse weiter. Bei Reflexen schickt es sofort selbst Nervenimpulse in die Muskeln.', a: 'Rückenmark', ga: 'das' },
+    { t: 'nerv', q: 'Es liegt in einem Kanal in der Wirbelsäule und leitet die Nervenimpulse weiter. Bei Reflexen schickt es sofort selbst Nervenimpulse in die Muskeln.', a: 'Rückenmark', ga: 'das', d: ['Gehirn', 'Knochenmark', 'peripheres Nervensystem'] },
     { t: 'nerv', q: 'Sie leiten Nervenimpulse von Sinnesorganen wie der Haut ins Rückenmark.', a: 'Empfindungsnerven', ga: 'pl', d: ['Bewegungsnerven', 'Sehnerven', 'Hörnerven'] },
     { t: 'nerv', q: 'Sie leiten Nervenimpulse vom Rückenmark zu den Muskeln, Organen und Drüsen.', a: 'Bewegungsnerven', ga: 'pl', d: ['Empfindungsnerven', 'Sinneszellen', 'Geruchsnerven'] },
     { t: 'nerv', q: 'Das Gehirn und das Rückenmark zusammen.', a: 'zentrales Nervensystem', ga: 'das', g: 'ns' },
@@ -917,8 +917,8 @@ window.SETS = [
     { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'Zapfen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'pl', d: ['Stäbchen', 'Nervenzellen', 'Nervenfasern'] },
     { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'gelber Fleck', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'der' },
     { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'blinder Fleck', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'der' },
-    { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'Nervenfasern', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'pl' },
-    { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'Sehnerv', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'der' },
+    { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'Nervenfasern', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'pl', d: ['Lichtstrahlen', 'Stäbchen', 'Zapfen'] },
+    { t: 'sehen', q: 'Was ist bei der Netzhaut markiert?', a: 'Sehnerv', g: 'b-k3-netzhaut', img: 'k3-netzhaut', ga: 'der', d: ['blinder Fleck', 'gelber Fleck', 'Lichtstrahlen'] },
     { t: 'sehen', q: 'Wo sind «Lichtstrahlen»? Tippe auf den richtigen Punkt.', a: 'Lichtstrahlen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
     { t: 'sehen', q: 'Wo sind «Nervenzellen»? Tippe auf den richtigen Punkt.', a: 'Nervenzellen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
     { t: 'sehen', q: 'Wo sind «Lichtsinneszellen»? Tippe auf den richtigen Punkt.', a: 'Lichtsinneszellen', g: 'b-k3-netzhaut', img: 'k3-netzhaut', loc: true },
@@ -1472,7 +1472,7 @@ window.SETS = [
     { t: 'trenn', q: 'Wo ist «Rückstand»? Tippe auf den richtigen Punkt.', a: 'Rückstand', g: 'b-k6-filtr', img: 'k6-filtr', loc: true },
     { t: 'trenn', q: 'Was ist bei der Extraktion markiert?', a: 'Stoffgemisch', g: 'b-k6-extr', img: 'k6-extr', ga: 'das' },
     { t: 'trenn', q: 'Was ist bei der Extraktion markiert?', a: 'Lösungsmittel', g: 'b-k6-extr', img: 'k6-extr', ga: 'das' },
-    { t: 'trenn', q: 'Was ist bei der Extraktion markiert?', a: 'Extrakt', g: 'b-k6-extr', img: 'k6-extr', ga: 'der' },
+    { t: 'trenn', q: 'Was ist bei der Extraktion markiert?', a: 'Extrakt', g: 'b-k6-extr', img: 'k6-extr', ga: 'der', d: ['Stoffgemisch', 'Lösungsmittel', 'Rückstand'] },
     { t: 'trenn', q: 'Wo ist «Stoffgemisch»? Tippe auf den richtigen Punkt.', a: 'Stoffgemisch', g: 'b-k6-extr', img: 'k6-extr', loc: true },
     { t: 'trenn', q: 'Wo ist «Lösungsmittel»? Tippe auf den richtigen Punkt.', a: 'Lösungsmittel', g: 'b-k6-extr', img: 'k6-extr', loc: true },
     { t: 'trenn', q: 'Wo ist «Extrakt»? Tippe auf den richtigen Punkt.', a: 'Extrakt', g: 'b-k6-extr', img: 'k6-extr', loc: true },
@@ -1640,10 +1640,12 @@ const twin = (x, y) => { x = nrm(x); y = nrm(y); const [k, l] = x.length <= y.le
 // Auch richtig: Lösung → Begriffe, die auf dieselbe Frage ebenfalls stimmen. Sie kommen dort nie als falsche Antwort
 // und bei «Wo ist …?» nie als falscher Punkt vor.
 const ALSO = { 'Venen': ['Hohlvenen'], 'Lichtsinneszellen': ['Stäbchen', 'Zapfen'], 'Bewegungsnerven': ['peripheres Nervensystem'], 'Empfindungsnerven': ['peripheres Nervensystem'],
-  'Filter': ['Filterpapier'], 'Filterpapier': ['Filter'], 'Trägermaterial': ['Filterpapier', 'Filter'] };
+  'Filter': ['Filterpapier'], 'Filterpapier': ['Filter'], 'Trägermaterial': ['Filterpapier', 'Filter'],
+  'Nervenfasern': ['Sehnerv'] };
 window.alsoRight = (a, x) => (ALSO[a] || []).includes(x);
 // Nur für die Auswahlfragen (bei «Wo ist …?» sind die Punkte eindeutig); wichtig für ältere Speicherstände ohne eigene falsche Antworten (d).
-const ALSO_TERM = { 'Stäbchen': ['Lichtsinneszellen'], 'Zapfen': ['Lichtsinneszellen'], 'Gehirn': ['zentrales Nervensystem'], 'Ringmuskel': ['Augenmuskel'] };
+const ALSO_TERM = { 'Stäbchen': ['Lichtsinneszellen'], 'Zapfen': ['Lichtsinneszellen'], 'Gehirn': ['zentrales Nervensystem'], 'Ringmuskel': ['Augenmuskel'],
+  'Rückenmark': ['zentrales Nervensystem', 'somatisches Nervensystem', 'vegetatives Nervensystem'], 'Nervenfasern': ['Nervenzellen'], 'Sehnerv': ['Nervenfasern'], 'Extrakt': ['Filtrat'], 'Stoffumwandlung': ['Stoffwechsel'] };
 window.clash = function (x, y) {
   if (/\d/.test(x + y)) return false; // Zahlen und Einheiten: «m/s²» ist keine Kurzform von «0.5 m/s²»
   if (twin(x, y)) return true;
