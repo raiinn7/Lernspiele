@@ -1204,7 +1204,7 @@ function sData(d) {
 Promise.all([netCheck(), window.SETS_READY]).then(() => {
   const q = new URLSearchParams(location.search);
   useSet(q.get('set') || local('lernspiele-set'));
-  if (q.get('code') && !EMBED) {
+  if (q.get('code') && !EMBED && q.get('embed') !== '1') { // embed=1 ohne Rahmen: Link der Lehrperson in neuem Tab, kein Beitritt
     S.code = q.get('code').replace(/\D/g, '').slice(0, 5); S.name = q.get('name') || 'Gast';
     S.cid = playerId(); S.t0 = Date.now();
     return sConnect();
