@@ -1484,7 +1484,7 @@ window.SETS = [
     { t: 'trenn', q: 'Wo ist «Destillat»? Tippe auf den richtigen Punkt.', a: 'Destillat', g: 'b-k6-dest', img: 'k6-dest', loc: true },
     { t: 'trenn', q: 'Was ist bei der Adsorption markiert?', a: 'Zugabe von Aktivkohle', g: 'b-k6-ads', img: 'k6-ads', ga: 'die' },
     { t: 'trenn', q: 'Was ist bei der Adsorption markiert?', a: 'Anlagerung an Aktivkohle', g: 'b-k6-ads', img: 'k6-ads', ga: 'die' },
-    { t: 'trenn', q: 'Was ist bei der Adsorption markiert?', a: 'Abtrennung mit Filter', g: 'b-k6-ads', img: 'k6-ads', ga: 'die' },
+    { t: 'trenn', q: 'Was ist bei der Adsorption markiert?', a: 'Abtrennung mit Filter', g: 'b-k6-ads', img: 'k6-ads', ga: 'die', d: ['Zugabe von Aktivkohle', 'Anlagerung an Aktivkohle', 'Destillat'] },
     { t: 'trenn', q: 'Wo ist «Zugabe von Aktivkohle»? Tippe auf den richtigen Punkt.', a: 'Zugabe von Aktivkohle', g: 'b-k6-ads', img: 'k6-ads', loc: true },
     { t: 'trenn', q: 'Wo ist «Anlagerung an Aktivkohle»? Tippe auf den richtigen Punkt.', a: 'Anlagerung an Aktivkohle', g: 'b-k6-ads', img: 'k6-ads', loc: true },
     { t: 'trenn', q: 'Wo ist «Abtrennung mit Filter»? Tippe auf den richtigen Punkt.', a: 'Abtrennung mit Filter', g: 'b-k6-ads', img: 'k6-ads', loc: true },
@@ -1645,7 +1645,7 @@ const ALSO = { 'Venen': ['Hohlvenen'], 'Lichtsinneszellen': ['Stäbchen', 'Zapfe
 window.alsoRight = (a, x) => (ALSO[a] || []).includes(x);
 // Nur für die Auswahlfragen (bei «Wo ist …?» sind die Punkte eindeutig); wichtig für ältere Speicherstände ohne eigene falsche Antworten (d).
 const ALSO_TERM = { 'Stäbchen': ['Lichtsinneszellen'], 'Zapfen': ['Lichtsinneszellen'], 'Gehirn': ['zentrales Nervensystem'], 'Ringmuskel': ['Augenmuskel'],
-  'Rückenmark': ['zentrales Nervensystem', 'somatisches Nervensystem', 'vegetatives Nervensystem'], 'Nervenfasern': ['Nervenzellen'], 'Sehnerv': ['Nervenfasern'], 'Extrakt': ['Filtrat', 'Stoffgemisch'], 'Abtrennung mit Filter': ['Filterpapier', 'Rückstand'],
+  'Rückenmark': ['zentrales Nervensystem', 'somatisches Nervensystem', 'vegetatives Nervensystem'], 'Nervenfasern': ['Nervenzellen'], 'Sehnerv': ['Nervenfasern'], 'Extrakt': ['Filtrat', 'Stoffgemisch'], 'Abtrennung mit Filter': ['Filterpapier', 'Rückstand', 'Stoffgemisch', 'Trichter'],
   'somatisches Nervensystem': ['zentrales Nervensystem', 'Gehirn', 'Rückenmark'], 'Stoffumwandlung': ['Stoffwechsel'] };
 window.clash = function (x, y) {
   if (/\d/.test(x + y)) return false; // Zahlen und Einheiten: «m/s²» ist keine Kurzform von «0.5 m/s²»
@@ -1654,7 +1654,8 @@ window.clash = function (x, y) {
   return k.length > 0 && k.length < l.length && k.every(w => l.includes(w));
 };
 // Diese Paare passen je auf dieselbe Frage. In Memory, Domino und Team-Rennen kommen sie darum nie in der gleichen Runde vor.
-const APART = [['Venen', 'Hohlvenen'], ['Stoffumwandlung', 'Stoffwechsel'], ['Lichtsinneszellen', 'Stäbchen'], ['Lichtsinneszellen', 'Zapfen'], ['Filter', 'Filterpapier'], ['Trägermaterial', 'Filterpapier']];
+const APART = [['Venen', 'Hohlvenen'], ['Stoffumwandlung', 'Stoffwechsel'], ['Lichtsinneszellen', 'Stäbchen'], ['Lichtsinneszellen', 'Zapfen'], ['Filter', 'Filterpapier'], ['Trägermaterial', 'Filterpapier'],
+  ['somatisches Nervensystem', 'zentrales Nervensystem'], ['Extrakt', 'Stoffgemisch'], ['Extrakt', 'Filtrat']];
 const apart = (x, y) => window.clash(x, y) || APART.some(p => p.includes(x) && p.includes(y) && x !== y);
 window.noClash = function (list, text) { const out = []; list.forEach(i => { if (!out.some(j => apart(text(i), text(j)))) out.push(i); }); return out; };
 // Memory und Domino: Begriffe für eine Runde (jede Antwort einmal, keine Konflikte nach clash).
