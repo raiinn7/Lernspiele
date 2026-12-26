@@ -1472,7 +1472,7 @@ window.SETS = [
     { t: 'trenn', q: 'Wo ist «Rückstand»? Tippe auf den richtigen Punkt.', a: 'Rückstand', g: 'b-k6-filtr', img: 'k6-filtr', loc: true },
     { t: 'trenn', q: 'Was ist bei der Extraktion markiert?', a: 'Stoffgemisch', g: 'b-k6-extr', img: 'k6-extr', ga: 'das' },
     { t: 'trenn', q: 'Was ist bei der Extraktion markiert?', a: 'Lösungsmittel', g: 'b-k6-extr', img: 'k6-extr', ga: 'das' },
-    { t: 'trenn', q: 'Was ist bei der Extraktion markiert?', a: 'Extrakt', g: 'b-k6-extr', img: 'k6-extr', ga: 'der', d: ['Stoffgemisch', 'Lösungsmittel', 'Rückstand'] },
+    { t: 'trenn', q: 'Was ist bei der Extraktion markiert?', a: 'Extrakt', g: 'b-k6-extr', img: 'k6-extr', ga: 'der', d: ['Lösungsmittel', 'Rückstand', 'Destillat'] },
     { t: 'trenn', q: 'Wo ist «Stoffgemisch»? Tippe auf den richtigen Punkt.', a: 'Stoffgemisch', g: 'b-k6-extr', img: 'k6-extr', loc: true },
     { t: 'trenn', q: 'Wo ist «Lösungsmittel»? Tippe auf den richtigen Punkt.', a: 'Lösungsmittel', g: 'b-k6-extr', img: 'k6-extr', loc: true },
     { t: 'trenn', q: 'Wo ist «Extrakt»? Tippe auf den richtigen Punkt.', a: 'Extrakt', g: 'b-k6-extr', img: 'k6-extr', loc: true },
@@ -1645,14 +1645,18 @@ const ALSO = { 'Venen': ['Hohlvenen'], 'Lichtsinneszellen': ['Stäbchen', 'Zapfe
 window.alsoRight = (a, x) => (ALSO[a] || []).includes(x);
 // Nur für die Auswahlfragen (bei «Wo ist …?» sind die Punkte eindeutig); wichtig für ältere Speicherstände ohne eigene falsche Antworten (d).
 const ALSO_TERM = { 'Stäbchen': ['Lichtsinneszellen'], 'Zapfen': ['Lichtsinneszellen'], 'Gehirn': ['zentrales Nervensystem'], 'Ringmuskel': ['Augenmuskel'],
-  'Rückenmark': ['zentrales Nervensystem', 'somatisches Nervensystem', 'vegetatives Nervensystem'], 'Nervenfasern': ['Nervenzellen'], 'Sehnerv': ['Nervenfasern'], 'Extrakt': ['Filtrat'], 'Stoffumwandlung': ['Stoffwechsel'] };
+  'Rückenmark': ['zentrales Nervensystem', 'somatisches Nervensystem', 'vegetatives Nervensystem'], 'Nervenfasern': ['Nervenzellen'], 'Sehnerv': ['Nervenfasern'], 'Extrakt': ['Filtrat', 'Stoffgemisch'], 'Abtrennung mit Filter': ['Filterpapier', 'Rückstand'],
+  'somatisches Nervensystem': ['zentrales Nervensystem', 'Gehirn', 'Rückenmark'], 'Stoffumwandlung': ['Stoffwechsel'] };
 window.clash = function (x, y) {
   if (/\d/.test(x + y)) return false; // Zahlen und Einheiten: «m/s²» ist keine Kurzform von «0.5 m/s²»
   if (twin(x, y)) return true;
   x = wordsOf(x); y = wordsOf(y); const [k, l] = x.length < y.length ? [x, y] : [y, x];
   return k.length > 0 && k.length < l.length && k.every(w => l.includes(w));
 };
-window.noClash = function (list, text) { const out = []; list.forEach(i => { if (!out.some(j => window.clash(text(i), text(j)))) out.push(i); }); return out; };
+// Diese Paare passen je auf dieselbe Frage. In Memory, Domino und Team-Rennen kommen sie darum nie in der gleichen Runde vor.
+const APART = [['Venen', 'Hohlvenen'], ['Stoffumwandlung', 'Stoffwechsel'], ['Lichtsinneszellen', 'Stäbchen'], ['Lichtsinneszellen', 'Zapfen'], ['Filter', 'Filterpapier'], ['Trägermaterial', 'Filterpapier']];
+const apart = (x, y) => window.clash(x, y) || APART.some(p => p.includes(x) && p.includes(y) && x !== y);
+window.noClash = function (list, text) { const out = []; list.forEach(i => { if (!out.some(j => apart(text(i), text(j)))) out.push(i); }); return out; };
 // Memory und Domino: Begriffe für eine Runde (jede Antwort einmal, keine Konflikte nach clash).
 // maxTerms = so viele sind mit diesen Karten höchstens möglich; pickTerms zieht zufällig, aber immer so viele wie möglich.
 const onceA = (cards, ids) => { const seen = new Set(); return ids.filter(i => !seen.has(cards[i].a) && seen.add(cards[i].a)); };
@@ -1707,7 +1711,7 @@ window.applySetEdits = function (sets) {
   Object.entries(sets || {}).forEach(([id, e]) => {
     const S = window.SETS.find(x => x.id === id);
     if (!S || !e || !Array.isArray(e.cards)) return;
-    FIXED_Q.forEach(([s, a, alt, neu]) => { if (s === id) e.cards.forEach(c => { if (c && c.a === a && c.q === alt) c.q = neu; }); });
+    FIXED_Q.forEach(([s, a, alt, neu]) => { if (s === id) e.cards.forEach(c => { if (c && c.a === a && c.q === alt) { c.q = neu; const o = window.SETS_ORIG.find(x => x.id === s).cards.find(x => x.q === neu && x.a === a); if (o && o.x && !c.x) c.x = o.x; } }); });
     S.cards = e.cards; window.SETS_EDITED[id] = e.savedAt || true;
   });
   window.normalizeSets();
