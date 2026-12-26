@@ -141,10 +141,11 @@ button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:di
 <script src="sets.js"></script>
 <script src="peerjs.min.js"></script>
 <script src="net.js"></script>
+<script src="ueben.js"></script>
 <script>window.Peer || document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script>
 'use strict';
-const VERSION = 'V20';
+const VERSION = 'V21';
 const KICK_WAIT = 5000; // ms, bis entfernte SuS wieder beitreten dürfen
 // Lehrperson = Seite unter /lehrperson/ geöffnet (passwortgeschützt). Nur dann gibt es «Spiel leiten».
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname);
@@ -352,7 +353,7 @@ function hostClose(conn) {
 }
 function refresh() { H.render && H.render(); }
 function sync(p) {
-  if (H.phase === 'lobby') return send(p, { t: 'lobby' });
+  if (H.phase === 'lobby') return send(p, { t: 'lobby', prac: pracMelden.last });
   if (H.phase === 'race') return p.unit ? send(p, unitMsg(p.unit, p.cid)) : send(p, { t: 'wait' });
   if (H.phase === 'kahoot') {
     const K = H.K; if (!p.inGame) return send(p, { t: 'wait' });
@@ -362,10 +363,13 @@ function sync(p) {
   }
 }
 function broadcastAll() { H.players.forEach(p => sync(p)); }
+// Gewählte Fragen: damit üben die SuS, solange sie in der Lobby warten (ueben.js)
+function pracSel() { return idsFor(H.topics).length < 4 ? null : { src: 'set', set: SET.id, topics: [...H.topics], loc: true }; }
+const pracMelden = uebenMelder(() => { if (H.phase === 'lobby') broadcastAll(); });
 
 /* ----- Lobby ----- */
 function hostLobby() {
-  H.render = hostLobby;
+  H.render = hostLobby; pracMelden(pracSel());
   const list = online();
   const ids = idsFor(H.topics);
   const start = h('button', { class: 'btn', style: 'font-size:20px;padding:14px 28px', onclick: startGame, disabled: !H.ready || !list.length || ids.length < 4 }, 'Spiel starten');
@@ -394,7 +398,8 @@ function hostLobby() {
         h('h2', { style: 'margin-top:18px' }, 'Dabei: ' + list.length),
         list.length ? h('div', { class: 'chips' }, list.map(p => h('span', { class: 'chip' }, p.name,
           h('button', { title: 'Entfernen', onclick: () => { H.kicked.set(p.cid, { name: p.name.replace(/ \d+$/, ''), t: Date.now() }); send(p, { t: 'kicked' }); H.players.delete(p.cid); try { p.conn.close(); } catch (e) { } hostLobby(); } }, '×'))))
-          : h('p', { class: 'muted' }, 'Noch niemand. Die Namen erscheinen hier, sobald jemand beitritt.')),
+          : h('p', { class: 'muted' }, 'Noch niemand. Die Namen erscheinen hier, sobald jemand beitritt.'),
+        h('p', { class: 'muted', style: 'font-size:14px;margin:12px 0 0' }, '✏️ Bis du startest, können die SuS die gewählten Fragen schon üben.')),
       h('div', { class: 'card' },
         h('h2', null, 'Spielart'), modeBox, kopts,
         h('h2', { style: 'margin-top:14px' }, 'Fragen'), setPicker(hostLobby), topicPicker(H.topics, hostLobby),
@@ -740,7 +745,7 @@ function retryLater() {
   if (C.retry || C.kicked) return;
   C.tries++;
   if (!C.joined && C.tries > 3) { clearTimeout(C.wd); return joinScreen(failText(C.stage)); }
-  status('Verbindung unterbrochen …', 'Ich verbinde dich neu. Lass diese Seite offen.');
+  uebenUnterbruch() || status('Verbindung unterbrochen …', 'Ich verbinde dich neu. Lass diese Seite offen.');
   C.retry = setTimeout(() => {
     C.retry = null;
     if (C.peer && (C.peer.destroyed || C.peer.disconnected)) { try { C.peer.destroy(); } catch (e) { } C.peer = null; }
@@ -756,7 +761,9 @@ function clientData(d) {
     case 'kicked': C.kicked = true; clientLeave(); return joinScreen(d.why === 'wait' ? `Bitte warte noch ${d.s || 1} Sekunde${d.s > 1 ? 'n' : ''} und versuche es dann nochmals – mit einem anderen Namen.` : d.why === 'name' ? 'Mit diesem Namen kannst du nicht beitreten. Wähle einen anderen Namen.' : 'Die Lehrperson hat dich aus dem Spiel genommen.\nWähle einen anderen Namen – nach 5 Sekunden kannst du wieder beitreten.');
     case 'go': // anderes Spiel mit diesem Code (z. B. Tauziehen): dorthin wechseln
       if (typeof d.url === 'string' && /^[a-z-]+\.html\?/.test(d.url)) { clientLeave(); location.href = d.url; } return;
-    case 'lobby': return status('Du bist dabei, ' + C.name + '!', 'Warte, bis die Lehrperson das Spiel startet.');
+    case 'lobby': { const t = 'Du bist dabei, ' + C.name + '!';
+      return uebenZeigen(d.prac, uebenInfo('🎮', t, 'Du kannst üben, bis die Lehrperson das Spiel startet.'), el => show(topbar(() => { clientLeave(); home(); }, C.name), el))
+        || status(t, 'Warte, bis die Lehrperson das Spiel startet.'); }
     case 'wait': return status('Das Spiel läuft schon.', 'Du bist bei der nächsten Runde dabei.');
     case 'race': return clientRace(d);
     case 'kq': return clientKq(d);

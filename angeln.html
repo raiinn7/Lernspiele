@@ -143,9 +143,10 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="sets.js"></script>
 <script src="peerjs.min.js"></script>
 <script src="net.js"></script>
+<script src="ueben.js"></script>
 <script>
 'use strict';
-const VERSION = 'V14';
+const VERSION = 'V16';
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrperson/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -729,17 +730,6 @@ function optsFor(id) { // richtige Antwort + 3 Ablenker (Auswahl in sets.js: gle
   return shuffle([CARDS[id].a, ...window.wrongIds(CARDS, id).map(i => CARDS[i].a)]);
 }
 const MATH_LV = { 1: 'Leicht (bis 20, Einmaleins)', 2: 'Mittel (bis 100, Einmaleins bis 12)', 3: 'Schwer (bis 1000, grosses Einmaleins)' };
-function mathTask(ops, lv) {
-  const op = ops[rnd(0, ops.length - 1)]; let a, b, r;
-  if (op === '+') { const M = [20, 100, 1000][lv - 1]; r = rnd(lv === 1 ? 5 : 20, M); a = rnd(1, r - 1); b = r - a; }
-  if (op === '−') { const M = [20, 100, 1000][lv - 1]; a = rnd(lv === 1 ? 5 : 20, M); b = rnd(1, a - 1); r = a - b; }
-  if (op === '·') { if (lv === 1) { a = rnd(1, 10); b = rnd(1, 10); } else if (lv === 2) { a = rnd(2, 12); b = rnd(2, 12); } else { a = rnd(11, 25); b = rnd(3, 9); } r = a * b; }
-  if (op === ':') { let x, y; if (lv === 1) { x = rnd(1, 10); y = rnd(1, 10); } else if (lv === 2) { x = rnd(2, 12); y = rnd(2, 12); } else { x = rnd(11, 25); y = rnd(3, 9); } a = x * y; b = y; r = x; }
-  const set = new Set([r]), cand = shuffle([r + 1, r - 1, r + 2, r - 2, r + 10, r - 10, r + (op === '·' || op === ':' ? b : 3), r * 1 + 5]);
-  if (r > 9) cand.unshift(+String(r).split('').reverse().join(''));
-  for (const x of cand) { if (set.size >= 4) break; if (x >= 0 && x !== r) set.add(x); }
-  return { q: a + ' ' + op + ' ' + b, a: String(r), opts: shuffle([...set].map(String)), math: true };
-}
 
 
 /* ---------- Fragen-Einstellungen (Lehrperson und alleine) ---------- */
@@ -749,7 +739,7 @@ const TEAMS = [{ n: 'Team Hecht', c: '#1c7ed6', bg: '#e7f1fc' }, { n: 'Team Fore
 const READ_LOCK = 4; // s: so lange sind die Antworten bei jeder Frage ausgegraut (gegen blindes Drücken)
 let CFG = null;
 function loadCfg() { CFG = Object.assign({}, CFG0, local('angeln-cfg') || {}); useRegion(CFG.region); if (!CFG.topics || !CFG.topics.every(t => SET.topics[t])) CFG.topics = Object.keys(SET.topics); }
-function questionCard(re, times = true) { // times=false: Spielzeit/Wartezeit stehen woanders (Lehrperson)
+function questionCard(re, times = true, onLv = null) { // times=false: Spielzeit/Wartezeit stehen woanders (Lehrperson)
   const C = CFG;
   const setSel = h('select', { class: 'sel' }, window.SETS.map(x => h('option', { value: x.id, selected: x === SET }, x.title)));
   setSel.onchange = () => { useSet(setSel.value); C.topics = Object.keys(SET.topics); re(); };
@@ -761,7 +751,7 @@ function questionCard(re, times = true) { // times=false: Spielzeit/Wartezeit st
       window.topicGrid({ topics: SET.topics, selected: C.topics, count: k => CARDS.filter(c => c.t === k && !c.loc).length, onChange: a => { C.topics = a; re(); } }),
       h('p', { class: nCards >= 4 ? 'muted' : 'err' }, nCards + ' Fragen' + (nCards < 4 ? ' – wähle mehr Themen.' : ''))]
       : [h('div', { class: 'ops' }, [['+', 'Plus'], ['−', 'Minus'], ['·', 'Mal'], [':', 'Geteilt']].map(([o, t]) => h('label', null, h('input', { type: 'checkbox', checked: C.ops.includes(o), onchange: e => { C.ops = e.target.checked ? [...C.ops, o] : C.ops.filter(x => x !== o); re(); } }), o + ' ' + t))),
-        h('div', { class: 'row', style: 'margin-top:6px' }, h('b', null, 'Stufe:'), (() => { const s = h('select', { class: 'sel' }, Object.entries(MATH_LV).map(([k, v]) => h('option', { value: k, selected: +k === C.lv }, v))); s.onchange = () => { C.lv = +s.value; local('angeln-cfg', C); }; return s; })())],
+        h('div', { class: 'row', style: 'margin-top:6px' }, h('b', null, 'Stufe:'), (() => { const s = h('select', { class: 'sel' }, Object.entries(MATH_LV).map(([k, v]) => h('option', { value: k, selected: +k === C.lv }, v))); s.onchange = () => { C.lv = +s.value; local('angeln-cfg', C); onLv && onLv(); }; return s; })())],
     times ? [h('div', { class: 'row', style: 'margin-top:14px' }, h('b', null, 'Spielzeit:'), minsSel()),
       h('div', { class: 'row', style: 'margin-top:10px' }, h('b', null, 'Wartezeit nach falscher Antwort:'), coolSel()), coolNote()] : null);
 }
@@ -880,6 +870,13 @@ function bigPop(name, f) {
 function bagOf(list) { const c = {}; list.forEach(f => { c[f.n] = c[f.n] || { k: 0, r: f.rar }; c[f.n].k++; }); return h('div', { class: 'fishbag' }, Object.entries(c).sort((a, b) => b[1].r - a[1].r).map(([n, x]) => h('span', null, h('b', { style: 'color:' + TIER_COL[x.r] }, TIERS[x.r]), ' ' + x.k + '× ' + n))); }
 
 /* ======================= ALLEINE ======================= */
+// Wechsel zwischen «Spiel leiten» und «alleine ausprobieren»: Im Rahmen der Spielleitung embed und code mitnehmen,
+// sonst verliert das Spiel die offene Lobby. set = der aktuell gewählte Fragensatz (nicht der aus der alten Adresse).
+function modeUrl(solo) {
+  const q = new URLSearchParams(); if (solo) q.set('solo', '1');
+  if (EMBED) { q.set('embed', '1'); q.set('code', EMBED.code); q.set('set', SET.id); }
+  return '?' + q;
+}
 function soloSetup() {
   loadCfg(); const re = () => { local('angeln-cfg', CFG); soloSetup(); };
   const best = local('angeln-best');
@@ -889,7 +886,7 @@ function soloSetup() {
     questionCard(re), regionPick(re), lexikon(),
     best ? h('p', { class: 'muted' }, '🏆 Dein Rekord: ' + fmtKg(best.kg) + ' (' + best.mins + ' Min.)') : null,
     h('div', { class: 'row', style: 'margin-top:16px' }, h('button', { class: 'btn big', disabled: !cfgOk(), onclick: () => { local('angeln-cfg', CFG); soloPlay(); } }, 'Los geht’s!')),
-    TEACHER ? h('p', { class: 'muted' }, 'Mit der ganzen Klasse spielen: ', h('a', { href: '?' }, 'Spiel leiten')) : null);
+    TEACHER ? h('p', { class: 'muted' }, 'Mit der ganzen Klasse spielen: ', h('a', { href: modeUrl(false) }, 'Spiel leiten')) : null);
 }
 function soloPlay() {
   const deck = [], end = Date.now() + CFG.mins * 60000, U = { name: 'Du', kg: 0, n: 0, list: [] };
@@ -922,6 +919,10 @@ function uniqueName(n, cid) {
   if (!taken.has(n.toLowerCase())) return n;
   for (let i = 2; ; i++) if (!taken.has((n + ' ' + i).toLowerCase())) return n + ' ' + i;
 }
+// Gewählte Fragen: damit üben die SuS, solange sie in der Lobby warten (ueben.js)
+const pracSel = () => !cfgOk() ? null : CFG.src === 'math' ? { src: 'math', ops: CFG.ops, lv: CFG.lv } : { src: 'set', set: SET.id, topics: CFG.topics };
+const lobbyMsg = p => ({ t: 'lobby', prac: pracMelden.last, ...teamInfo(p) });
+const pracMelden = uebenMelder(() => { if (H.phase === 'lobby' || H.phase === 'setup') players().forEach(p => send(p, lobbyMsg(p))); });
 const TM = () => CFG.teams || 0;
 function teamOf(p) { return TM() && p.team != null ? TEAMS[p.team] : null; }
 function teamInfo(p) { const T = teamOf(p); return T ? { team: T.n, tc: T.c, tkg: teamKg(p.team) } : {}; }
@@ -936,11 +937,11 @@ function teamStats() {
     .sort((a, b) => b.avg - a.avg || b.kg - a.kg);
 }
 function hostSetup() {
-  diaryBtn(); loadCfg(); const re = () => { local('angeln-cfg', CFG); hostSetup(); };
+  diaryBtn(); loadCfg(); pracMelden(pracSel()); const re = () => { local('angeln-cfg', CFG); hostSetup(); };
   show(h('div', { class: 'top' }, h('a', { class: 'back', href: HOME }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, 'Angelfieber')),
     h('h1', null, '🎣 Angelfieber'),
     h('p', { class: 'sub' }, 'Alle angeln gleichzeitig: Auswerfen, Frage beantworten, Fisch fangen. Wie schwer der Fisch ist, entscheidet das Glück. Wer am Schluss die meisten Kilo hat, gewinnt.'),
-    questionCard(re, false),
+    questionCard(re, false, () => pracMelden(pracSel())),
     h('div', { class: 'card', style: 'margin-top:14px' }, h('h2', null, 'Spiel'),
       h('div', { class: 'setg' },
         h('div', null, h('div', { class: 'lab' }, 'Spielart'), segBtns([[0, 'Jede:r für sich'], [2, '2 Teams'], [3, '3 Teams'], [4, '4 Teams']], CFG.teams || 0, v => { CFG.teams = v; re(); })),
@@ -950,7 +951,7 @@ function hostSetup() {
       CFG.teams ? h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, 'Alle Fische zählen fürs eigene Team. Gewertet wird der Durchschnitt in kg pro Person – so ist es auch bei ungleich grossen Teams fair. Die Teams werden automatisch verteilt, in der Lobby kannst du sie noch ändern.') : null,
       coolNote()), regionPick(re), lexikon(),
     h('div', { class: 'row', style: 'margin-top:16px' }, h('button', { class: 'btn big', disabled: !cfgOk(), onclick: () => { local('angeln-cfg', CFG); openRoom(); } }, 'Spiel eröffnen'),
-      h('a', { class: 'btn ghost', href: '?solo=1', style: 'text-decoration:none' }, 'Selber alleine ausprobieren')));
+      h('a', { class: 'btn ghost', href: modeUrl(true), style: 'text-decoration:none' }, 'Selber alleine ausprobieren')));
 }
 function openRoom() {
   if (!netReady()) return show(h('p', { class: 'err' }, 'Die Verbindung konnte nicht geladen werden.'));
@@ -991,13 +992,13 @@ function stateMsg(p) { return { t: 'state', phase: H.phase, kg: p.kg, n: p.n, le
 function sync(p) {
   if (H.phase === 'game') return send(p, { t: 'go-fish', kg: p.kg, n: p.n, left: H.game.left, ...teamInfo(p) });
   if (H.phase === 'end') return send(p, endMsg(p));
-  send(p, { t: 'lobby', ...teamInfo(p) });
+  send(p, lobbyMsg(p));
 }
 function lobby() {
   H.phase = 'lobby'; diaryBtn(); if (H.game) { clearInterval(H.game.timer); H.game = null; }
   [...H.players.values()].forEach(p => { if (!p.online) H.players.delete(p.cid); p.kg = 0; p.n = 0; p.list = []; p.q = null; p.played = false; });
   fixTeams();
-  H.players.forEach(p => send(p, { t: 'lobby', ...teamInfo(p) }));
+  H.players.forEach(p => send(p, lobbyMsg(p)));
   H.render = () => {
     const n = players().length;
     const kick = p => h('button', { class: 'x', title: 'Entfernen (z. B. falscher Name) – kann sofort mit anderem Namen wieder beitreten', 'aria-label': p.name + ' entfernen', onclick: e => { e.stopPropagation(); kickPlayer(p); } }, '✕');
@@ -1009,11 +1010,12 @@ function lobby() {
       h('h2', { style: 'margin-top:14px' }, n + ' Fischer:innen am Steg'),
       TM() ? [h('div', { class: 'tteams' }, TEAMS.slice(0, TM()).map((T, t) => h('div', { class: 'tbox', style: 'border-color:' + T.c + ';background:' + T.bg },
           h('h3', { style: 'color:' + T.c }, T.n, h('span', null, members(t).length)),
-          members(t).length ? members(t).map(p => h('span', { class: 'chip', title: 'Antippen: ins nächste Team', onclick: () => { p.team = (p.team + 1) % TM(); send(p, { t: 'lobby', ...teamInfo(p) }); H.render(); } }, '🎣 ' + p.name, ' ⇄', kick(p))) : h('p', { class: 'muted', style: 'margin:0' }, 'Noch niemand.')))),
-        h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'btn ghost', disabled: n < 2, onclick: () => { shuffle(players()).forEach((p, i) => { p.team = i % TM(); send(p, { t: 'lobby', ...teamInfo(p) }); }); H.render(); } }, '🔀 Teams mischen'),
+          members(t).length ? members(t).map(p => h('span', { class: 'chip', title: 'Antippen: ins nächste Team', onclick: () => { p.team = (p.team + 1) % TM(); send(p, lobbyMsg(p)); H.render(); } }, '🎣 ' + p.name, ' ⇄', kick(p))) : h('p', { class: 'muted', style: 'margin:0' }, 'Noch niemand.')))),
+        h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'btn ghost', disabled: n < 2, onclick: () => { shuffle(players()).forEach((p, i) => { p.team = i % TM(); send(p, lobbyMsg(p)); }); H.render(); } }, '🔀 Teams mischen'),
           h('span', { class: 'muted', style: 'font-size:14px' }, 'Name antippen = ins nächste Team · ✕ = entfernen (z. B. falscher Name). Gewertet wird der Durchschnitt pro Person.'))]
         : [h('div', null, players().map(p => h('span', { class: 'chip' }, '🎣 ' + p.name, kick(p)))),
           n ? h('p', { class: 'muted', style: 'font-size:14px;margin:4px 0 0' }, '✕ = entfernen (z. B. falscher Name). Die Person kann sofort mit einem anderen Namen wieder beitreten.') : null],
+      h('p', { class: 'muted' }, '✏️ Bis du startest, können die SuS die gewählten Fragen schon üben.'),
       lexikon(),
       h('p', { class: 'foot' }, 'Lass dieses Fenster offen, solange gespielt wird. Verbindung: ' + (NET.kind === 'ws' ? 'Vercel-Server' : 'PeerJS')));
   };
@@ -1055,6 +1057,8 @@ function startGame() {
     h('div', { class: 'hdr' }, h('h1', { style: 'margin:0' }, '🎣 Angelfieber'), h('div', { class: 'clock', id: 'clock' }, fmt(G.left))),
     h('div', { class: 'board' }, h('div', null, h('h2', null, TM() ? 'Teams (Ø kg pro Person)' : 'Rangliste (kg)'), h('div', { id: 'rank' })), h('div', null, h('h2', null, 'Neueste Fänge'), h('div', { id: 'feed' }, h('p', { class: 'muted' }, 'Noch keine Fische …')))));
   H.players.forEach(p => { p.kg = 0; p.n = 0; p.list = []; p.q = null; p.played = !!p.online; });
+  const sel = JSON.stringify(pracSel()); // andere Fragen gewählt: alte Stapel verwerfen (sie enthalten Kartennummern der vorherigen Auswahl)
+  if (sel !== H.deckSel) { H.deckSel = sel; H.players.forEach(p => { p.deck = []; }); }
   H.players.forEach(p => p.online && send(p, { t: 'go-fish', kg: 0, n: 0, left: G.left, ...teamInfo(p) }));
   G.timer = setInterval(() => {
     G.left = Math.max(0, Math.round((G.end - Date.now()) / 1000));
@@ -1142,7 +1146,7 @@ function sOpen() {
 function sRetry() {
   if (S.gone || S.retry) return;
   S.retry = setTimeout(() => { S.retry = null; if (S.peer && (S.peer.destroyed || S.peer.disconnected)) { try { S.peer.destroy(); } catch (e) { } S.peer = null; } sConnect(); }, 2000);
-  if (S.joined) sStatus('🔌', 'Verbindung unterbrochen …', 'Ich verbinde dich neu. Lass diese Seite offen.');
+  if (S.joined && !uebenUnterbruch()) sStatus('🔌', 'Verbindung unterbrochen …', 'Ich verbinde dich neu. Lass diese Seite offen.');
 }
 const sLeft = () => Math.max(0, Math.round((S.end - Date.now()) / 1000));
 function sTime(left) { S.end = Date.now() + left * 1000; clearInterval(S.tick); S.tick = setInterval(() => { const c = document.getElementById('uclock'); if (c) c.textContent = fmt(sLeft()); }, 250); }
@@ -1156,8 +1160,11 @@ function sData(d) {
     case 'go': if (typeof d.url === 'string' && /^[a-z-]+\.html\?/.test(d.url)) { S.gone = true; try { S.peer && S.peer.destroy(); } catch (e) { } location.href = d.url; } return; // Spielwechsel der Lehrperson
     case 'hello': S.joined = true; S.name = U.name = d.name; break;
     case 'kicked': return sKicked(d.why);
-    case 'lobby': clearInterval(S.tick); U.kg = 0; U.n = 0; sTeamOf(U, d); return sStatus('🎣', 'Du bist dabei, ' + S.name + '!', (U.team ? 'Du fischst für ' + U.team.n + '. ' : '') + 'Warte, bis die Lehrperson startet. Dann: Auswerfen, Frage beantworten, Fisch fangen!');
-    case 'go-fish': U.kg = d.kg; U.n = d.n; sTeamOf(U, d); sTime(d.left); return scrFish(U, d.left);
+    case 'lobby': clearInterval(S.tick); U.kg = 0; U.n = 0; sTeamOf(U, d); { const t = 'Du bist dabei, ' + S.name + '!', s = U.team ? 'Du fischst für ' + U.team.n + '. ' : '';
+      return uebenZeigen(d.prac, [U.team ? h('div', { style: 'margin-bottom:8px' }, h('span', { class: 'tchip', style: 'background:' + U.team.c + ';margin-left:0' }, U.team.n)) : null, uebenInfo('🎣', t, s + 'Du kannst üben, bis die Lehrperson startet.')],
+        el => show(h('div', { class: 'top' }, h('a', { class: 'back', href: '/' }, '← Lernspiele'), h('span', { class: 'ttl' }, S.name)), el))
+        || sStatus('🎣', t, s + 'Warte, bis die Lehrperson startet. Dann: Auswerfen, Frage beantworten, Fisch fangen!'); }
+    case 'go-fish': U.kg = d.kg; U.n = d.n; sTeamOf(U, d); sTime(d.left); window.scrollTo(0, 0); return scrFish(U, d.left);
     case 'time': sTime(d.left); sTeamOf(U, d); return;
     case 'q': S.seq = d.seq; return scrQuestion(U, d);
     case 'big': return bigPop(d.name, d.fish);
@@ -1177,7 +1184,7 @@ function sData(d) {
 Promise.all([netCheck(), window.SETS_READY]).then(() => {
   const q = new URLSearchParams(location.search);
   useSet(q.get('set') || local('lernspiele-set'));
-  if (q.get('code') && !EMBED) {
+  if (q.get('code') && !EMBED && q.get('embed') !== '1') { // embed=1 ohne Rahmen: Link der Lehrperson in neuem Tab, kein Beitritt
     S.code = q.get('code').replace(/\D/g, '').slice(0, 5); S.name = q.get('name') || 'Gast';
     S.cid = sess('fish-cid-' + S.code) || ('f' + Math.random().toString(36).slice(2, 12)); sess('fish-cid-' + S.code, S.cid);
     diaryBtn(); return sConnect();
