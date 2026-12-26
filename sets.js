@@ -1680,7 +1680,7 @@ window.SETS_EDITED = {};
 // Korrigierte Fragen: gelten auch dort, wo im Editor noch die alte Fassung gespeichert ist (Satz, Antwort, alt → neu)
 const FIXED_Q = [
   ['natech7-k3', 'Sehnerv', 'Er leitet die Nervenimpulse zum Gehirn.', 'Er leitet die Nervenimpulse vom Auge zum Gehirn.'],
-  ['natech7-k3', 'Hörnerv', 'Er leitet die Nervenimpulse ins Gehirn.', 'Er leitet die Nervenimpulse vom Ohr ins Gehirn.'],
+  ['natech7-k3', 'Hörnerv', 'Er leitet die Nervenimpulse ins Gehirn.', 'Er leitet die Nervenimpulse vom Ohr zum Gehirn.'],
 ];
 window.applySetEdits = function (sets) {
   Object.entries(sets || {}).forEach(([id, e]) => {
