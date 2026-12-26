@@ -675,8 +675,8 @@ window.SETS = [
     { t: 'nerv', q: 'Sie leiten Nervenimpulse vom Rückenmark zu den Muskeln, Organen und Drüsen.', a: 'Bewegungsnerven', ga: 'pl', d: ['Empfindungsnerven', 'Sinneszellen', 'Geruchsnerven'] },
     { t: 'nerv', q: 'Das Gehirn und das Rückenmark zusammen.', a: 'zentrales Nervensystem', ga: 'das', g: 'ns' },
     { t: 'nerv', q: 'Alle Bewegungsnerven und Empfindungsnerven zusammen.', a: 'peripheres Nervensystem', ga: 'das', g: 'ns' },
-    { t: 'nerv', q: 'Es steuert die Reflexe und die bewussten und unbewussten Reaktionen. Sein Gegenstück steuert vor allem die Organe und Drüsen.', a: 'somatisches Nervensystem', ga: 'das', g: 'ns' },
-    { t: 'nerv', q: 'Es steuert vor allem die Organe und Drüsen, zum Beispiel die Verdauung, die Tränendrüsen, das Atmen und das Blinzeln.', a: 'vegetatives Nervensystem', ga: 'das', g: 'ns' },
+    { t: 'nerv', q: 'Das zentrale und das periphere Nervensystem kann man in zwei Teile unterteilen. Der eine Teil steuert die Reflexe und die bewussten und unbewussten Reaktionen.', a: 'somatisches Nervensystem', ga: 'das', g: 'ns' },
+    { t: 'nerv', q: 'Es steuert vor allem die Organe und Drüsen, zum Beispiel den Darm bei der Verdauung oder die Tränendrüsen. Es kann aber auch Muskeln steuern, zum Beispiel die Muskeln für das Atmen.', a: 'vegetatives Nervensystem', ga: 'das', g: 'ns' },
     { t: 'nerv', q: 'Reiz: ein leichter Schlag mit der Handkante unterhalb der Kniescheibe. Reaktion: Der Unterschenkel geht nach oben, das Bein streckt sich.', a: 'Kniesehnenreflex', ga: 'der', frei: 1, g: 'reflex' },
     { t: 'nerv', q: 'Reiz: helles Licht im Auge. Reaktion: Die Pupille wird kleiner.', a: 'Pupillenreflex', ga: 'der', frei: 1, g: 'reflex' },
     { t: 'nerv', q: 'Reiz: eine Berührung der Wimpern oder ein Windstoss ins Auge. Reaktion: Man schliesst den Augendeckel.', a: 'Lidschlussreflex', ga: 'der', frei: 1, g: 'reflex' },
@@ -727,7 +727,8 @@ window.SETS = [
     { t: 'nerv', q: 'Welche Aufgabe haben Reflexe?', a: 'Sie schützen uns schnell vor Gefahren und Verletzungen.', w: ['Sie helfen uns, Entscheidungen zu treffen.', 'Sie machen Bewegungen langsamer und genauer.', 'Sie steuern die Verdauung.'] },
     { t: 'nerv', q: 'Warum ist ein Reflex so schnell?', a: 'Das Rückenmark schickt sofort Nervenimpulse in die Muskeln, ohne Umweg über das Gehirn.', w: ['Weil das Gehirn besonders schnell denkt.', 'Weil die Muskeln selbst entscheiden.', 'Weil die Nervenimpulse durch das Blut fliessen.'] },
     { t: 'nerv', q: 'Was gehört zum peripheren Nervensystem?', a: 'alle Bewegungsnerven und Empfindungsnerven', w: ['das Gehirn und das Rückenmark', 'nur das Gehirn', 'nur die Wirbelsäule'] },
-    { t: 'nerv', q: 'Was steuert das vegetative Nervensystem vor allem?', a: 'die Organe und Drüsen, zum Beispiel die Verdauung', w: ['nur die bewussten Bewegungen', 'nur die Reflexe', 'nur das Sehen'] },
+    { t: 'nerv', q: 'Was steuert das vegetative Nervensystem vor allem?', a: 'die Organe und Drüsen, zum Beispiel den Darm', w: ['die Reflexe, zum Beispiel den Kniesehnenreflex', 'die bewussten Reaktionen, zum Beispiel das Bremsen', 'die Knochen und Gelenke, zum Beispiel das Knie'] },
+    { t: 'nerv', q: 'In welche zwei Teile kann man das zentrale und das periphere Nervensystem unterteilen?', a: 'in das somatische und das vegetative Nervensystem', w: ['in das Gehirn und das Rückenmark', 'in die Bewegungsnerven und die Empfindungsnerven', 'in die Sinnesorgane und die Muskeln'] },
     { t: 'nerv', q: 'Welche wichtigste Aufgabe hat das Nervensystem?', a: 'Es nimmt Informationen aus der Umwelt und dem Körper auf, verarbeitet sie und steuert passende Reaktionen.', w: ['Es pumpt das Blut durch den Körper.', 'Es stützt den Körper wie ein Gerüst.', 'Es verdaut die Nahrung.'] },
     { t: 'nerv', q: 'Was ist ein Reflex?', a: 'eine schnelle, automatische Reaktion auf einen starken Reiz', w: ['eine Reaktion, über die man lange nachdenkt', 'ein Sinnesorgan in der Haut', 'ein Teil des Gehirns'] },
     { t: 'nerv', q: 'Woraus besteht das zentrale Nervensystem?', a: 'aus dem Gehirn und dem Rückenmark', w: ['aus allen Nerven im Arm', 'aus den Empfindungsnerven und den Bewegungsnerven', 'aus den Sinnesorganen'] },
@@ -876,7 +877,7 @@ window.SETS = [
     { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Gehirn', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'das', d: ['Rückenmark', 'Wirbelsäule', 'peripheres Nervensystem'] },
     { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Rückenmark', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'das', d: ['Gehirn', 'Wirbelsäule', 'Wirbel'] },
     { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Wirbelsäule', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'die' },
-    { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'peripheres Nervensystem', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'das' },
+    { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'peripheres Nervensystem', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'das', d: ['zentrales Nervensystem', 'Rückenmark', 'Wirbelsäule'] },
     { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Bewegungsnerven', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'pl', d: ['Empfindungsnerven', 'Rückenmark', 'Wirbel'] },
     { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Empfindungsnerven', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'pl', d: ['Bewegungsnerven', 'Rückenmark', 'Wirbel'] },
     { t: 'nerv', q: 'Was ist beim Nervensystem markiert?', a: 'Wirbel', g: 'b-k3-nerven', img: 'k3-nerven', ga: 'der' },
@@ -1646,7 +1647,7 @@ window.alsoRight = (a, x) => (ALSO[a] || []).includes(x);
 // Nur für die Auswahlfragen (bei «Wo ist …?» sind die Punkte eindeutig); wichtig für ältere Speicherstände ohne eigene falsche Antworten (d).
 const ALSO_TERM = { 'Stäbchen': ['Lichtsinneszellen'], 'Zapfen': ['Lichtsinneszellen'], 'Gehirn': ['zentrales Nervensystem'], 'Ringmuskel': ['Augenmuskel'],
   'Rückenmark': ['zentrales Nervensystem', 'somatisches Nervensystem', 'vegetatives Nervensystem'], 'Nervenfasern': ['Nervenzellen'], 'Sehnerv': ['Nervenfasern'], 'Extrakt': ['Filtrat', 'Stoffgemisch'], 'Abtrennung mit Filter': ['Filterpapier', 'Rückstand', 'Stoffgemisch', 'Trichter'],
-  'somatisches Nervensystem': ['zentrales Nervensystem', 'Gehirn', 'Rückenmark'], 'Stoffumwandlung': ['Stoffwechsel'] };
+  'somatisches Nervensystem': ['Gehirn', 'Rückenmark'], 'Stoffumwandlung': ['Stoffwechsel'] };
 window.clash = function (x, y) {
   if (/\d/.test(x + y)) return false; // Zahlen und Einheiten: «m/s²» ist keine Kurzform von «0.5 m/s²»
   if (twin(x, y)) return true;
@@ -1655,7 +1656,7 @@ window.clash = function (x, y) {
 };
 // Diese Paare passen je auf dieselbe Frage. In Memory, Domino und Team-Rennen kommen sie darum nie in der gleichen Runde vor.
 const APART = [['Venen', 'Hohlvenen'], ['Stoffumwandlung', 'Stoffwechsel'], ['Lichtsinneszellen', 'Stäbchen'], ['Lichtsinneszellen', 'Zapfen'], ['Filter', 'Filterpapier'], ['Trägermaterial', 'Filterpapier'],
-  ['somatisches Nervensystem', 'zentrales Nervensystem'], ['Extrakt', 'Stoffgemisch'], ['Extrakt', 'Filtrat']];
+  ['Extrakt', 'Stoffgemisch'], ['Extrakt', 'Filtrat']];
 const apart = (x, y) => window.clash(x, y) || APART.some(p => p.includes(x) && p.includes(y) && x !== y);
 window.noClash = function (list, text) { const out = []; list.forEach(i => { if (!out.some(j => apart(text(i), text(j)))) out.push(i); }); return out; };
 // Memory und Domino: Begriffe für eine Runde (jede Antwort einmal, keine Konflikte nach clash).
@@ -1696,7 +1697,8 @@ window.SETS_EDITED = {};
 const FIXED_Q = [
   ['natech7-k3', 'Sehnerv', 'Er leitet die Nervenimpulse zum Gehirn.', 'Er leitet die Nervenimpulse vom Auge zum Gehirn.'],
   ['natech7-k3', 'Hörnerv', 'Er leitet die Nervenimpulse ins Gehirn.', 'Er leitet die Nervenimpulse vom Ohr zum Gehirn.'],
-  ['natech7-k3', 'somatisches Nervensystem', 'Es steuert die Reflexe und die bewussten und unbewussten Reaktionen.', 'Es steuert die Reflexe und die bewussten und unbewussten Reaktionen. Sein Gegenstück steuert vor allem die Organe und Drüsen.'],
+  ['natech7-k3', 'somatisches Nervensystem', 'Es steuert die Reflexe und die bewussten und unbewussten Reaktionen.', 'Das zentrale und das periphere Nervensystem kann man in zwei Teile unterteilen. Der eine Teil steuert die Reflexe und die bewussten und unbewussten Reaktionen.'],
+  ['natech7-k3', 'vegetatives Nervensystem', 'Es steuert vor allem die Organe und Drüsen, zum Beispiel die Verdauung, die Tränendrüsen, das Atmen und das Blinzeln.', 'Es steuert vor allem die Organe und Drüsen, zum Beispiel den Darm bei der Verdauung oder die Tränendrüsen. Es kann aber auch Muskeln steuern, zum Beispiel die Muskeln für das Atmen.'],
   ['natech7-k3', 'Empfindungsnerven', 'Sie leiten Nervenimpulse von den Sinnesorganen ins Rückenmark.', 'Sie leiten Nervenimpulse von Sinnesorganen wie der Haut ins Rückenmark.'],
   ['natech7-k3', 'Falsch', 'Stimmt das? «Die Bewegungsnerven leiten Nervenimpulse von den Sinnesorganen ins Rückenmark.»', 'Stimmt das? «Die Bewegungsnerven leiten Nervenimpulse von Sinnesorganen wie der Haut ins Rückenmark.»'],
   ['natech7-k3', 'Richtig', 'Stimmt das? «Bei einem Reflex ist das Gehirn nicht beteiligt.»', 'Stimmt das? «Der Kniesehnenreflex wird vom Rückenmark gesteuert, nicht vom Gehirn.»'],
