@@ -132,6 +132,7 @@ window.addEventListener('message', e => {
   if (!R.frame || e.source !== R.frame.contentWindow || e.origin !== location.origin || !e.data) return;
   const m = e.data, rec = R.conns.get(m.id);
   if (m.ls === 'ready') { // das Spiel hat seinen Raum geöffnet: SuS dorthin schicken
+    if (!R.app) try { R.app = appOf(R.frame.contentWindow.location.href); } catch (x) { } // alleine geöffnet, dann im Rahmen auf «Spiel leiten» gewechselt
     if (!R.app) return; R.ready = true; toFrame({ ls: 'open' }); goAll(R.app);
   } else if (m.ls === 'send') { if (rec) try { rec.conn.send(m.d); } catch (x) { } }
   else if (m.ls === 'drop') { if (rec) { rec.inGame = false; try { rec.conn.close(); } catch (x) { } } }

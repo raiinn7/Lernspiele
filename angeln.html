@@ -145,7 +145,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <script src="net.js"></script>
 <script>
 'use strict';
-const VERSION = 'V14';
+const VERSION = 'V15';
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrperson/' : '/';
 const PREFIX = 'lernspiele-quiz-'; // gleicher Code-Raum wie Quiz Live: SuS treten über «Spiel beitreten» bei
@@ -880,6 +880,13 @@ function bigPop(name, f) {
 function bagOf(list) { const c = {}; list.forEach(f => { c[f.n] = c[f.n] || { k: 0, r: f.rar }; c[f.n].k++; }); return h('div', { class: 'fishbag' }, Object.entries(c).sort((a, b) => b[1].r - a[1].r).map(([n, x]) => h('span', null, h('b', { style: 'color:' + TIER_COL[x.r] }, TIERS[x.r]), ' ' + x.k + '× ' + n))); }
 
 /* ======================= ALLEINE ======================= */
+// Wechsel zwischen «Spiel leiten» und «alleine ausprobieren»: Im Rahmen der Spielleitung embed und code mitnehmen,
+// sonst verliert das Spiel die offene Lobby. set = der aktuell gewählte Fragensatz (nicht der aus der alten Adresse).
+function modeUrl(solo) {
+  const q = new URLSearchParams(); if (solo) q.set('solo', '1');
+  if (EMBED) { q.set('embed', '1'); q.set('code', EMBED.code); q.set('set', SET.id); }
+  return '?' + q;
+}
 function soloSetup() {
   loadCfg(); const re = () => { local('angeln-cfg', CFG); soloSetup(); };
   const best = local('angeln-best');
@@ -889,7 +896,7 @@ function soloSetup() {
     questionCard(re), regionPick(re), lexikon(),
     best ? h('p', { class: 'muted' }, '🏆 Dein Rekord: ' + fmtKg(best.kg) + ' (' + best.mins + ' Min.)') : null,
     h('div', { class: 'row', style: 'margin-top:16px' }, h('button', { class: 'btn big', disabled: !cfgOk(), onclick: () => { local('angeln-cfg', CFG); soloPlay(); } }, 'Los geht’s!')),
-    TEACHER ? h('p', { class: 'muted' }, 'Mit der ganzen Klasse spielen: ', h('a', { href: '?' }, 'Spiel leiten')) : null);
+    TEACHER ? h('p', { class: 'muted' }, 'Mit der ganzen Klasse spielen: ', h('a', { href: modeUrl(false) }, 'Spiel leiten')) : null);
 }
 function soloPlay() {
   const deck = [], end = Date.now() + CFG.mins * 60000, U = { name: 'Du', kg: 0, n: 0, list: [] };
@@ -950,7 +957,7 @@ function hostSetup() {
       CFG.teams ? h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:14px' }, 'Alle Fische zählen fürs eigene Team. Gewertet wird der Durchschnitt in kg pro Person – so ist es auch bei ungleich grossen Teams fair. Die Teams werden automatisch verteilt, in der Lobby kannst du sie noch ändern.') : null,
       coolNote()), regionPick(re), lexikon(),
     h('div', { class: 'row', style: 'margin-top:16px' }, h('button', { class: 'btn big', disabled: !cfgOk(), onclick: () => { local('angeln-cfg', CFG); openRoom(); } }, 'Spiel eröffnen'),
-      h('a', { class: 'btn ghost', href: '?solo=1', style: 'text-decoration:none' }, 'Selber alleine ausprobieren')));
+      h('a', { class: 'btn ghost', href: modeUrl(true), style: 'text-decoration:none' }, 'Selber alleine ausprobieren')));
 }
 function openRoom() {
   if (!netReady()) return show(h('p', { class: 'err' }, 'Die Verbindung konnte nicht geladen werden.'));
@@ -1177,7 +1184,7 @@ function sData(d) {
 Promise.all([netCheck(), window.SETS_READY]).then(() => {
   const q = new URLSearchParams(location.search);
   useSet(q.get('set') || local('lernspiele-set'));
-  if (q.get('code') && !EMBED) {
+  if (q.get('code') && !EMBED && q.get('embed') !== '1') { // embed=1 ohne Rahmen: Link der Lehrperson in neuem Tab, kein Beitritt
     S.code = q.get('code').replace(/\D/g, '').slice(0, 5); S.name = q.get('name') || 'Gast';
     S.cid = sess('fish-cid-' + S.code) || ('f' + Math.random().toString(36).slice(2, 12)); sess('fish-cid-' + S.code, S.cid);
     diaryBtn(); return sConnect();
