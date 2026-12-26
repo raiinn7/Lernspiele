@@ -1471,7 +1471,7 @@ window.SETS = [
     { t: 'trenn', q: 'Wo ist «Pore»? Tippe auf den richtigen Punkt.', a: 'Pore', g: 'b-k6-filtr', img: 'k6-filtr', loc: true },
     { t: 'trenn', q: 'Wo ist «Filtrat»? Tippe auf den richtigen Punkt.', a: 'Filtrat', g: 'b-k6-filtr', img: 'k6-filtr', loc: true },
     { t: 'trenn', q: 'Wo ist «Rückstand»? Tippe auf den richtigen Punkt.', a: 'Rückstand', g: 'b-k6-filtr', img: 'k6-filtr', loc: true },
-    { t: 'trenn', q: 'Was ist bei der Extraktion markiert?', a: 'Stoffgemisch', g: 'b-k6-extr', img: 'k6-extr', ga: 'das' },
+    { t: 'trenn', q: 'Was ist bei der Extraktion markiert?', a: 'Stoffgemisch', g: 'b-k6-extr', img: 'k6-extr', ga: 'das', d: ['Lösungsmittel', 'Extrakt', 'Destillat'] },
     { t: 'trenn', q: 'Was ist bei der Extraktion markiert?', a: 'Lösungsmittel', g: 'b-k6-extr', img: 'k6-extr', ga: 'das' },
     { t: 'trenn', q: 'Was ist bei der Extraktion markiert?', a: 'Extrakt', g: 'b-k6-extr', img: 'k6-extr', ga: 'der', d: ['Lösungsmittel', 'Rückstand', 'Destillat'] },
     { t: 'trenn', q: 'Wo ist «Stoffgemisch»? Tippe auf den richtigen Punkt.', a: 'Stoffgemisch', g: 'b-k6-extr', img: 'k6-extr', loc: true },
@@ -1646,7 +1646,7 @@ const ALSO = { 'Venen': ['Hohlvenen'], 'Lichtsinneszellen': ['Stäbchen', 'Zapfe
 window.alsoRight = (a, x) => (ALSO[a] || []).includes(x);
 // Nur für die Auswahlfragen (bei «Wo ist …?» sind die Punkte eindeutig); wichtig für ältere Speicherstände ohne eigene falsche Antworten (d).
 const ALSO_TERM = { 'Stäbchen': ['Lichtsinneszellen'], 'Zapfen': ['Lichtsinneszellen'], 'Gehirn': ['zentrales Nervensystem'], 'Ringmuskel': ['Augenmuskel'],
-  'Rückenmark': ['zentrales Nervensystem', 'somatisches Nervensystem', 'vegetatives Nervensystem'], 'Nervenfasern': ['Nervenzellen'], 'Sehnerv': ['Nervenfasern'], 'Extrakt': ['Filtrat', 'Stoffgemisch'], 'Abtrennung mit Filter': ['Filterpapier', 'Rückstand', 'Stoffgemisch', 'Trichter'],
+  'Rückenmark': ['zentrales Nervensystem', 'somatisches Nervensystem', 'vegetatives Nervensystem'], 'Nervenfasern': ['Nervenzellen'], 'Sehnerv': ['Nervenfasern'], 'Extrakt': ['Filtrat', 'Stoffgemisch'], 'Stoffgemisch|k6-extr': ['Rückstand'], 'Abtrennung mit Filter': ['Filterpapier', 'Rückstand', 'Stoffgemisch', 'Trichter'],
   'somatisches Nervensystem': ['Gehirn', 'Rückenmark'], 'Stoffumwandlung': ['Stoffwechsel'] };
 window.clash = function (x, y) {
   if (/\d/.test(x + y)) return false; // Zahlen und Einheiten: «m/s²» ist keine Kurzform von «0.5 m/s²»
@@ -1686,7 +1686,7 @@ window.wrongIds = function (CARDS, id, n = 3) {
     order = strict ? [...own, ...byRel(pool.filter(i => CARDS[i].ga === c.ga)), ...byRel(pool.filter(i => CARDS[i].ga !== c.ga))] : [...own, ...byRel(pool)];
   }
   const seen = new Set([c.a]);
-  return order.filter(i => !seen.has(CARDS[i].a) && (c.w || (!window.clash(CARDS[i].a, c.a) && !window.alsoRight(c.a, CARDS[i].a) && !(ALSO_TERM[c.a] || []).includes(CARDS[i].a))) && seen.add(CARDS[i].a)).slice(0, n);
+  return order.filter(i => !seen.has(CARDS[i].a) && (c.w || (!window.clash(CARDS[i].a, c.a) && !window.alsoRight(c.a, CARDS[i].a) && !(ALSO_TERM[c.a] || []).includes(CARDS[i].a) && !(ALSO_TERM[c.a + '|' + c.img] || []).includes(CARDS[i].a))) && seen.add(CARDS[i].a)).slice(0, n);
 };
 window.SETS_ORIG = JSON.parse(JSON.stringify(window.SETS)); // Originalfassung (für den Editor)
 
