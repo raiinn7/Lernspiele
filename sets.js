@@ -1820,7 +1820,14 @@ window.fragenPicker = function (opts) {
   if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
   const SEL = '.opts button,.term,.ktile', st = document.createElement('style');
   st.textContent = '.opts button.long,.term.long{font-size:16px!important;line-height:1.3}.ktile.long{font-size:18px!important;line-height:1.3}';
-  const mark = el => { if (el && el.querySelectorAll) el.querySelectorAll(SEL).forEach(b => b.classList.toggle('long', b.textContent.trim().length > 55)); };
+  // Ist eine Antwort lang, werden alle Antworten der Frage gleich klein – sonst verrät die Schriftgrösse die richtige
+  const mark = el => {
+    if (!el || !el.querySelectorAll) return;
+    new Set([...el.querySelectorAll(SEL)].map(b => b.parentNode)).forEach(box => {
+      const all = [...box.children].filter(b => b.matches(SEL)), long = all.some(b => b.textContent.trim().length > 55);
+      all.forEach(b => b.classList.toggle('long', long));
+    });
+  };
   const start = () => {
     document.head.append(st); mark(document.body);
     new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) mark(n.matches(SEL) ? n.parentNode : n); }))).observe(document.body, { childList: true, subtree: true });
