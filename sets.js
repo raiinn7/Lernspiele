@@ -1691,7 +1691,7 @@ window.wrongIds = function (CARDS, id, n = 3) {
 window.SETS_ORIG = JSON.parse(JSON.stringify(window.SETS)); // Originalfassung (für den Editor)
 
 // Änderungen aus dem Fragen-Editor der Lehrperson: liegen auf dem Server (api/sets) und ersetzen die Karten hier.
-// Die Spiele warten mit «SETS_READY» darauf.
+// Die Spiele warten mit «SETS_READY» darauf, ausser auf Geräten, die einer Live-Runde beitreten.
 window.SETS_EDITED = {};
 // Korrigierte Fragen: gelten auch dort, wo im Editor noch die alte Fassung gespeichert ist (Satz, Antwort, alt → neu)
 const FIXED_Q = [
@@ -1704,6 +1704,7 @@ const FIXED_Q = [
   ['natech7-k3', 'Richtig', 'Stimmt das? «Bei einem Reflex ist das Gehirn nicht beteiligt.»', 'Stimmt das? «Der Kniesehnenreflex wird vom Rückenmark gesteuert, nicht vom Gehirn.»'],
   ['natech7-k3', 'die Empfindungsnerven', 'Welche Nerven leiten die Nervenimpulse von den Sinnesorganen zum Rückenmark?', 'Welche Nerven leiten die Nervenimpulse von Sinnesorganen wie der Haut zum Rückenmark?'],
   ['natech7-k3', 'Lidschlussreflex', 'Reiz: eine Berührung der Wimpern oder ein Windstoss ins Auge. Reaktion: Man schliesst den Augendeckel.', 'Reiz: eine Berührung der Wimpern oder ein Windstoss ins Auge. Reaktion: Man schliesst das Augenlid.'],
+  ['natech7-k3', 'Lidschlussreflex', 'Reiz: eine Berührung der Wimpern oder ein Windstoss ins Auge Reaktion: Man schliesst den Augendeckel.', 'Reiz: eine Berührung der Wimpern oder ein Windstoss ins Auge. Reaktion: Man schliesst das Augenlid.'],
   ['natech7-k2', 'Gehirn', 'Diese Steuerzentrale lenkt auch alle Bewegungen deines Körpers.', 'Diese Steuerzentrale lenkt auch alle bewussten Bewegungen deines Körpers.'],
   ['natech7-k2', 'das Gehirn', 'Was steuert alle Bewegungen deines Körpers?', 'Was steuert alle bewussten Bewegungen deines Körpers?'],
   ['natech7-k2', 'Stoffumwandlung', 'Was macht der Körper in den Zellen damit?', 'Was macht der Körper in den Zellen mit den aufgenommenen Stoffen?'],
@@ -1772,7 +1773,7 @@ window.SETS_READY = (function () {
   const own = /^(quiz-live|tauziehen|angeln|memory|domino)(\.html)?$/.test(file)
     && (/^\/lehrperson\//.test(location.pathname) || q.get('solo') === '1' || (/^(angeln|memory|domino)/.test(file) && !q.get('code')));
   // Alle anderen (SuS im Live-Spiel) bekommen die Fragen von der Lehrperson; fürs Üben im Warteraum holt ueben.js sie bei Bedarf nach
-  if (!own) return Promise.race([fetchSets(15000), new Promise(r => setTimeout(() => r(null), 2500))]).then(j => { if (j) window.applySetEdits(j.sets); });
+  if (!own) { fetchSets(15000).then(j => { if (j) window.applySetEdits(j.sets); }); return Promise.resolve(); }
   let box = null;
   const view = (title, text, buttons) => {
     if (box) box.remove();
@@ -1793,7 +1794,7 @@ window.SETS_READY = (function () {
       over = true; clearTimeout(t);
       if (j !== null) return end(j);
       await dom;
-      view('Bearbeitete Fragen nicht geladen', /^\/lehrperson\//.test(location.pathname) ? 'Deine Änderungen aus dem Fragen-Editor fehlen. Ist das Internet langsam?' : 'Änderungen deiner Lehrperson fehlen. Ist das Internet langsam?',
+      view('Bearbeitete Fragen nicht geladen', /^\/lehrperson\//.test(location.pathname) ? 'Falls du Fragen geändert hast, fehlen diese Änderungen. Ist das Internet langsam?' : 'Falls deine Lehrperson Fragen geändert hat, fehlen diese Änderungen. Ist das Internet langsam?',
         [['Nochmals versuchen', true, () => { view('⏳ Fragen werden geladen …'); run(); }], ['Mit Originalfragen spielen', false, () => end(null)]]);
     };
     run();

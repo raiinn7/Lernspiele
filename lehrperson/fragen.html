@@ -81,7 +81,7 @@ function h(tag, props, ...kids) {
   return e;
 }
 const app = document.getElementById('app');
-const E = { set: null, work: [], filter: 'all', kind: 'all', P: null, search: '', dirty: false, rev: 0, saving: false, status: '', stCls: '', server: null, confirmReset: false, uid: 0, tags: new Set(), other: null };
+const E = { set: null, work: [], filter: 'all', kind: 'all', P: null, search: '', dirty: false, rev: 0, saving: false, status: '', stCls: '', server: null, confirmReset: false, uid: 0, tags: new Set(), lost: new Set(), other: null };
 const copy = x => JSON.parse(JSON.stringify(x));
 const fmtTime = iso => { try { return new Date(iso).toLocaleString('de-CH', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return ''; } };
 
@@ -97,7 +97,7 @@ function setStatus(t, cls) { E.leaveOk = null; E.status = t; E.stCls = cls; cons
 // Höhe der Leiste unten (ein- oder mehrzeilig): Die Meldung «Rückgängig» und das Listenende richten sich danach
 function fitBar() { const b = document.querySelector('.bar'); if (b) document.documentElement.style.setProperty('--barh', b.offsetHeight + 'px'); }
 window.addEventListener('resize', fitBar);
-function markDirty() { E.dirty = true; E.rev++; if (canSave()) setStatus('Nicht gespeicherte Änderungen', 'dirty'); else setStatus('Speichern ist gesperrt – siehe Hinweis ganz oben.', 'err'); lockBar(); }
+function markDirty() { E.dirty = true; E.rev++; if (E.other) { /* Meldung stehen lassen, bis entschieden ist */ } else if (canSave()) setStatus('Nicht gespeicherte Änderungen', 'dirty'); else setStatus('Speichern ist gesperrt – siehe Hinweis ganz oben.', 'err'); lockBar(); }
 const canSave = () => !!(E.server && E.server.redis); // nur wenn die gespeicherten Fragen geladen sind, sonst würden sie überschrieben
 function lockBar() { document.querySelectorAll('.bar button').forEach(b => b.disabled = E.saving || (b.classList.contains('need-dirty') ? !E.dirty : !canSave())); }
 window.LS_DIRTY = () => E.dirty; // die Spielleitung fragt nach, bevor sie den Editor schliesst
@@ -236,9 +236,9 @@ function renderList() {
 // Stand auf dem Server, von dem diese Seite ausgeht ('' = Original). Der Server speichert nur, wenn er noch gleich ist.
 const baseOf = id => { const v = window.SETS_EDITED[id]; return typeof v === 'string' ? v : v ? '?' : ''; };
 // Jemand hat inzwischen gespeichert (anderer Tab oder anderes Gerät): nichts überschreiben, sondern fragen
-function conflict(savedAt) {
+function conflict(savedAt, what) {
   E.other = { savedAt }; E.confirmReset = false; document.querySelector('.bar').replaceWith(bottomBar(window.SETS_EDITED[E.set.id]));
-  setStatus(savedAt ? 'Nicht gespeichert: In einem anderen Tab oder Gerät wurde inzwischen gespeichert' + (fmtTime(savedAt) ? ' (' + fmtTime(savedAt) + ')' : '') + '.' : 'Nicht gespeichert: In einem anderen Tab oder Gerät wurde inzwischen das Original wiederhergestellt.', 'err');
+  setStatus(savedAt ? (what || 'Nicht gespeichert') + ': In einem anderen Tab oder Gerät wurde inzwischen gespeichert' + (fmtTime(savedAt) ? ' (' + fmtTime(savedAt) + ')' : '') + '.' : 'Nicht gespeichert: In einem anderen Tab oder Gerät wurde inzwischen das Original wiederhergestellt.', 'err');
 }
 async function loadOther() {
   if (E.saving) return;
@@ -278,11 +278,11 @@ async function save(over) { // over: savedAt der fremden Fassung, die bewusst ü
   try {
     const post = base => fetch('/api/sets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: E.set.id, cards, base, tag }), signal: AbortSignal.timeout(20000) });
     let r = await post(base), j = await r.json().catch(() => ({}));
-    if (r.status === 409 && j.error === 'conflict' && E.tags.has(j.tag)) { r = await post(j.savedAt); j = await r.json().catch(() => ({})); } // eigene Speicherung, deren Antwort verloren ging
+    if (r.status === 409 && j.error === 'conflict' && (E.tags.has(j.tag) || (!j.savedAt && E.lost.has(E.set.id)))) { r = await post(j.savedAt); j = await r.json().catch(() => ({})); } // eigenes Speichern oder Wiederherstellen, dessen Antwort verloren ging
     if (r.status === 409 && j.error === 'conflict') return conflict(j.savedAt);
     if (!r.ok) return setStatus(r.status === 401 ? 'Nicht angemeldet. Melde dich in einem neuen Tab an und speichere hier nochmals.' : j.error === 'no-redis' ? 'Speichern geht erst, wenn die Redis-Datenbank in Vercel eingerichtet ist.' : 'Fehler beim Speichern (' + (j.error || r.status) + ').', 'err');
     if (!j.savedAt) return setStatus('Nicht gespeichert: Der Server hat falsch geantwortet. Versuche es nochmals.', 'err'); // z. B. Anmeldeseite im WLAN
-    E.other = null; E.set.cards = copy(cards); window.SETS_EDITED[E.set.id] = j.savedAt; window.normalizeSets();
+    E.other = null; E.lost.delete(E.set.id); E.set.cards = copy(cards); window.SETS_EDITED[E.set.id] = j.savedAt; window.normalizeSets();
     sent.forEach(c => delete c._new); E.dirty = E.rev !== rev; E.confirmReset = false; // seit dem Klick weitergeschrieben: bleibt ungespeichert
     refresh();
     if (E.dirty) setStatus('Gespeichert ✓ – deine neusten Änderungen noch nicht. Speichere nochmals.', 'dirty');
@@ -296,10 +296,17 @@ async function resetOrig() {
   const wrap = document.querySelector('.wrap'); wrap.inert = true; noToast(); // nichts mehr schreiben, es würde verworfen
   setSaving(true); setStatus('Original wird wiederhergestellt …', '');
   try {
-    const r = await fetch('/api/sets?id=' + encodeURIComponent(E.set.id) + '&base=' + encodeURIComponent(baseOf(E.set.id)), { method: 'DELETE', signal: AbortSignal.timeout(20000) });
-    if (r.status === 409) { const j = await r.json().catch(() => ({})); if (j.error === 'conflict') return conflict(j.savedAt); }
-    if (!r.ok) { const j = await r.json().catch(() => ({})); E.confirmReset = false; render(); return setStatus(r.status === 401 ? 'Nicht angemeldet.' : j.error === 'no-redis' ? 'Redis-Datenbank fehlt.' : 'Fehler (' + r.status + ').', 'err'); }
-    if (!(await r.json().catch(() => ({}))).ok) throw 0;
+    const del = base => fetch('/api/sets?id=' + encodeURIComponent(E.set.id) + '&base=' + encodeURIComponent(base), { method: 'DELETE', signal: AbortSignal.timeout(20000) });
+    E.lost.add(E.set.id); let r = await del(baseOf(E.set.id)), done = false;
+    for (let k = 0; k < 2 && r.status === 409; k++) {
+      const j = await r.json().catch(() => ({})); if (j.error !== 'conflict') { E.confirmReset = false; render(); return setStatus('Fehler (' + (j.error || r.status) + ').', 'err'); }
+      if (!j.savedAt) { done = true; break; } // auf dem Server gilt schon das Original
+      if (k || !E.tags.has(j.tag)) return conflict(j.savedAt, 'Nicht wiederhergestellt');
+      r = await del(j.savedAt); // eigene Speicherung, deren Antwort verloren ging
+    }
+    if (!done && !r.ok) { const j = await r.json().catch(() => ({})); E.confirmReset = false; render(); return setStatus(r.status === 401 ? 'Nicht angemeldet.' : j.error === 'no-redis' ? 'Redis-Datenbank fehlt.' : 'Fehler (' + r.status + ').', 'err'); }
+    if (!done && !(await r.json().catch(() => ({}))).ok) throw 0;
+    E.lost.delete(E.set.id);
     const o = window.SETS_ORIG.find(s => s.id === E.set.id); E.set.cards = copy(o.cards); delete window.SETS_EDITED[E.set.id];
     load(E.set.id); setStatus('Original wiederhergestellt ✓', 'ok');
   } catch (e) { setStatus('Keine Antwort vom Server. Versuche es nochmals.', 'err'); } finally { wrap.inert = false; setSaving(false); }

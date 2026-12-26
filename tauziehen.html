@@ -91,7 +91,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .wrap.slim{padding-top:8px;padding-bottom:12px}.slim .top{margin-bottom:2px}.slim .hud{margin-bottom:6px}.slim .hud .tn{font-size:20px;line-height:1.2}.slim .hud .tn small{font-size:14px}.slim .clock{font-size:28px;padding:0 14px}
 .slim .arena.solo{max-width:min(100%,calc(27vh * 1300 / 430))}.slim .feed{margin-top:2px}
 .slim .prompt{min-height:64px;padding:10px 16px;margin:6px 0 8px;font-size:21px}.slim .prompt.math{font-size:36px}.slim .opts button{min-height:56px;padding:9px 12px;font-size:19px}.slim #fb{margin:8px 0 0}
-.slim .qimg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:center}.slim .qimg .opts{grid-template-columns:minmax(0,1fr)}.slim .qimg .pimg img{max-height:max(150px,calc(73vh - 250px))}.slim .soloq{max-width:1050px}.slim .tight .opts{gap:6px}.slim .tight .opts button{min-height:0;padding:4px 12px;font-size:17px;line-height:1.25}.slim .tight #fb{font-size:17px!important;margin-top:4px}
+.slim .qimg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:center}.slim .qimg .opts{grid-template-columns:minmax(0,1fr)}.slim .qimg .pimg img{max-height:max(150px,calc(73vh - 250px))}.slim .soloq{max-width:1050px}.slim.sus .qimg .pimg img{max-height:max(150px,calc(100vh - 310px))}.slim .tight .opts{gap:6px}.slim .tight .opts button{min-height:0;padding:4px 12px;font-size:17px;line-height:1.25}.slim .tight #fb{font-size:17px!important;margin-top:4px}
 .slim .cool{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;text-align:left;padding:6px 14px 9px;margin-top:8px}.slim .cool .cnum{font-size:24px}.slim .cool .cbar{grid-column:1/-1;margin-top:4px;height:8px}}
 .feed{display:flex;justify-content:space-between;margin-top:8px;font-size:15px;color:var(--muted);min-height:22px}
 /* SuS */
@@ -691,7 +691,7 @@ function sQuestion(d) {
     onclick: e => { e.currentTarget.dataset.picked = '1'; document.querySelectorAll('.opts button').forEach(b => b.disabled = true); S.conn && S.conn.open && S.conn.send({ t: 'ans', i, seq: d.seq }); sWatch().arm(); }
   }, o)));
   setTimeout(() => readLock(opts.querySelectorAll('button'), 'tz' + d.seq + d.q, opts), 0);
-  app.className = 'wrap slim'; // am Laptop gleich angeordnet wie gegen den Computer: Bild neben den Antworten
+  app.className = 'wrap slim sus'; // am Laptop gleich angeordnet wie gegen den Computer: Bild neben den Antworten
   show(h('div', { class: 'shead ' + S.side }, figIcon(S.fig, S.side === 'R'), S.team, h('span', { style: 'margin-left:auto;font-size:15px;font-weight:600' }, S.name)),
     mini(), h('div', { style: 'display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px' }, h('span', null, '◀ Team links'), h('span', null, 'Team rechts ▶')),
     h('div', { id: 'sq', class: 'soloq' }, h('div', { class: I ? 'qimg' : '' },
