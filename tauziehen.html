@@ -91,7 +91,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .wrap.slim{padding-top:8px;padding-bottom:12px}.slim .top{margin-bottom:2px}.slim .hud{margin-bottom:6px}.slim .hud .tn{font-size:20px;line-height:1.2}.slim .hud .tn small{font-size:14px}.slim .clock{font-size:28px;padding:0 14px}
 .slim .arena.solo{max-width:min(100%,calc(27vh * 1300 / 430))}.slim .feed{margin-top:2px}
 .slim .prompt{min-height:64px;padding:10px 16px;margin:6px 0 8px;font-size:21px}.slim .prompt.math{font-size:36px}.slim .opts button{min-height:56px;padding:9px 12px;font-size:19px}.slim #fb{margin:8px 0 0}
-.slim .qimg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:center}.slim .qimg .opts{grid-template-columns:minmax(0,1fr)}.slim .qimg .pimg img{max-height:max(150px,calc(73vh - 250px))}.slim .soloq{max-width:1050px}
+.slim .qimg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:center}.slim .qimg .opts{grid-template-columns:minmax(0,1fr)}.slim .qimg .pimg img{max-height:max(150px,calc(73vh - 250px))}.slim .soloq{max-width:1050px}.slim .tight .opts{gap:6px}.slim .tight .opts button{min-height:0;padding:4px 12px;font-size:17px;line-height:1.25}.slim .tight #fb{font-size:17px!important;margin-top:4px}
 .slim .cool{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;text-align:left;padding:6px 14px 9px;margin-top:8px}.slim .cool .cnum{font-size:24px}.slim .cool .cbar{grid-column:1/-1;margin-top:4px;height:8px}}
 .feed{display:flex;justify-content:space-between;margin-top:8px;font-size:15px;color:var(--muted);min-height:22px}
 /* SuS */
@@ -574,18 +574,22 @@ function soloPull(side, mult, txt) {
   G.feed[side] = txt; tug(side); drawArena();
   if (Math.abs(G.pos) >= MAXPOS) soloEnd(G.pos < 0 ? 'L' : 'R');
 }
+// Bildfrage gegen den Computer: Bild so weit verkleinern, dass man am Laptop nicht scrollen muss
+function fitImg() {
+  const im = document.querySelector('#sq .pimg img'), over = document.documentElement.scrollHeight - innerHeight;
+  if (im && innerWidth > 860 && over > 0) im.style.maxHeight = Math.max(150, im.offsetHeight - over - 2) + 'px';
+  if (im && innerWidth > 860 && document.documentElement.scrollHeight > innerHeight) document.getElementById('sq').classList.add('tight'); // lange Antworten: Knöpfe etwas niedriger
+}
 function soloQ() {
   const G = H.game, P = H.solo; if (!G || !G.running) return;
   nextQ(P); const q = P.q, seq = ++P.seq, I = q.img && window.IMGS && IMGS[q.img];
   const opts = h('div', { class: 'opts' }, q.opts.map((o, i) => h('button', { onclick: e => soloAns(i, seq, e.currentTarget) }, o)));
-  const box = document.getElementById('sq'); if (!box) return;
+  const box = document.getElementById('sq'); if (!box) return; box.classList.remove('tight');
   box.replaceChildren(h('div', { class: I ? 'qimg' : '' }, h('div', { class: 'prompt' + (q.math ? ' math' : '') }, h('span', null, q.q + (q.math ? ' = ?' : '')),
       I ? h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }), q.m ? h('span', { class: 'pmark', style: `left:${100 * q.m[0] / I.w}%;top:${100 * q.m[1] / I.h}%` }) : null) : null),
     h('div', null, opts)), h('p', { id: 'fb', style: 'text-align:center;font-weight:700;font-size:20px;min-height:30px' }));
   setTimeout(() => readLock(opts.querySelectorAll('button'), 'tzs' + seq + q.q, opts), 0);
-  // Lange Frage mit Bild: Bild so weit verkleinern, dass man am Laptop nicht scrollen muss
-  const im = box.querySelector('.pimg img'), fit = () => { const over = document.documentElement.scrollHeight - innerHeight; if (im.isConnected && innerWidth > 860 && over > 0) im.style.maxHeight = Math.max(150, im.offsetHeight - over - 2) + 'px'; };
-  if (im) { if (im.complete) fit(); else im.onload = fit; }
+  const im = box.querySelector('.pimg img'); if (im) { if (im.complete) fitImg(); else im.onload = fitImg; }
 }
 function soloAns(i, seq, btn) {
   const G = H.game, P = H.solo; if (!G || !G.running || seq !== P.seq) return;
@@ -601,7 +605,7 @@ function soloAns(i, seq, btn) {
   const cbox = h('div', { class: 'cool' }, h('div', { class: 'cnum' }), h('div', null, 'Kurz warten … dann geht’s weiter'), h('div', { class: 'cbar' }, h('i', { style: 'animation-duration:' + cool + 's' })));
   // bei Bildfragen unter die Antworten, damit man nicht scrollen muss
   (document.querySelector('#sq .qimg .opts')?.parentNode || document.getElementById('sq'))?.append(cbox); const num = cbox.querySelector('.cnum');
-  const tick = () => { const l = Math.ceil((end - Date.now()) / 1000); if (!cbox.isConnected || l <= 0) return; num.textContent = '⏳ ' + l; setTimeout(tick, 200); }; tick();
+  const tick = () => { const l = Math.ceil((end - Date.now()) / 1000); if (!cbox.isConnected || l <= 0) return; num.textContent = '⏳ ' + l; setTimeout(tick, 200); }; tick(); fitImg();
   setTimeout(() => { if (H.game === G && G.running && seq === P.seq) soloQ(); }, cool * 1000);
 }
 function soloEnd(winner) {
