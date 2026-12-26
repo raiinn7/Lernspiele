@@ -58,7 +58,7 @@ input.inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radiu
 .terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .term{background:#fff;border:2px solid var(--line);border-radius:12px;padding:16px;font-size:19px;font-weight:600;min-height:64px}
 .term:hover:not(:disabled){border-color:var(--acc)}
-.term:disabled{opacity:.5;cursor:default}
+.term{overflow-wrap:anywhere;hyphens:auto}.term:disabled{opacity:.5;cursor:default}
 .dots{display:flex;gap:5px;flex-wrap:wrap}
 .dot{width:16px;height:16px;border-radius:50%;background:#dfe7e4}
 .dot.on{background:var(--ok)}
@@ -76,7 +76,7 @@ input.inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radiu
 .ktile{display:flex;align-items:center;gap:14px;color:#fff;border:0;border-radius:14px;padding:20px;font-size:24px;font-weight:700;text-align:left;min-height:96px}
 .ktile .sh{font-size:30px;width:34px;text-align:center;flex:none}
 .ktile .cnt{margin-left:auto;font-size:22px;background:rgba(255,255,255,.25);border-radius:8px;padding:2px 10px}
-.ktile.dim{opacity:.3}
+.ktile>span:nth-child(2){min-width:0;overflow-wrap:anywhere;hyphens:auto}.ktile.dim{opacity:.3}
 .kwhy{margin:14px auto 0;max-width:900px;background:#fff8e1;border:2px solid #f0c64a;color:#4a3b00;border-radius:12px;padding:12px 16px;font-size:19px;font-weight:600;text-align:left}
 .ktile.right{outline:5px solid #1d2b2a;outline-offset:-5px}
 .k0{background:var(--k0)}.k1{background:var(--k1)}.k2{background:var(--k2)}.k3{background:var(--k3)}
@@ -127,11 +127,13 @@ input.inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radiu
 .split .pimg img,.locq .pimg img{max-height:min(700px,max(320px,calc(100vh - 290px)))}.split .terms,.split .kgrid{grid-template-columns:minmax(0,1fr)}.split .ktile{min-height:70px;padding:14px 18px}
 @media (max-width:860px){.split{display:block}.split>.prompt,.split>.kq{margin:0 0 14px}.split .kgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .ppt{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.35);padding:0;font-size:15px;line-height:1;color:#fff;display:flex;align-items:center;justify-content:center}
+.plead{position:absolute;height:3px;margin-top:-1.5px;background:var(--acc);transform-origin:0 50%;pointer-events:none}.plead::after{content:"";position:absolute;right:-4px;top:-2.5px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
 button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:disabled{cursor:default}
 .ppt.kc{width:40px;height:40px;margin:-20px 0 0 -20px;border-color:#fff;font-size:18px}.ppt.k0{background:var(--k0)}.ppt.k1{background:var(--k1)}.ppt.k2{background:var(--k2)}.ppt.k3{background:var(--k3)}.ppt.ok{background:#2f9e44!important;border-color:#fff;box-shadow:0 0 0 4px #2f9e44}.ppt.bad{background:#e03131!important;border-color:#fff}.ppt.dim{opacity:.3}
 .pmark{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#f2a900;border:3px solid #fff;box-shadow:0 0 0 3px #b77a00;animation:pm 1.2s infinite}
 @keyframes pm{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}@media (prefers-reduced-motion:reduce){.pmark{animation:none}}
-@media (max-width:600px){.kgrid{grid-template-columns:minmax(0,1fr)}.ktile{font-size:20px;min-height:72px}.ktile>span:nth-child(2){min-width:0;overflow-wrap:anywhere;hyphens:auto}.split .ktile{font-size:16px;gap:8px;padding:12px 10px}.split .ktile .sh{font-size:20px;width:20px}.kq{font-size:22px}.prompt{font-size:20px}.huge{font-size:40px}}
+@media (max-width:600px){.kgrid{grid-template-columns:minmax(0,1fr)}.split .ktile{padding:12px 10px;gap:8px;font-size:17px}.split .ktile .sh{width:24px;font-size:22px}.ktile{font-size:20px;min-height:72px}.ktile>span:nth-child(2){min-width:0;overflow-wrap:anywhere;hyphens:auto}.kq{font-size:22px}.prompt{font-size:20px}.huge{font-size:40px}
+.locq{padding:14px 18px}.ppt{width:28px;height:28px;margin:-14px 0 0 -14px;font-size:13px}.ppt.kc{width:30px;height:30px;margin:-15px 0 0 -15px;font-size:14px;border-width:2px}}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
@@ -145,8 +147,7 @@ button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:di
 <script>window.Peer || document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script>
 'use strict';
-const VERSION = 'V24';
-const KICK_WAIT = 5000; // ms, bis entfernte SuS wieder beitreten dürfen
+const VERSION = 'V25';
 // Lehrperson = Seite unter /lehrperson/ geöffnet (passwortgeschützt). Nur dann gibt es «Spiel leiten».
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname);
 const HOME = TEACHER ? '/lehrperson/' : '/';
@@ -198,15 +199,52 @@ function promptBox(cls, c, pts) { const box = h('div', { class: cls + (c.img ? '
   if (I) box.append(h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }),
     ...(c.loc ? (pts || []).map(p => h(p.on ? 'button' : 'span', { class: 'ppt ' + (p.cls || ''), style: pos(I.pts[p.n]), 'aria-label': 'Punkt', onclick: p.on, 'data-n': p.n }, p.txt || ''))
       : c.m ? [h('span', { class: 'pmark', style: pos(c.m) })] : [])));
+  if (I && c.loc && pts) { const im = box.querySelector('img'); new ResizeObserver(() => spreadPts(box, I)).observe(im); }
   return box; }
+// Punkte, die auf kleinen Bildschirmen zu nah beieinander liegen, auseinanderschieben.
+// Verschobene Punkte bleiben mit einem Strich mit dem Ende der Beschriftungslinie verbunden.
+function spreadPts(box, I) {
+  const wrap = box.querySelector('.pimg'), im = wrap.querySelector('img'), W = im.clientWidth, H = im.clientHeight, els = [...wrap.querySelectorAll('.ppt')];
+  wrap.querySelectorAll('.plead').forEach(e => e.remove()); if (!W || !H || !els.length) return;
+  const gap = els[0].offsetWidth + 6, P = els.map(e => { const [x, y] = I.pts[e.dataset.n]; return { e, x0: x / I.w * W, y0: y / I.h * H, x: x / I.w * W, y: y / I.h * H }; });
+  for (let n = 0; n < 400; n++) {
+    let moved = false;
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const a = P[i], b = P[j]; let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d >= gap - .3) continue;
+      if (d < .5) { dx = 0; dy = 1; d = 1; }
+      const f = (gap - d) / 2 / d; a.x -= dx * f; a.y -= dy * f; b.x += dx * f; b.y += dy * f; moved = true;
+    }
+    P.forEach(p => { p.x = Math.min(W, Math.max(0, p.x)); p.y = Math.min(H, Math.max(0, p.y)); });
+    if (!moved) break;
+  }
+  // Reihenfolge wie bei den Linienenden, damit sich die Striche nicht kreuzen
+  const seen = new Set(); P.forEach(p => {
+    if (seen.has(p)) return; const G = [p]; for (const a of G) { seen.add(a); P.forEach(b => { if (!G.includes(b) && Math.hypot(a.x - b.x, a.y - b.y) < gap + 1) G.push(b); }); }
+    const span = k => Math.max(...G.map(q => q[k])) - Math.min(...G.map(q => q[k])), k = span('y0') >= span('x0') ? 'y' : 'x';
+    const to = G.map(q => [q.x, q.y]).sort((a, b) => k === 'y' ? a[1] - b[1] : a[0] - b[0]); G.slice().sort((a, b) => a[k + '0'] - b[k + '0']).forEach((q, i) => { [q.x, q.y] = to[i]; });
+  });
+  // Weit verschobene Gruppe zusätzlich nach aussen rücken, damit die Striche zu den Linien sichtbar sind (z. B. Auge auf dem Handy)
+  const far = P.find(p => Math.hypot(p.x0 - p.x, p.y0 - p.y) > gap / 2 - 3);
+  if (far) {
+    const G = [far]; for (const a of G) P.forEach(b => { if (!G.includes(b) && Math.hypot(a.x - b.x, a.y - b.y) < gap + 1) G.push(b); });
+    const s = far.x < W / 2 ? -1 : 1, rest = P.filter(p => !G.includes(p)), ok = G.every(p => p.x + s * gap >= 0 && p.x + s * gap <= W && rest.every(q => Math.hypot(p.x + s * gap - q.x, p.y - q.y) >= gap));
+    if (ok) G.forEach(p => p.x += s * gap);
+  }
+  P.forEach(p => {
+    p.e.style.left = p.x + 'px'; p.e.style.top = p.y + 'px';
+    const dx = p.x0 - p.x, dy = p.y0 - p.y, d = Math.hypot(dx, dy);
+    if (d > 3) wrap.insertBefore(h('i', { class: 'plead', style: `left:${p.x}px;top:${p.y}px;width:${d}px;transform:rotate(${Math.atan2(dy, dx)}rad)` }), p.e.parentNode.querySelector('.ppt'));
+  });
+}
 // Bildfragen: Bild links gross, Antworten rechts
-function qa(box, answers, c) { return c && c.img ? h('div', { class: 'split' }, box, answers) : [box, answers]; }
+// (eigener Behälter um die Antworten: Der Balken der Lesesperre gehört dazu und darf das Raster nicht verschieben)
+function qa(box, answers, c) { return c && c.img ? h('div', { class: 'split' }, box, h('div', null, answers)) : [box, answers]; }
 const cardMsg = c => ({ q: c.q, img: c.img, m: c.m, loc: c.loc, names: c.loc ? locNames(c) : undefined });
 const optA = (q, j, C) => q.loc ? q.opts[j] : (C || CARDS)[q.opts[j]].a;
 function store(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 function local(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
-function topbar(onBack, title) {
-  return h('div', { class: 'top' }, onBack ? h('button', { class: 'back', onclick: onBack }, '← Zurück') : null, h('span', { class: 'ttl' }, title || 'Quiz Live'));
+function topbar(onBack, title, label) {
+  return h('div', { class: 'top' }, onBack ? h('button', { class: 'back', onclick: onBack }, label || '← Zurück') : null, h('span', { class: 'ttl' }, title || 'Quiz Live'));
 }
 function topicPicker(set, onChange) { // Themen als Kacheln (gemeinsam für alle Spiele, sets.js)
   return window.topicGrid({ topics: TOPICS, selected: [...set], count: k => CARDS.filter(c => c.t === k && !c.ghost).length, onChange: a => { set.clear(); a.forEach(k => set.add(k)); onChange && onChange(); } });
@@ -230,18 +268,19 @@ function home() {
    ALLEINE ÜBEN
    ===================================================================== */
 const SOLO = { topics: new Set(Object.keys(TOPICS)) };
+// Nach einer falschen Antwort: kurz warten, dann von vorne – aber nicht, wenn inzwischen «← Zurück» gedrückt wurde
 function soloSetup() {
   soloStop();
-  const go = h('button', { class: 'btn', onclick: soloStart }, 'Los geht’s');
-  const upd = () => { go.disabled = idsFor(SOLO.topics).length < 4; };
+  const go = h('button', { class: 'btn', style: 'font-size:20px;padding:14px 30px', onclick: soloStart }, 'Los geht’s');
+  const why = h('span', { class: 'why' }), upd = () => { go.disabled = idsFor(SOLO.topics).length < 4; why.textContent = go.disabled ? 'Wähle mehr Themen.' : ''; };
   const key = 'ntquiz-best-' + SET.id + ':' + [...SOLO.topics].sort().join(',');
   const best = local(key);
   show(topbar(home, 'Alleine üben'),
     h('h1', null, 'Alleine üben'),
     h('p', { class: 'sub' }, 'Beantworte 12 Fragen hintereinander richtig.\nBei einem Fehler beginnst du wieder bei 0.'),
     h('div', { class: 'card' }, setPicker(soloSetup), topicPicker(SOLO.topics, upd),
-      best ? h('p', { class: 'muted' }, 'Deine Bestzeit mit diesen Themen: ' + fmtTime(best)) : null,
-      h('div', { class: 'row', style: 'margin-top:10px' }, go)));
+      best ? h('p', { class: 'muted' }, 'Deine Bestzeit mit diesen Themen: ' + fmtTime(best)) : null),
+    startBar(go, why));
   upd();
 }
 // Laufende Rückkehr auf 0 abbrechen (sonst springt man nach «← Zurück» wieder ins Spiel)
@@ -329,13 +368,13 @@ function hostData(conn, d) {
   if (!d || typeof d !== 'object') return;
   if (d.t === 'join') {
     const cid = String(d.cid || '').slice(0, 40); if (!cid) return;
-    const kk = H.kicked.get(cid); // Entfernte SuS dürfen nach 5 s mit einem anderen Namen wieder beitreten
-    if (kk) { const wait = Math.ceil((kk.t + KICK_WAIT - Date.now()) / 1000), same = blockedName(kk.name, cleanName(d.name));
-      if (wait > 0 || same) { try { conn.send({ t: 'kicked', why: wait > 0 ? 'wait' : 'name', s: wait }); } catch (e) { } return; }
-      H.kicked.delete(cid); }
+    const kk = H.kicked.get(cid); // Entfernte SuS dürfen sofort mit einem anderen Namen wieder beitreten
+    if (kk) {
+      if (kk.some(b => sameName(cleanName(d.name), b))) { try { conn.send({ t: 'kicked', why: 'name' }); } catch (e) { } return; } }
     let p = H.players.get(cid);
     if (!p) { p = { cid, name: uniqueName(cleanName(d.name), cid), conn, online: true, inGame: false, unit: null, kscore: 0, kres: null }; H.players.set(cid, p); }
     else { if (p.conn && p.conn !== conn) { try { p.conn.close(); } catch (e) { } } p.conn = conn; p.online = true; }
+    p.base = cleanName(d.base || d.name); if (EMBED) p.name = uniqueName(cleanName(d.name), cid); // Namen vergibt die Spielleitung
     conn._cid = cid;
     if (H.phase === 'kahoot' && !p.inGame && H.K && H.K.phase !== 'end') { p.inGame = true; p.kscore = 0; }
     send(p, { t: 'hello', name: p.name });
@@ -362,7 +401,7 @@ function sync(p) {
     const K = H.K; if (!p.inGame) return send(p, { t: 'wait' });
     if (K.phase === 'q') return send(p, K.answers.has(p.cid) ? { t: 'kwait' } : kqMsg());
     if (K.phase === 'end') return send(p, kEndMsg(p));
-    return send(p, p.kres || { t: 'kwait' });
+    return send(p, p.kres || { t: 'kwait', late: true });
   }
 }
 function broadcastAll() { H.players.forEach(p => sync(p)); }
@@ -372,10 +411,10 @@ const pracMelden = uebenMelder(() => { if (H.phase === 'lobby') broadcastAll(); 
 
 /* ----- Lobby ----- */
 function hostLobby() {
-  H.render = hostLobby; pracMelden(pracSel());
+  const y = H.render === hostLobby ? window.scrollY : 0; H.render = hostLobby; pracMelden(pracSel()); // beim Neuzeichnen (z. B. jemand tritt bei) nicht nach oben springen
   const list = online();
-  const ids = idsFor(H.topics);
-  const start = h('button', { class: 'btn', style: 'font-size:20px;padding:14px 28px', onclick: startGame, disabled: !H.ready || !list.length || ids.length < 4 }, 'Spiel starten');
+  const few = (H.mode === 'team' ? teamPool(idsFor(H.topics)) : idsFor(H.topics)).length < 4;
+  const start = h('button', { class: 'btn', style: 'font-size:20px;padding:14px 28px', onclick: startGame, disabled: !H.ready || !list.length || few }, 'Spiel starten');
   const modes = [['team', '👥 Team-Rennen', 'Zufällige Teams. Die Antworten sind auf die Laptops im Team verteilt – redet miteinander! Ein Fehler: das Team beginnt bei 0.'],
     ['solo', '🏃 Einzel-Rennen', 'Alle spielen für sich. Wer zuerst 12 richtige Antworten hintereinander hat, gewinnt.'],
     ['kahoot', '⚡ Blitz-Quiz', 'Alle beantworten die gleiche Frage mit 4 Antworten. Schnelle richtige Antworten geben mehr Punkte.']];
@@ -391,7 +430,7 @@ function hostLobby() {
     h('label', null, 'Teamgrösse: ', (() => { const s = h('select', { class: 'sel' }, [[0, 'automatisch (3–4)'], [2, '2er-Teams'], [3, '3er-Teams'], [4, '4er-Teams'], [5, '5er-Teams'], [6, '6er-Teams']].map(([v, t]) => h('option', { value: v, selected: v === H.tsize }, t)));
       s.addEventListener('change', () => { H.tsize = +s.value; local('ntquiz-tsize', H.tsize); hostLobby(); }); return s; })()),
     h('div', { class: 'muted', style: 'font-size:14px;margin-top:4px' }, sizesText(list.length, H.tsize) + (list.length && H.tsize && list.length % H.tsize ? ' – geht nicht ganz auf, darum sind einige Teams 1 grösser oder kleiner.' : ''))) : null;
-  show(topbar(() => { H.render = null; home(); }, 'Spiel leiten'),
+  show(topbar(EMBED ? null : () => { H.render = null; home(); }, 'Spiel leiten'), // im Rahmen führt «🏠 Übersicht» zurück
     H.err ? h('div', { class: 'banner' }, H.err) : null,
     h('div', { class: 'lobby' },
       h('div', { class: 'card' },
@@ -400,16 +439,16 @@ function hostLobby() {
         h('p', { class: 'muted', style: 'overflow-wrap:anywhere' }, 'Seite öffnen: ', h('b', null, joinUrl()), h('br'), '→ «Spiel beitreten» → Code und Vorname eingeben'),
         h('h2', { style: 'margin-top:18px' }, 'Dabei: ' + list.length),
         list.length ? h('div', { class: 'chips' }, list.map(p => h('span', { class: 'chip' }, p.name,
-          h('button', { title: 'Entfernen', onclick: () => { H.kicked.set(p.cid, { name: p.name, t: Date.now() }); send(p, { t: 'kicked' }); H.players.delete(p.cid); try { p.conn.close(); } catch (e) { } hostLobby(); } }, '×'))))
+          h('button', { title: 'Entfernen', onclick: () => { H.players.delete(p.cid); if (EMBED) askKick(p.cid); else { H.kicked.set(p.cid, [...(H.kicked.get(p.cid) || []), p.base || p.name]); send(p, { t: 'kicked' }); try { p.conn.close(); } catch (e) { } } hostLobby(); } }, '×'))))
           : h('p', { class: 'muted' }, 'Noch niemand. Die Namen erscheinen hier, sobald jemand beitritt.'),
         h('p', { class: 'muted', style: 'font-size:14px;margin:12px 0 0' }, '✏️ Bis du startest, können die SuS die gewählten Fragen schon üben.')),
       h('div', { class: 'card' },
         h('h2', null, 'Spielart'), modeBox, kopts,
-        h('h2', { style: 'margin-top:14px' }, 'Fragen'), setPicker(hostLobby), topicPicker(H.topics, hostLobby),
-        ids.length < 4 ? h('p', { class: 'err' }, 'Wähle mindestens ein Thema.') : null,
-        h('div', { class: 'row', style: 'margin-top:14px' }, start,
-          H.lastK ? h('button', { class: 'btn ghost', onclick: () => printReport(H.lastK) }, '📄 Auswertung letztes Blitz-Quiz (PDF)') : null))),
-    h('p', { class: 'foot' }, 'Lass dieses Fenster offen, solange gespielt wird. Verbindung: ' + (NET.kind === 'ws' ? 'Vercel-Server' + (NET.redis ? ' mit Redis' : ' (ohne Redis!)') : 'PeerJS (Reserve)')));
+        h('h2', { style: 'margin-top:14px' }, 'Fragen'), setPicker(hostLobby), topicPicker(H.topics, hostLobby))),
+    h('p', { class: 'foot' }, 'Lass dieses Fenster offen, solange gespielt wird. Verbindung: ' + (NET.kind === 'ws' ? 'Vercel-Server' + (NET.redis ? ' mit Redis' : ' (ohne Redis!)') : 'PeerJS (Reserve)')),
+    startBar(start, h('span', { class: 'why' }, !H.ready ? '' : few ? 'Wähle mehr Themen.' : !list.length ? 'Noch niemand beigetreten.' : list.length + ' SuS dabei'),
+      H.lastK ? h('button', { class: 'btn ghost', onclick: () => printReport(H.lastK) }, '📄 Auswertung letztes Blitz-Quiz (PDF)') : null));
+  window.scrollTo(0, y);
 }
 function sel(vals, cur, on, suf) {
   const s = h('select', { class: 'sel' }, vals.map(v => h('option', { value: v, selected: v === cur }, v + (suf || ''))));
@@ -432,7 +471,8 @@ function startGame() {
 /* ----- Rennen (Team / Einzel) ----- */
 // Teamgrösse: 0 = automatisch (3–4). Anzahl Teams so, dass die Teams möglichst genau die gewünschte Grösse haben;
 // die Grössen unterscheiden sich höchstens um 1.
-function teamCount(n, size) { let k = Math.max(1, Math.min(n, Math.round(n / (size || 3.5)))); if (n > 1 && Math.floor(n / k) < 2) k = Math.floor(n / 2); return k; } // nie allein im Team
+function teamCount(n, size) { let k = Math.max(!size && n >= 4 ? 2 : 1, Math.min(n, Math.round(n / (size || 3.5)))); // automatisch: ab 4 SuS immer mindestens 2 Teams
+  if (n > 1 && Math.floor(n / k) < 2) k = Math.floor(n / 2); return k; } // nie allein im Team
 function teamSizes(n, size) { const k = teamCount(n, size), b = Math.floor(n / k), r = n % k; return Array.from({ length: k }, (x, i) => b + (i < r ? 1 : 0)); }
 function sizesText(n, size) {
   if (!n) return 'Noch niemand dabei.';
@@ -445,7 +485,7 @@ function makeGroups(cids) {
 }
 // Karten fürs Team-Rennen: Die Antworten liegen verteilt auf den Laptops, darum kommt jeder Text nur einmal vor.
 // Ja/Nein- und Richtig/Falsch-Fragen fallen weg: Auf dem Laptop stünde nur «Richtig», ohne die Aussage dazu.
-const YESNO = /^(ja|nein|richtig|falsch)(?![a-zäöüß])/i;
+const YESNO = /^(ja|nein|richtig|falsch|stimmt)(?![a-zäöüß])/i;
 function teamPool(ids) {
   const once = l => { const seen = new Set(); return shuffle(l).filter(i => { const k = (CARDS[i].loc ? 'wo:' : '') + CARDS[i].a.trim().toLowerCase(); return !seen.has(k) && seen.add(k); }); };
   const terms = once(ids.filter(i => !CARDS[i].w)), all = once(ids.filter(i => !YESNO.test(CARDS[i].a)));
@@ -524,10 +564,10 @@ function hostRace() {
   const G = H.G;
   const head = h('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:14px' },
     h('h1', { style: 'margin:0' }, G.team ? '👥 Team-Rennen' : '🏃 Einzel-Rennen'),
-    h('div', { class: 'row' }, G.over ? [h('button', { class: 'btn', onclick: startGame }, G.team ? 'Nochmals (neue Teams)' : 'Nochmals'), h('button', { class: 'btn ghost', onclick: toLobby }, 'Zur Lobby')]
-      : G.started ? h('button', { class: 'btn ghost', onclick: endRace }, 'Rennen beenden') : null));
+    h('div', { class: 'row' }, G.over ? [h('button', { class: 'btn', onclick: startGame }, G.team ? 'Nochmals (neue Teams)' : 'Nochmals'), h('button', { class: 'btn ghost', onclick: toLobby }, 'Einstellungen ändern')]
+      : G.started ? h('button', { class: 'btn ghost', onclick: endRace }, '⏹ Spiel beenden') : null));
   if (!G.started) {
-    return show(topbar(toLobby, 'Spiel leiten'), head,
+    return show(topbar(toLobby, 'Spiel leiten', '← Einstellungen'), head,
       h('p', { class: 'sub', style: 'font-size:20px' }, 'Setzt euch im Team zusammen. Wenn alle bereit sind, startet das Rennen.'),
       h('div', { class: 'grid3' }, G.units.map(u => h('div', { class: 'card', style: 'border-top:6px solid ' + u.color },
         h('h2', null, u.emoji + ' ' + u.name), h('div', { class: 'chips' }, u.members.map(c => { const p = H.players.get(c); return h('span', { class: 'chip' + (p.online ? '' : ' off') }, p.name); }))))),
@@ -535,7 +575,7 @@ function hostRace() {
   }
   const units = G.over ? ranking() : (G.team ? G.units : G.units.slice().sort((a, b) => b.pos - a.pos));
   const winner = G.finish[0];
-  show(topbar(toLobby, 'Spiel leiten'), head,
+  show(head,
     G.over ? h('div', { class: 'card center', style: 'margin-bottom:14px;border-color:' + (winner ? winner.color : 'var(--line)') },
       winner ? [h('div', { style: 'font-size:60px' }, winner.emoji), h('div', { class: 'huge' }, winner.name + ' gewinnt!')] : h('div', { class: 'huge' }, 'Rennen beendet')) : null,
     h('div', { class: 'bars' }, units.map((u, i) => h('div', { class: 'bar' },
@@ -598,24 +638,24 @@ function hostKahoot() {
   H.render = () => { if (H.K && H.K.phase === 'q') kTick(); else if (H.K && H.K.phase === 'end') hostKahoot(); };
   const K = H.K, q = K.qs[K.i];
   const bar = h('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:12px' }, h('h1', { style: 'margin:0' }, '⚡ Blitz-Quiz'),
-    h('button', { class: 'btn ghost', onclick: toLobby }, 'Beenden'));
+    K.phase === 'end' ? null : h('button', { class: 'btn ghost', onclick: toLobby }, '⏹ Spiel beenden'));
   if (K.phase === 'end') {
     const r = kRanked(), cols = ['#b98900', '#868e96', '#a05a2c'], hts = [190, 140, 100], ord = [1, 0, 2];
-    return show(topbar(toLobby, 'Spiel leiten'), bar, h('div', { class: 'huge center' }, '🏆 Siegerehrung'),
+    return show(bar, h('div', { class: 'huge center' }, '🏆 Siegerehrung'),
       h('div', { class: 'podium' }, ord.filter(i => r[i]).map(i => h('div', { class: 'pod' }, h('div', { class: 'who' }, r[i].name), h('div', { class: 'muted' }, r[i].kscore + ' P'),
         h('div', { class: 'blk', style: 'height:' + hts[kPlace(r[i]) - 1] + 'px;background:' + cols[kPlace(r[i]) - 1] }, kPlace(r[i]) + '.')))),
       h('div', { class: 'board' }, r.slice(3, 10).map(p => h('div', { class: 'brow' }, h('span', null, kPlace(p) + '. ' + p.name), h('span', null, p.kscore + ' P')))),
-      h('div', { class: 'row', style: 'justify-content:center;margin-top:16px' }, h('button', { class: 'btn', onclick: () => printReport(K) }, '📄 Auswertung als PDF'), h('button', { class: 'btn ghost', onclick: startGame }, 'Nochmals spielen'), h('button', { class: 'btn ghost', onclick: toLobby }, 'Zur Lobby')));
+      h('div', { class: 'row', style: 'justify-content:center;margin-top:16px' }, h('button', { class: 'btn', onclick: () => printReport(K) }, '📄 Auswertung als PDF'), h('button', { class: 'btn ghost', onclick: startGame }, 'Nochmals spielen'), h('button', { class: 'btn ghost', onclick: toLobby }, 'Einstellungen ändern')));
   }
   if (K.phase === 'board') {
     const r = kRanked();
-    return show(topbar(toLobby, 'Spiel leiten'), bar, h('h2', { class: 'center', style: 'font-size:30px' }, 'Rangliste nach Frage ' + (K.i + 1)),
+    return show(bar, h('h2', { class: 'center', style: 'font-size:30px' }, 'Rangliste nach Frage ' + (K.i + 1)),
       h('div', { class: 'board' }, r.slice(0, 5).map(p => h('div', { class: 'brow' }, h('span', null, kPlace(p) + '. ' + p.name), h('span', null, p.kscore + ' P')))),
       h('div', { class: 'row', style: 'justify-content:center;margin-top:16px' }, h('button', { class: 'btn', style: 'font-size:20px', onclick: kNext }, K.i === K.qs.length - 1 ? 'Zur Siegerehrung' : 'Nächste Frage')));
   }
   const rev = K.phase === 'reveal';
   const counts = [0, 0, 0, 0]; if (rev) K.answers.forEach(a => counts[a.c]++);
-  show(topbar(toLobby, 'Spiel leiten'), bar,
+  show(bar,
     h('div', { class: 'kmeta' }, h('span', null, 'Frage ' + (K.i + 1) + ' / ' + K.qs.length),
       rev ? h('span', null, K.answers.size + ' Antworten') : h('span', { id: 'kans' }, ''),
       rev ? h('button', { class: 'btn', onclick: () => { K.phase = 'board'; hostKahoot(); } }, 'Weiter') : h('div', { class: 'timer', id: 'ktime' }, K.dur)),
@@ -691,7 +731,9 @@ function printReport(K) { buildReport(K); setTimeout(() => window.print(), 50); 
    SCHÜLER:IN (Client)
    ===================================================================== */
 const C = { peer: null, conn: null, code: '', name: '', cid: null, joined: false, kicked: false, retry: null, tries: 0, last: null, lastFlash: null, picked: false, kTimer: null };
-C.cid = store('ntquiz-cid') || ('c' + Math.random().toString(36).slice(2, 12)); store('ntquiz-cid', C.cid);
+C.cid = playerId(); C.t0 = 0; // t0: Zeitpunkt des Weiterleitens oder Neuladens; so lange geduldig bleiben, falls die Lehrperson gerade neu lädt
+// Code und Name in der Adresse, damit Neuladen (F5) wieder ins gleiche Spiel führt
+function rememberUrl(code, name) { try { const u = new URL(location.href); u.searchParams.delete('join'); if (code) u.searchParams.set('code', code); if (name) u.searchParams.set('name', name); else u.searchParams.delete('name'); history.replaceState(null, '', u); } catch (e) { } }
 
 function joinScreen(errText) {
   const saved = store('ntquiz-join') || {};
@@ -703,7 +745,7 @@ function joinScreen(errText) {
     const c = code.value.replace(/\D/g, ''), n = cleanName(name.value);
     if (c.length !== 5) { err.textContent = 'Der Code hat 5 Ziffern.'; return; }
     if (!name.value.trim()) { err.textContent = 'Gib deinen Vornamen ein.'; return; }
-    C.code = c; C.name = n; C.joined = false; C.kicked = false; C.tries = 0; store('ntquiz-join', { code: c, name: n }); clientConnect();
+    C.code = c; C.name = n; C.joined = false; C.kicked = false; C.tries = 0; C.t0 = 0; store('ntquiz-join', { code: c, name: n }); rememberUrl(c, n); clientConnect();
   };
   [code, name].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }));
   show(topbar(() => { clientLeave(); home(); }, 'Spiel beitreten'),
@@ -716,7 +758,7 @@ function joinScreen(errText) {
 function clientLeave() {
   clearTimeout(C.retry); C.retry = null; C.kicked = true;
   try { C.conn && C.conn.close(); } catch (e) { } try { C.peer && C.peer.destroy(); } catch (e) { }
-  C.peer = null; C.conn = null; store('ntquiz-join', null);
+  C.peer = null; C.conn = null; store('ntquiz-join', null); rememberUrl();
 }
 function status(text, sub) {
   show(topbar(() => { clientLeave(); home(); }, C.name || 'Spiel'), h('div', { class: 'splash' }, h('div', { class: 'emo' }, '⏳'), h('h2', null, text), sub ? h('p', { class: 'muted' }, sub) : null));
@@ -740,7 +782,7 @@ function clientConnect() {
     peer.on('open', () => { if (!C.joined) { C.stage = 'partner'; status('Verbinde mit dem Spiel … (2/2)', 'Das dauert normalerweise nur 1–3 Sekunden.'); } openConn(); });
     peer.on('error', e => {
       if (e.type === 'peer-unavailable') {
-        if (C.joined) return retryLater();
+        if (C.joined || (C.t0 && Date.now() - C.t0 < 20000)) { C.tries = 0; return retryLater(); }
         try { peer.destroy(); } catch (x) { } C.peer = null; store('ntquiz-join', { code: C.code, name: C.name, dead: true }); return joinScreen('Kein Spiel mit diesem Code gefunden. Prüfe den Code.'); // dead: nur noch zum Ausfüllen, nicht mehr automatisch verbinden
       }
       retryLater();
@@ -750,7 +792,7 @@ function clientConnect() {
 }
 function openConn() {
   const c = C.peer.connect(PREFIX + C.code, { reliable: true }); C.conn = c;
-  c.on('open', () => { C.tries = 0; c.send({ t: 'join', cid: C.cid, pid: persId(), name: C.name }); });
+  c.on('open', () => { C.tries = 0; c.send({ t: 'join', cid: C.cid, name: C.name }); });
   c.on('data', d => { if (c === C.conn) { cWatch().got(); clientData(d); } });
   c.on('close', () => { if (c === C.conn && !C.kicked) retryLater(); });
   c.on('error', () => { if (c === C.conn && !C.kicked) retryLater(); });
@@ -759,22 +801,20 @@ function retryLater() {
   if (C.retry || C.kicked) return;
   C.tries++;
   if (!C.joined && C.tries > 3) { clearTimeout(C.wd); return joinScreen(failText(C.stage)); }
-  uebenUnterbruch() || status('Verbindung unterbrochen …', 'Ich verbinde dich neu. Lass diese Seite offen.');
+  if (C.joined && !uebenUnterbruch()) status('Verbindung unterbrochen …', 'Ich verbinde dich neu. Lass diese Seite offen.');
   C.retry = setTimeout(() => {
     C.retry = null;
     if (C.peer && (C.peer.destroyed || C.peer.disconnected)) { try { C.peer.destroy(); } catch (e) { } C.peer = null; }
     clientConnect();
   }, 2500);
 }
-const cWatch = () => C.watch || (C.watch = replyWatch(() => { const c = C.conn; if (c && c.open) c.send({ t: 'join', cid: C.cid, pid: persId(), name: C.name }); }));
+const cWatch = () => C.watch || (C.watch = replyWatch(() => { const c = C.conn; if (c && c.open) c.send({ t: 'join', cid: C.cid, name: C.name }); }));
 function clientData(d) {
   if (!d || typeof d !== 'object') return;
   clearInterval(C.kTimer);
   switch (d.t) {
-    case 'hello': clearTimeout(C.wd); C.joined = true; C.name = d.name; store('ntquiz-join', { code: C.code, name: C.name });
-      try { const u = new URL(location.href); if (u.searchParams.has('code')) { u.searchParams.set('code', C.code); u.searchParams.set('name', C.name); history.replaceState(null, '', u); } } catch (e) { } // Neuladen führt wieder in dieses Spiel
-      break;
-    case 'kicked': C.kicked = true; clientLeave(); return joinScreen(d.why === 'wait' ? `Bitte warte noch ${d.s || 1} Sekunde${d.s > 1 ? 'n' : ''} und versuche es dann nochmals – mit einem anderen Namen.` : d.why === 'name' ? 'Mit diesem Namen kannst du nicht beitreten. Wähle einen anderen Namen.' : 'Die Lehrperson hat dich aus dem Spiel genommen.\nWähle einen anderen Namen – nach 5 Sekunden kannst du wieder beitreten.');
+    case 'hello': clearTimeout(C.wd); C.joined = true; C.name = d.name; store('ntquiz-join', { code: C.code, name: C.name }); rememberUrl(C.code, C.name); break;
+    case 'kicked': C.kicked = true; clientLeave(); return joinScreen(d.why === 'name' ? 'Mit diesem Namen kannst du nicht beitreten. Wähle einen anderen Namen.' : 'Die Lehrperson hat dich aus dem Spiel genommen.\nWähle einen anderen Namen, dann kannst du wieder beitreten.');
     case 'go': // anderes Spiel mit diesem Code (z. B. Tauziehen): dorthin wechseln
       if (typeof d.url === 'string' && /^[a-z-]+\.html\?/.test(d.url)) { clientLeave(); location.href = d.url; } return;
     case 'lobby': { const t = 'Du bist dabei, ' + C.name + '!';
@@ -783,7 +823,7 @@ function clientData(d) {
     case 'wait': return status('Das Spiel läuft schon.', 'Du bist bei der nächsten Runde dabei.');
     case 'race': return clientRace(d);
     case 'kq': return clientKq(d);
-    case 'kwait': return status('Antwort gesendet!', 'Warte auf die anderen …');
+    case 'kwait': if (d.late) return status('Du bist dabei, ' + C.name + '!', 'Gleich geht es weiter.'); return status('Antwort gesendet!', 'Warte auf die anderen …');
     case 'kres': return clientKres(d);
     case 'kend': return clientKend(d);
   }
@@ -797,7 +837,7 @@ function clientRace(d) {
   if (d.over) {
     const won = d.won; // gewonnen hat nur, wer im Ziel ist – nicht, wenn die Lehrperson das Rennen vorher beendet
     return show(topbar(() => { clientLeave(); home(); }, C.name),
-      h('div', { class: 'splash' }, h('div', { class: 'emo' }, won ? '🏆' : d.emoji), h('div', { class: 'huge' }, won ? 'Gewonnen!' : d.early ? 'Rennen beendet' : 'Platz ' + d.place + ' von ' + d.n),
+      h('div', { class: 'splash' }, h('div', { class: 'emo' }, won ? '🏆' : d.early ? '🏁' : d.emoji), h('div', { class: 'huge' }, won ? 'Gewonnen!' : d.early ? 'Rennen beendet' : 'Platz ' + d.place + ' von ' + d.n),
         d.early ? h('p', { style: 'font-size:20px' }, 'Niemand ist im Ziel. ' + (d.team ? 'Euer' : 'Dein') + ' Stand: ' + d.pos + ' von ' + d.total) : null,
         h('div', { class: 'board', style: 'margin-top:18px' }, d.results.map((r, i) => h('div', { class: 'brow' }, h('span', null, r.place + '. ' + r.emoji + ' ' + r.name), h('span', null, r.pos + '/' + d.total)))),
         h('p', { class: 'muted' }, 'Warte auf die Lehrperson.')));
@@ -822,7 +862,7 @@ function clientRace(d) {
   show(topbar(() => { clientLeave(); home(); }, C.name),
     h('div', { class: 'row', style: 'justify-content:space-between' }, chip, h('b', { style: 'font-size:20px' }, d.pos + ' / ' + d.total)),
     h('div', { class: 'dots', style: 'margin-top:10px' }, Array.from({ length: d.total }, (x, i) => h('span', { class: 'dot' + (i < d.pos ? ' on' : '') }))),
-    loc ? [box, hint] : qa(box, h('div', null, hint, h('div', { class: 'terms' }, btns)), pc));
+    loc ? [box, hint] : qa(box, [hint, h('div', { class: 'terms' }, btns)], pc));
 }
 function clientKq(d) {
   const end = Date.now() + d.left;
@@ -863,9 +903,9 @@ Promise.all([netCheck(), window.SETS_READY]).then(function init() {
   const q = new URLSearchParams(location.search), saved = store('ntquiz-join');
   useSet(q.get('set') || local('lernspiele-set'));
   if (TEACHER) { if (q.get('host') === '1') return hostSetup(); if (q.get('solo') === '1') return soloSetup(); return home(); }
-  if (q.get('solo') === '1') return soloSetup(); // vor dem gespeicherten Spiel: Wer alleine üben will, soll nicht in ein altes Spiel geraten
-  if (saved && saved.code && saved.name && !saved.dead && (!q.get('code') || q.get('code') === saved.code)) { C.code = saved.code; C.name = saved.name; return clientConnect(); }
-  if (q.get('code') && q.get('name')) { C.code = q.get('code').replace(/\D/g, '').slice(0, 5); C.name = q.get('name').slice(0, 16); return clientConnect(); } // aus der Spielleitung weitergeleitet
+  if (q.get('solo') === '1') return soloSetup(); // alleine üben: ein altes, noch gespeichertes Live-Spiel spielt keine Rolle
+  if (q.get('code') && q.get('name')) { C.code = q.get('code').replace(/\D/g, '').slice(0, 5); C.name = q.get('name').slice(0, 16); C.t0 = Date.now(); return clientConnect(); } // aus der Spielleitung weitergeleitet oder neu geladen
+  if (saved && saved.code && saved.name && !saved.dead && !q.get('code')) { C.code = saved.code; C.name = saved.name; return clientConnect(); }
   if (q.get('code') || q.get('join') === '1') return joinScreen();
   home();
 });

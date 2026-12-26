@@ -47,7 +47,7 @@ class WsPeer {
     ws.onopen = () => {
       opened = true; this.fails = 0; const first = !this.open; this.open = true;
       this.q.splice(0).forEach(s => ws.send(s));
-      clearInterval(this._ping); this._ping = setInterval(() => { if (ws.readyState === 1) ws.send('{"p":1}'); }, 25000);
+      clearInterval(this._ping); this._ping = setInterval(() => { if (ws.readyState !== 1) return; ws.send('{"p":1}'); this.conns.forEach(c => { if (c.out && c.open) this._raw(c.other, { c: 'hey' }); }); }, 25000); // «hey»: kennt mich die Spielleitung noch?
       if (first) this.emit('open', this.id);
       else this.conns.forEach(c => c.out ? c._hi(true) : this._raw(c.other, { c: 'back' })); // nach Neuverbindung wieder anmelden
     };
@@ -62,9 +62,9 @@ class WsPeer {
   _raw(to, d) { const s = JSON.stringify({ to, d }); if (this.ws && this.ws.readyState === 1) this.ws.send(s); else if (this.q.length < 300) this.q.push(s); }
   _in({ from, d, bye }) {
     let c = this.conns.get(from);
-    if (bye) { if (c && !c.closed) { c.away = Date.now(); clearTimeout(c._bye); c._bye = setTimeout(() => c._end(), 12000); } return; } // kurz warten: vielleicht nur Neuverbindung
+    if (bye) { if (c && !c.closed) { clearTimeout(c._bye); c._bye = setTimeout(() => c._end(), 12000); } return; } // kurz warten: vielleicht nur Neuverbindung
     if (!d || typeof d !== 'object') return;
-    if (c) { c.away = 0; clearTimeout(c._bye); }
+    if (c) clearTimeout(c._bye);
     if (d.c === 'hi') {
       if (!c) { c = new WsConn(this, from, false); this.conns.set(from, c); this.emit('connection', c); }
       this._raw(from, { c: 'ack' });
@@ -73,7 +73,10 @@ class WsPeer {
       if (c && !c.closed) { clearTimeout(c._ack); c._acked = true; c.open = true; c.emit('open'); } // auch nach Neuverbindung: App meldet sich neu an
     } else if (d.c === 'back') { if (c && c.out) c._hi(true); }
     else if (d.c === 'close') { if (c) c._end(); }
-    else if ('m' in d) { if (c && c.open) c.emit('data', d.m); else if (!c) this._raw(from, { c: 'close' }); }
+    else if (d.c === 'hey' || 'm' in d) {
+      if (!c) this._raw(from, { c: this.id.startsWith('lernspiele-') ? 'back' : 'close' }); // Spielleitung wurde neu geladen und kennt die SuS nicht mehr: neu anmelden lassen
+      else if ('m' in d && c.open) c.emit('data', d.m);
+    }
   }
   connect(other) { const old = this.conns.get(other); if (old) old._end(); const c = new WsConn(this, other, true); this.conns.set(other, c); if (this.open) c._hi(); else this.on('open', () => c._hi()); return c; }
   reconnect() { }
@@ -105,25 +108,37 @@ function readLock(els, key, barBefore) {
     if (barBefore.parentNode.classList.contains('split')) { bar.classList.add('rlin'); barBefore.prepend(bar); } else barBefore.parentNode.insertBefore(bar, barBefore); }
   setTimeout(() => { els.forEach(b => { if (b.classList.contains('rlock')) { b.classList.remove('rlock'); b.disabled = false; } }); if (bar) bar.style.visibility = 'hidden'; }, left); // Platz behalten: Die Antworten sollen beim Freigeben nicht verrutschen
 }
-/* Personen: Jeder Tab der SuS hat eine Kennung (pid), die beim Seitenwechsel (Warteraum → Quiz → Tauziehen …) gleich bleibt.
-   So sind zwei Kinder mit gleichem Vornamen zwei Personen, und dieselbe Person zählt nach dem Seitenwechsel nicht doppelt. */
-let PID = '';
-function persId() {
-  if (!PID) {
-    try { PID = sessionStorage.getItem('ls-pid') || ''; } catch (e) { }
-    if (!PID) PID = 'p' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
-    try { sessionStorage.setItem('ls-pid', PID); } catch (e) { }
-  }
-  return PID;
-}
-const baseName = n => String(n || '').replace(/ \d+$/, '').toLowerCase(); // «Lena 2» → «lena»
-const blockedName = (old, n) => [String(old || '').toLowerCase(), baseName(old)].includes(String(n || '').toLowerCase()); // entfernter Name (mit oder ohne Nummer)
 function uniqueIn(taken, n) { // freier Name: «Lena», «Lena 2», «Lena 3» … (höchstens 16 Zeichen); taken = Set mit klein geschriebenen Namen
   if (!taken.has(n.toLowerCase())) return n;
   const b = n.replace(/ \d+$/, '');
   for (let i = 2; ; i++) { const s = ' ' + i, x = b.slice(0, 16 - s.length).trimEnd() + s; if (!taken.has(x.toLowerCase())) return x; }
 }
-function makePeer(id) { return NET.kind === 'ws' ? new WsPeer(id) : new Peer(id, peerOpts()); }
+/* ---------- Gemeinsame Bausteine der Einstellungsseiten ----------
+   startBar: Leiste mit dem Startknopf, bleibt am unteren Rand immer sichtbar
+   moreBox: zugeklappte «Weitere Einstellungen»; bleibt beim Neuzeichnen offen, «angepasst» zeigt geänderte Werte an */
+(function () { try { const st = document.createElement('style'); st.textContent = `
+.startbar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:16px -16px 0;padding:10px 16px;background:var(--bg,#fbf3ee);border-top:1px solid var(--line,#e8dcd3);box-shadow:0 -6px 14px rgba(0,0,0,.05)}
+.startbar .why{color:var(--muted,#6e625c);font-weight:600}
+.more{margin-top:14px;border-top:1px solid var(--line,#e8dcd3);padding-top:10px}
+.more summary{cursor:pointer;font-weight:600;color:var(--acc,#c2410c);padding:4px 0}.more summary small{color:var(--muted,#6e625c);font-weight:400}`; document.head.appendChild(st); } catch (e) { } })();
+function startBar(...kids) { const d = document.createElement('div'); d.className = 'startbar'; d.append(...kids.filter(Boolean)); return d; }
+let MORE_OPEN = false;
+function moreBox(changed, ...kids) {
+  const d = document.createElement('details'), s = document.createElement('summary'); d.className = 'more'; s.textContent = 'Weitere Einstellungen';
+  if (changed) { const m = document.createElement('small'); m.textContent = ' · angepasst'; s.append(m); }
+  d.append(s, ...kids.filter(Boolean)); d.open = MORE_OPEN; d.addEventListener('toggle', () => { MORE_OPEN = d.open; }); return d;
+}
+/* ---------- Wer ist wer ----------
+   playerId: Kennung dieses Browserfensters, in Lobby und allen Spielen dieselbe (übersteht Neuladen und Spielwechsel).
+   sameName: «Lena», «Lena 2», «Lena 3» gelten als gleicher Name wie «Lena»; «Gruppe 1» und «Gruppe 2» nicht. */
+function playerId() {
+  const n = () => 's' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+  try { let p = sessionStorage.getItem('ls-pid'); if (!p) sessionStorage.setItem('ls-pid', p = n()); return p; } catch (e) { return window._pid || (window._pid = n()); }
+}
+function sameName(n, base) { n = String(n).toLowerCase(); base = String(base).toLowerCase(); return n === base || (n.startsWith(base + ' ') && /^\d+$/.test(n.slice(base.length + 1))); }
+// Zurück-Taste: Der Browser zeigt evtl. eine eingefrorene Seite ohne Verbindung → neu laden
+window.addEventListener('pageshow', e => { if (e.persisted && window._hadPeer) location.reload(); });
+function makePeer(id) { window._hadPeer = true; return NET.kind === 'ws' ? new WsPeer(id) : new Peer(id, peerOpts()); }
 const netReady = () => !!EMBED || NET.kind === 'ws' || typeof Peer !== 'undefined';
 
 /* ---------- Eingebettet in die Spielleitung (lehrperson/index.html) ----------
@@ -157,6 +172,10 @@ class BridgePeer {
   destroy() { this.destroyed = true; this.open = false; } // der Raum bleibt in der Spielleitung offen
 }
 if (EMBED) {
+  // Im Rahmen führt die Leiste oben («🏠 Übersicht») zurück: gleichbedeutende Links im Spiel ausblenden
+  { const st = document.createElement('style'); st.textContent = 'a[href="/lehrperson/"]{display:none!important}'; document.head.appendChild(st); }
+  // ✕ im Spiel: Die Spielleitung entfernt die Person, so bleibt der alte Name auch nach dem Spielwechsel gesperrt
+  window.askKick = cid => parent.postMessage({ ls: 'kick', cid }, location.origin);
   const _mk = makePeer;
   makePeer = id => (id && id.startsWith('lernspiele-quiz-') ? new BridgePeer(id) : _mk(id));
   // «← Lernarena» führt zurück zur Übersicht der Spielleitung (Lobby bleibt offen)
@@ -164,7 +183,5 @@ if (EMBED) {
     const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
     const u = new URL(a.href, location.href);
     if (u.origin === location.origin && /^\/lehrperson\/?(index\.html)?$/.test(u.pathname)) { e.preventDefault(); parent.postMessage({ ls: 'exit' }, location.origin); }
-    // «Spiel leiten» / «Selber alleine ausprobieren»: über die Spielleitung öffnen, sonst geht der Code der Lobby verloren
-    else if ((a.getAttribute('href') || '').startsWith('?')) { e.preventDefault(); parent.postMessage({ ls: 'open', href: u.pathname + u.search }, location.origin); }
   }, true);
 }

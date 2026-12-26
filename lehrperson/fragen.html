@@ -30,8 +30,6 @@ a{color:var(--acc)}h1{font-size:26px;margin:6px 0 4px}.sub{color:var(--muted);ma
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
 .bar .in{max-width:1100px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 /* Editor im Rahmen der Spielleitung: links unten steht die Code-Leiste, Knöpfe daneben bzw. darüber */
-.embed .bar{padding-left:400px}.embed .bar .in{max-width:none;margin:0}
-@media (max-width:900px){.embed .bar{padding-left:16px;padding-bottom:78px}.embed main{padding-bottom:230px}.embed .toast{bottom:190px}}
 .st{margin-left:auto;font-size:14px;color:var(--muted)}.st.ok{color:var(--ok)}.st.err{color:var(--bad)}.st.dirty{color:#b35c00;font-weight:600}
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1d2b2a;color:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-size:15px;z-index:9}
 .toast button{background:none;border:0;color:#9ee0e6;font:inherit;font-weight:700;cursor:pointer}
@@ -39,7 +37,7 @@ a{color:var(--acc)}h1{font-size:26px;margin:6px 0 4px}.sub{color:var(--muted);ma
 .it>.c-w{grid-column:2 / 4}.c-w textarea{min-height:60px}
 .pick{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0 18px}
 .pick>h2,.side h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;background:#eef2f1;border-radius:12px;margin-bottom:10px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;padding:5px;background:#eef2f1;border-radius:12px;margin-bottom:10px}
 .seg button{border:0;border-radius:9px;padding:8px 6px;background:transparent;font:700 15px "Segoe UI",system-ui,sans-serif;color:#343a40;cursor:pointer}.seg button.on{background:var(--acc);color:#fff}
 .fach{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
 .fach button{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff;font:inherit;cursor:pointer}
@@ -68,7 +66,7 @@ a{color:var(--acc)}h1{font-size:26px;margin:6px 0 4px}.sub{color:var(--muted);ma
 </head>
 <body><main id="app">Lade …</main>
 <script src="/sets.js"></script>
-<script src="/net.js"></script><!-- nur für «← Lehrpersonen-Seite» bei offener Lobby (Editor im Rahmen der Spielleitung) -->
+<script src="/net.js"></script>
 <script>
 'use strict';
 function h(tag, props, ...kids) {
@@ -97,8 +95,7 @@ function load(id) {
 }
 function setStatus(t, cls) { E.status = t; E.stCls = cls; const s = document.querySelector('.st'); if (s) { s.textContent = t; s.className = 'st ' + cls; } }
 function markDirty() { if (!E.dirty) { E.dirty = true; } setStatus('Nicht gespeicherte Änderungen', 'dirty'); document.querySelectorAll('.need-dirty').forEach(b => b.disabled = false); }
-window.hasUnsaved = () => E.dirty; // fragt die Spielleitung (lehrperson/index.html), bevor sie den Editor schliesst
-if (EMBED) document.body.classList.add('embed'); // Platz für die Code-Leiste unten links
+window.LS_DIRTY = () => E.dirty; // die Spielleitung fragt nach, bevor sie den Editor schliesst
 window.addEventListener('beforeunload', e => { if (E.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
 // Fragetyp einer Karte: Auswahlfrage (eigene falsche Antworten), Bildfrage oder Begriff
@@ -128,19 +125,21 @@ function picker() {
   const tile = (it, setObj) => {
     const S = setObj || (it.set && window.SETS.find(s => s.id === it.set));
     const ed = S && window.SETS_EDITED[S.id];
-    const meta = S ? S.cards.length + ' Karten · ' + Object.keys(S.topics).length + ' Themen' : it.math === 'kopf' ? 'Kopfrechnen – wird automatisch erzeugt' : 'Noch keine Fragen';
+    const meta = S ? S.cards.length + ' Karten · ' + Object.keys(S.topics).length + ' Themen' : '';
     return h('button', { type: 'button', class: 'kap' + (S && S === E.set ? ' on' : ''), disabled: !S, onclick: S ? () => tryLoad(S.id) : null },
       h('span', { class: 'k' }, it ? it.k : S.fach, ed ? h('span', { class: 'tag' }, '✏️ bearbeitet') : null),
       h('span', { class: 'n' }, it ? (it.n || '–') : S.title), h('span', { class: 'm' }, meta));
   };
-  const nSets = (kl, f) => CAT[kl][f].filter(it => it.set && has(it.set)).length;
+  // Nur zeigen, wozu es Fragen gibt
+  const listOf = (kl, f) => CAT[kl][f].filter(it => it.set && has(it.set));
   const known = new Set(); Object.values(CAT).forEach(x => ['nt', 'mathe'].forEach(f => x[f].forEach(it => it.set && known.add(it.set))));
   const extra = window.SETS.filter(s => !known.has(s.id));
+  const KL = Object.keys(CAT).filter(kl => ['nt', 'mathe'].some(f => listOf(kl, f).length)); if (!KL.includes(P.kl)) P.kl = KL[0] || P.kl;
+  const F = ['nt', 'mathe'].filter(f => listOf(P.kl, f).length); if (!F.includes(P.f)) P.f = F[0] || 'nt';
   return h('section', { class: 'pick' }, h('h2', null, 'Fragensatz wählen'),
-    h('div', { class: 'seg' }, Object.keys(CAT).map(kl => h('button', { type: 'button', class: kl === P.kl ? 'on' : '', onclick: () => { P.kl = kl; render(); } }, (+kl - 6) + '. Oberstufe'))),
-    h('div', { class: 'fach' }, ['nt', 'mathe'].map(f => { const n = nSets(P.kl, f); return h('button', { type: 'button', class: f === P.f ? 'on' : '', onclick: () => { P.f = f; render(); } },
-      h('span', { class: 'ic' }, FACH[f][0]), h('span', null, h('b', null, FACH[f][1]), h('small', null, n ? n + (n === 1 ? ' Kapitel' : ' Kapitel') + ' mit Fragen' : 'noch keine Fragen'))); })),
-    CAT[P.kl][P.f].length ? h('div', { class: 'kaps' }, CAT[P.kl][P.f].map(it => tile(it))) : h('p', { class: 'sub', style: 'margin:0' }, 'Für diese Stufe gibt es noch keine Kapitel.'),
+    KL.length > 1 ? h('div', { class: 'seg' }, KL.map(kl => h('button', { type: 'button', class: kl === P.kl ? 'on' : '', onclick: () => { P.kl = kl; render(); } }, (+kl - 6) + '. Oberstufe'))) : null,
+    F.length > 1 ? h('div', { class: 'fach' }, F.map(f => h('button', { type: 'button', class: f === P.f ? 'on' : '', onclick: () => { P.f = f; render(); } }, h('span', { class: 'ic' }, FACH[f][0]), h('b', null, FACH[f][1])))) : null,
+    h('div', { class: 'kaps' }, listOf(P.kl, P.f).map(it => tile(it))),
     extra.length ? [h('h2', { style: 'margin-top:14px' }, 'Weitere Fragensätze'), h('div', { class: 'kaps' }, extra.map(s => tile(null, s)))] : null);
 }
 

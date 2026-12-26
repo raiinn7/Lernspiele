@@ -32,7 +32,7 @@ const PREFIX = 'lernspiele-quiz-';
 const app = document.getElementById('app');
 const q = new URLSearchParams(location.search);
 const S = { code: (q.get('code') || '').replace(/\D/g, '').slice(0, 5), name: (q.get('name') || 'Gast').slice(0, 16), peer: null, conn: null, retry: null, gone: false, joined: false };
-try { S.cid = sessionStorage.getItem('lobby-cid-' + S.code) || ('l' + Math.random().toString(36).slice(2, 12)); sessionStorage.setItem('lobby-cid-' + S.code, S.cid); } catch (e) { S.cid = 'l' + Math.random().toString(36).slice(2, 12); }
+S.cid = playerId(); S.t0 = Date.now(); // t0: Lädt die Lehrperson gerade neu, 30 s Geduld haben statt aufgeben
 function topbar() {
   const top = document.createElement('div'); top.className = 'top';
   const a = document.createElement('a'); a.href = '/'; a.textContent = '← Lernarena'; const n = document.createElement('span'); n.textContent = S.name;
@@ -50,12 +50,12 @@ function connect() {
   if (!S.peer || S.peer.destroyed) {
     S.peer = makePeer();
     S.peer.on('open', open);
-    S.peer.on('error', e => { if (e.type === 'peer-unavailable' && !S.joined) { S.gone = true; return view('🤷', 'Kein Spiel mit diesem Code gefunden.', 'Geh zurück und gib den Code nochmals ein.'); } retry(); });
+    S.peer.on('error', e => { if (e.type === 'peer-unavailable' && !S.joined && Date.now() - S.t0 > 30000) { S.gone = true; return view('🤷', 'Kein Spiel mit diesem Code gefunden.', 'Geh zurück und gib den Code nochmals ein.'); } retry(); });
   } else if (S.peer.open) open();
 }
 function open() {
   const c = S.peer.connect(PREFIX + S.code, { reliable: true }); S.conn = c;
-  c.on('open', () => c.send({ t: 'join', app: 'lobby', cid: S.cid, pid: persId(), name: S.name }));
+  c.on('open', () => c.send({ t: 'join', app: 'lobby', cid: S.cid, name: S.name }));
   c.on('data', d => { if (c === S.conn) data(d); });
   c.on('close', () => { if (c === S.conn) retry(); });
 }
@@ -67,26 +67,26 @@ function retry() {
 function data(d) {
   if (!d || typeof d !== 'object') return;
   if (d.t === 'go' && typeof d.url === 'string' && /^[a-z-]+\.html\?/.test(d.url)) { S.gone = true; try { S.peer.destroy(); } catch (e) { } location.href = d.url; return; }
-  if (d.t === 'kicked') return kicked();
-  if (d.t === 'lobby') { S.joined = true; if (d.name) S.name = d.name; const t = 'Du bist dabei, ' + S.name + '!', s = 'Die Lehrperson wählt gleich ein Spiel aus. ';
+  if (d.t === 'kicked') return kicked(d);
+  if (d.t === 'lobby') { S.joined = true; S.tried = false; if (d.name) S.name = d.name; const t = 'Du bist dabei, ' + S.name + '!', s = 'Die Lehrperson wählt gleich ein Spiel aus. ';
     // prac: Fragen, die die Lehrperson in einem Spiel schon ausgewählt hat (ueben.js)
     if (!uebenZeigen(d.prac, uebenInfo('🎮', t, s + 'Du kannst üben, bis es startet.'), el => app.replaceChildren(topbar(), el))) view('🎮', t, s + 'Lass diese Seite offen – das Spiel startet hier automatisch.', true); }
 }
 // Die Lehrperson hat den Namen entfernt: neuen Namen eingeben und sofort wieder beitreten
-function kicked() {
+function kicked(d) {
   S.gone = true; S.joined = false; clearTimeout(S.retry); S.retry = null;
   const c = S.conn; S.conn = null; try { c && c.close(); } catch (e) { }
-  const old = S.name;
+  const base = d.base || S.name;
   view('✏️', 'Bitte gib deinen richtigen Namen ein', 'Die Lehrperson hat dich aus der Lobby genommen – wahrscheinlich wegen des Namens. Du kannst sofort wieder beitreten.');
   const sp = app.querySelector('.splash');
   const inp = document.createElement('input'); inp.className = 'inp'; inp.maxLength = 16; inp.placeholder = 'Dein richtiger Name'; inp.autocomplete = 'off';
   const btn = document.createElement('button'); btn.className = 'btn'; btn.textContent = 'Wieder beitreten';
-  const err = document.createElement('p'); err.className = 'err';
+  const err = document.createElement('p'); err.className = 'err'; err.textContent = S.tried ? 'Bitte nimm einen anderen Namen.' : '';
   const go = () => {
     const n = inp.value.replace(/\s+/g, ' ').trim().slice(0, 16);
     if (!n) { err.textContent = 'Bitte gib deinen Namen ein.'; return inp.focus(); }
-    if (blockedName(old, n)) { err.textContent = 'Bitte nimm einen anderen Namen.'; return inp.focus(); }
-    S.name = n; S.gone = false;
+    if (sameName(n, base)) { err.textContent = 'Bitte nimm einen anderen Namen.'; return inp.focus(); }
+    S.name = n; S.gone = false; S.tried = true; S.t0 = Date.now();
     try { const u = new URL(location.href); u.searchParams.set('name', n); history.replaceState(null, '', u); } catch (e) { }
     connect();
   };
