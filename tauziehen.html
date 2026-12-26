@@ -584,7 +584,7 @@ function soloQ() {
     h('div', null, opts)), h('p', { id: 'fb', style: 'text-align:center;font-weight:700;font-size:20px;min-height:30px' }));
   setTimeout(() => readLock(opts.querySelectorAll('button'), 'tzs' + seq + q.q, opts), 0);
   // Lange Frage mit Bild: Bild so weit verkleinern, dass man am Laptop nicht scrollen muss
-  const im = box.querySelector('.pimg img'), fit = () => { const over = document.documentElement.scrollHeight - innerHeight; if (im.isConnected && innerWidth > 860 && over > 0) im.style.maxHeight = Math.max(150, im.offsetHeight - over) + 'px'; };
+  const im = box.querySelector('.pimg img'), fit = () => { const over = document.documentElement.scrollHeight - innerHeight; if (im.isConnected && innerWidth > 860 && over > 0) im.style.maxHeight = Math.max(150, im.offsetHeight - over - 2) + 'px'; };
   if (im) { if (im.complete) fit(); else im.onload = fit; }
 }
 function soloAns(i, seq, btn) {
