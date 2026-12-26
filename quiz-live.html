@@ -72,7 +72,7 @@ input.inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radiu
 .splash .emo{font-size:72px}
 /* Blitz-Quiz */
 .kq{font-size:30px;font-weight:700;text-align:center;background:#fff;border-radius:16px;padding:26px;border:1px solid var(--line);margin-bottom:16px}
-.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .ktile{display:flex;align-items:center;gap:14px;color:#fff;border:0;border-radius:14px;padding:20px;font-size:24px;font-weight:700;text-align:left;min-height:96px}
 .ktile .sh{font-size:30px;width:34px;text-align:center;flex:none}
 .ktile .cnt{margin-left:auto;font-size:22px;background:rgba(255,255,255,.25);border-radius:8px;padding:2px 10px}
@@ -116,7 +116,7 @@ input.inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radiu
 #report .pb{break-before:page}
 #report .q{break-inside:avoid;border:1px solid #bbb;border-radius:3mm;padding:3mm 4mm;margin-bottom:4mm}
 #report .q b.t{display:block;font-size:12pt;margin-bottom:2mm}
-#report .o{display:grid;grid-template-columns:6mm minmax(0,1fr) 34mm 22mm;white-space:nowrap;gap:2mm;align-items:center;margin:1mm 0}
+#report .o{display:grid;grid-template-columns:6mm minmax(0,1fr) 34mm 22mm;gap:2mm;align-items:center;margin:1mm 0}#report .o>span{overflow-wrap:anywhere}#report .o>span:last-child{white-space:nowrap}
 #report .o .bk{height:4mm;background:#e6e6e6;border-radius:1mm;overflow:hidden}
 #report .o .bk div{height:100%;background:#8a8a8a}
 #report .o.ok{font-weight:700}#report .o.ok .bk div{background:#2b8a3e}
@@ -124,14 +124,14 @@ input.inp{width:100%;padding:12px 14px;border:1px solid var(--line);border-radiu
 #report .who span{display:block}
 .withimg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}.pimg{position:relative;display:inline-block;margin:6px auto 0;line-height:0}.pimg img{display:block;height:auto;width:auto;max-height:min(460px,58vh);max-width:100%;border-radius:8px}
 .split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:center;margin:12px 0 16px}.split>.prompt,.split>.kq{margin:0}
-.split .pimg img,.locq .pimg img{max-height:min(700px,max(320px,calc(100vh - 290px)))}.split .terms,.split .kgrid{grid-template-columns:1fr}.split .ktile{min-height:70px;padding:14px 18px}
-@media (max-width:860px){.split{display:block}.split>.prompt,.split>.kq{margin:0 0 14px}.split .kgrid{grid-template-columns:1fr 1fr}}
+.split .pimg img,.locq .pimg img{max-height:min(700px,max(320px,calc(100vh - 290px)))}.split .terms,.split .kgrid{grid-template-columns:minmax(0,1fr)}.split .ktile{min-height:70px;padding:14px 18px}
+@media (max-width:860px){.split{display:block}.split>.prompt,.split>.kq{margin:0 0 14px}.split .kgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .ppt{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 1px 4px rgba(0,0,0,.35);padding:0;font-size:15px;line-height:1;color:#fff;display:flex;align-items:center;justify-content:center}
 button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:disabled{cursor:default}
 .ppt.kc{width:40px;height:40px;margin:-20px 0 0 -20px;border-color:#fff;font-size:18px}.ppt.k0{background:var(--k0)}.ppt.k1{background:var(--k1)}.ppt.k2{background:var(--k2)}.ppt.k3{background:var(--k3)}.ppt.ok{background:#2f9e44!important;border-color:#fff;box-shadow:0 0 0 4px #2f9e44}.ppt.bad{background:#e03131!important;border-color:#fff}.ppt.dim{opacity:.3}
 .pmark{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#f2a900;border:3px solid #fff;box-shadow:0 0 0 3px #b77a00;animation:pm 1.2s infinite}
 @keyframes pm{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}@media (prefers-reduced-motion:reduce){.pmark{animation:none}}
-@media (max-width:600px){.kgrid{grid-template-columns:1fr}.ktile{font-size:20px;min-height:72px}.kq{font-size:22px}.prompt{font-size:20px}.huge{font-size:40px}}
+@media (max-width:600px){.kgrid{grid-template-columns:minmax(0,1fr)}.ktile{font-size:20px;min-height:72px}.ktile>span:nth-child(2){min-width:0;overflow-wrap:anywhere;hyphens:auto}.split .ktile{font-size:16px;gap:8px;padding:12px 10px}.split .ktile .sh{font-size:20px;width:20px}.kq{font-size:22px}.prompt{font-size:20px}.huge{font-size:40px}}
 </style>
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
@@ -145,7 +145,7 @@ button.ppt:hover:not(:disabled){background:#ffe08a;transform:scale(1.15)}.ppt:di
 <script>window.Peer || document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');</script>
 <script>
 'use strict';
-const VERSION = 'V21';
+const VERSION = 'V24';
 const KICK_WAIT = 5000; // ms, bis entfernte SuS wieder beitreten dürfen
 // Lehrperson = Seite unter /lehrperson/ geöffnet (passwortgeschützt). Nur dann gibt es «Spiel leiten».
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname);
@@ -221,7 +221,7 @@ function fmtTime(ms) { const s = Math.round(ms / 1000); return Math.floor(s / 60
 
 /* ---------- Startseite ---------- */
 function home() {
-  if (!TEACHER) { location.href = '/' + location.search.replace(/([?&])(join|solo|code)=[^&]*&?/g, '$1').replace(/[?&]$/, ''); return; } // SuS: zurück zur Startseite der Lernspiele
+  if (!TEACHER) { location.href = '/' + location.search.replace(/([?&])(join|solo|code)=[^&]*&?/g, '$1').replace(/[?&]$/, ''); return; } // SuS: zurück zur Startseite der Lernarena
   if (EMBED) { parent.postMessage({ ls: 'exit' }, location.origin); return; } // Spielleitung: zurück zur Lobby-Übersicht
   location.href = HOME; // Lehrperson: zurück zur Übersicht der Spielleitung
 }
@@ -231,6 +231,7 @@ function home() {
    ===================================================================== */
 const SOLO = { topics: new Set(Object.keys(TOPICS)) };
 function soloSetup() {
+  soloStop();
   const go = h('button', { class: 'btn', onclick: soloStart }, 'Los geht’s');
   const upd = () => { go.disabled = idsFor(SOLO.topics).length < 4; };
   const key = 'ntquiz-best-' + SET.id + ':' + [...SOLO.topics].sort().join(',');
@@ -243,6 +244,9 @@ function soloSetup() {
       h('div', { class: 'row', style: 'margin-top:10px' }, go)));
   upd();
 }
+// Laufende Rückkehr auf 0 abbrechen (sonst springt man nach «← Zurück» wieder ins Spiel)
+function soloStop() { clearTimeout(SOLO.timer); SOLO.lock = false; document.querySelectorAll('.flash').forEach(e => e.remove()); }
+function soloReset(ms) { clearTimeout(SOLO.timer); SOLO.timer = setTimeout(() => { SOLO.lock = false; SOLO.pos = 0; SOLO.order = shuffle(SOLO.pool); soloRender(); }, ms); }
 function soloStart() {
   const pool = uniqA(shuffle(idsFor(SOLO.topics))).slice(0, 12);
   Object.assign(SOLO, { pool, total: pool.length, order: shuffle(pool), pos: 0, start: Date.now(), lock: false, misses: 0 });
@@ -266,7 +270,7 @@ function soloRender() {
       S.lock = true; S.misses++; box.querySelectorAll('.ppt').forEach(b => { b.disabled = true; if (b.dataset.n === c.a) b.classList.add('ok'); });
       e.currentTarget.classList.add('bad');
       flash(false, 'Falsch! Dieser Punkt gehört zu «' + n + '». Der grüne Punkt wäre richtig gewesen. Zurück auf 0!', 2600);
-      setTimeout(() => { S.lock = false; S.pos = 0; S.order = shuffle(S.pool); soloRender(); }, 2600);
+      soloReset(2600);
     } })));
     return show(topbar(soloSetup, 'Alleine üben'),
       h('div', { class: 'row', style: 'justify-content:space-between' }, h('div', { class: 'dots' }, S.order.map((x, i) => h('span', { class: 'dot' + (i < S.pos ? ' on' : '') }))), h('b', null, S.pos + ' / ' + S.total)), box),
@@ -277,7 +281,7 @@ function soloRender() {
     if (S.lock) return;
     if (o === id) { S.pos++; flash(true, 'Richtig!', 600); soloRender(); }
     else { S.lock = true; S.misses++; btns.forEach(b => b.disabled = true); flash(false, 'Falsch! Richtig war «' + CARDS[id].a + '». Zurück auf 0!', 2200);
-      setTimeout(() => { S.lock = false; S.pos = 0; S.order = shuffle(S.pool); soloRender(); }, 2200); }
+      soloReset(2200); }
   } }, CARDS[o].a));
   show(topbar(soloSetup, 'Alleine üben'),
     h('div', { class: 'row', style: 'justify-content:space-between' }, h('div', { class: 'dots' }, S.order.map((x, i) => h('span', { class: 'dot' + (i < S.pos ? ' on' : '') }))), h('b', null, S.pos + ' / ' + S.total)),
@@ -291,7 +295,7 @@ function soloRender() {
 const H = { tsize: +(local('ntquiz-tsize') || 0), showWho: !!local('ntquiz-showwho'), peer: null, code: null, ready: false, err: null, players: new Map(), kicked: new Map(), mode: 'team', topics: new Set(Object.keys(TOPICS)), nq: 10, dur: 20, phase: 'lobby', G: null, K: null, render: null };
 function send(p, msg) { if (p && p.conn && p.conn.open) { try { p.conn.send(msg); } catch (e) { } } }
 function online() { return [...H.players.values()].filter(p => p.online); }
-function joinUrl() { return location.href.split('?')[0].split('#')[0]; }
+function joinUrl() { return location.host; } // Startseite für SuS (nicht die passwortgeschützte Lehrpersonen-Seite)
 
 function hostSetup() {
   if (!TEACHER) return home(); // nur auf der Lehrpersonen-Seite
@@ -319,15 +323,14 @@ function hostConnect() {
 function cleanName(n) { return String(n || '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Gast'; }
 function uniqueName(n, cid) {
   const taken = new Set([...H.players.values()].filter(p => p.cid !== cid).map(p => p.name.toLowerCase()));
-  if (!taken.has(n.toLowerCase())) return n;
-  for (let i = 2; ; i++) if (!taken.has((n + ' ' + i).toLowerCase())) return n + ' ' + i;
+  return uniqueIn(taken, n);
 }
 function hostData(conn, d) {
   if (!d || typeof d !== 'object') return;
   if (d.t === 'join') {
     const cid = String(d.cid || '').slice(0, 40); if (!cid) return;
     const kk = H.kicked.get(cid); // Entfernte SuS dürfen nach 5 s mit einem anderen Namen wieder beitreten
-    if (kk) { const wait = Math.ceil((kk.t + KICK_WAIT - Date.now()) / 1000), same = cleanName(d.name).toLowerCase() === kk.name.toLowerCase();
+    if (kk) { const wait = Math.ceil((kk.t + KICK_WAIT - Date.now()) / 1000), same = blockedName(kk.name, cleanName(d.name));
       if (wait > 0 || same) { try { conn.send({ t: 'kicked', why: wait > 0 ? 'wait' : 'name', s: wait }); } catch (e) { } return; }
       H.kicked.delete(cid); }
     let p = H.players.get(cid);
@@ -397,7 +400,7 @@ function hostLobby() {
         h('p', { class: 'muted', style: 'overflow-wrap:anywhere' }, 'Seite öffnen: ', h('b', null, joinUrl()), h('br'), '→ «Spiel beitreten» → Code und Vorname eingeben'),
         h('h2', { style: 'margin-top:18px' }, 'Dabei: ' + list.length),
         list.length ? h('div', { class: 'chips' }, list.map(p => h('span', { class: 'chip' }, p.name,
-          h('button', { title: 'Entfernen', onclick: () => { H.kicked.set(p.cid, { name: p.name.replace(/ \d+$/, ''), t: Date.now() }); send(p, { t: 'kicked' }); H.players.delete(p.cid); try { p.conn.close(); } catch (e) { } hostLobby(); } }, '×'))))
+          h('button', { title: 'Entfernen', onclick: () => { H.kicked.set(p.cid, { name: p.name, t: Date.now() }); send(p, { t: 'kicked' }); H.players.delete(p.cid); try { p.conn.close(); } catch (e) { } hostLobby(); } }, '×'))))
           : h('p', { class: 'muted' }, 'Noch niemand. Die Namen erscheinen hier, sobald jemand beitritt.'),
         h('p', { class: 'muted', style: 'font-size:14px;margin:12px 0 0' }, '✏️ Bis du startest, können die SuS die gewählten Fragen schon üben.')),
       h('div', { class: 'card' },
@@ -440,9 +443,17 @@ function makeGroups(cids) {
   const g = teamSizes(cids.length, H.tsize).map(() => []), k = g.length;
   cids.forEach((c, i) => g[i % k].push(c)); return g;
 }
+// Karten fürs Team-Rennen: Die Antworten liegen verteilt auf den Laptops, darum kommt jeder Text nur einmal vor.
+// Ja/Nein- und Richtig/Falsch-Fragen fallen weg: Auf dem Laptop stünde nur «Richtig», ohne die Aussage dazu.
+const YESNO = /^(ja|nein|richtig|falsch)(?![a-zäöüß])/i;
+function teamPool(ids) {
+  const once = l => { const seen = new Set(); return shuffle(l).filter(i => { const k = (CARDS[i].loc ? 'wo:' : '') + CARDS[i].a.trim().toLowerCase(); return !seen.has(k) && seen.add(k); }); };
+  const terms = once(ids.filter(i => !CARDS[i].w)), all = once(ids.filter(i => !YESNO.test(CARDS[i].a)));
+  const pool = terms.length >= 4 ? terms : all.length >= 4 ? all : once(ids);
+  return window.noClash(pool, i => CARDS[i].loc ? '' : CARDS[i].a); // kein «Linse» neben «stark gewölbte Linse»
+}
 function startRace(ps, team) {
-  const ids0 = idsFor(H.topics), terms0 = ids0.filter(i => !CARDS[i].w);
-  const pool = uniqA(shuffle(team && terms0.length >= 4 ? terms0 : ids0)).slice(0, 12);
+  const ids0 = idsFor(H.topics), pool = (team ? teamPool(ids0) : uniqA(shuffle(ids0))).slice(0, 12);
   const groups = team ? makeGroups(shuffle(ps.map(p => p.cid))) : ps.map(p => [p.cid]);
   const G = { team, pool, total: pool.length, over: false, started: !team, finish: [], units: [] };
   H.G = G;
@@ -463,6 +474,8 @@ function rebalance(u) {
   const terms = shuffle(H.G.pool.filter(id => !CARDS[id].loc)); u.terms = new Map(on.map(c => [c, []]));
   terms.forEach((id, i) => u.terms.get(on[i % on.length]).push(id));
 }
+// Platz: Wer gleich weit ist, teilt sich den Platz (z. B. wenn das Rennen vorzeitig beendet wird)
+function placeOf(u) { const G = H.G, v = x => x.done ? Infinity : x.pos; return 1 + G.units.filter(x => v(x) > v(u)).length; }
 function ranking() {
   const G = H.G;
   return G.units.slice().sort((a, b) => {
@@ -478,7 +491,7 @@ function unitMsg(u, cid) {
     mates: u.members.map(c => (H.players.get(c) || {}).name).filter(Boolean),
     prompt: u.done || G.over ? '' : CARDS[cur].q, pc: u.done || G.over ? null : cardMsg(CARDS[cur]), terms: terms.map(id => ({ id, a: CARDS[id].a })), pos: u.pos, total: G.total, seq: u.seq,
     lockMs: Math.max(0, u.lockUntil - Date.now()), flash: u.flash, over: G.over };
-  if (G.over) { const r = ranking(); m.place = r.indexOf(u) + 1; m.n = r.length; m.results = r.slice(0, 10).map(x => ({ name: x.name, emoji: x.emoji, pos: x.pos })); }
+  if (G.over) { const r = ranking(); m.place = placeOf(u); m.n = r.length; m.won = u.done; m.early = !G.finish.length; m.results = r.slice(0, 10).map(x => ({ name: x.name, emoji: x.emoji, pos: x.pos, place: placeOf(x) })); }
   return m;
 }
 function broadcastUnit(u) { u.members.forEach(c => { const p = H.players.get(c); if (p) send(p, unitMsg(u, c)); }); refresh(); }
@@ -487,7 +500,7 @@ function racePick(p, d) {
   if (H.phase !== 'race' || !G || !G.started || G.over || !u || u.done) return;
   if (d.seq !== u.seq || Date.now() < u.lockUntil) return;
   const cur = u.order[u.pos], a = CARDS[cur].loc ? (d.p === CARDS[cur].a ? cur : -1) : +d.a;
-  if (a === cur) {
+  if (a === cur || (!CARDS[cur].loc && CARDS[a] && CARDS[a].a === CARDS[cur].a)) { // gleicher Antworttext = richtig
     u.pos++; u.seq++; u.flash = { id: Math.random(), ok: true, text: G.team ? p.name + ': richtig!' : 'Richtig!' };
     if (u.pos >= G.total) { u.done = true; G.finish.push(u); return endRace(); }
     if (!G.team) u.opts = raceOpts(u.order[u.pos]);
@@ -526,7 +539,7 @@ function hostRace() {
     G.over ? h('div', { class: 'card center', style: 'margin-bottom:14px;border-color:' + (winner ? winner.color : 'var(--line)') },
       winner ? [h('div', { style: 'font-size:60px' }, winner.emoji), h('div', { class: 'huge' }, winner.name + ' gewinnt!')] : h('div', { class: 'huge' }, 'Rennen beendet')) : null,
     h('div', { class: 'bars' }, units.map((u, i) => h('div', { class: 'bar' },
-      h('div', { class: 'nm' }, (G.over ? (i + 1) + '. ' : '') + u.emoji + ' ' + u.name, G.team ? h('small', null, u.members.map(c => H.players.get(c).name).join(', ')) : null),
+      h('div', { class: 'nm' }, (G.over ? placeOf(u) + '. ' : '') + u.emoji + ' ' + u.name, G.team ? h('small', null, u.members.map(c => H.players.get(c).name).join(', ')) : null),
       h('div', { class: 'track' }, h('div', { class: 'fill', style: 'width:' + (100 * u.pos / G.total) + '%;background:' + u.color })),
       h('div', { class: 'n' }, u.pos + '/' + G.total)))));
 }
@@ -563,16 +576,17 @@ function kAnswer(p, d) {
   send(p, { t: 'kwait' }); kTick(); kMaybeReveal();
 }
 function kMaybeReveal() { const K = H.K, on = kPlayers().filter(p => p.online); if (on.length && on.every(p => K.answers.has(p.cid))) kReveal(); }
+function kPlace(p) { return 1 + kPlayers().filter(x => x.kscore > p.kscore).length; } // gleiche Punkte = gleicher Platz
 function kRanked() { return kPlayers().sort((a, b) => b.kscore - a.kscore); }
 function kReveal() {
   const K = H.K; if (K.phase !== 'q') return;
   clearInterval(K.timer); K.phase = 'reveal';
   K.hist.push({ id: K.qs[K.i].id, loc: K.qs[K.i].loc, opts: K.qs[K.i].opts.slice(), correct: K.qs[K.i].correct, ans: new Map(K.answers), roster: kPlayers().map(p => ({ cid: p.cid, name: p.name })) });
   const r = kRanked(), q = K.qs[K.i];
-  r.forEach((p, i) => { const a = K.answers.get(p.cid); p.kres = { t: 'kres', ok: !!(a && a.ok), none: !a, pts: a ? a.pts : 0, total: p.kscore, rank: i + 1, n: r.length, correct: q.loc ? SHAPES[q.correct] + ' (' + CARDS[q.id].a + ')' : CARDS[q.id].a, why: CARDS[q.id].x || '', last: K.i === K.qs.length - 1 }; send(p, p.kres); });
+  r.forEach(p => { const a = K.answers.get(p.cid); p.kres = { t: 'kres', ok: !!(a && a.ok), none: !a, pts: a ? a.pts : 0, total: p.kscore, rank: kPlace(p), n: r.length, correct: q.loc ? SHAPES[q.correct] + ' (' + CARDS[q.id].a + ')' : CARDS[q.id].a, why: CARDS[q.id].x || '', last: K.i === K.qs.length - 1 }; send(p, p.kres); });
   hostKahoot();
 }
-function kEndMsg(p) { const r = kRanked(); return { t: 'kend', rank: r.indexOf(p) + 1, n: r.length, total: p.kscore }; }
+function kEndMsg(p) { return { t: 'kend', rank: kPlace(p), n: kPlayers().length, total: p.kscore }; }
 function kEnd() { const K = H.K; clearInterval(K.timer); K.phase = 'end'; H.lastK = K; kPlayers().forEach(p => send(p, kEndMsg(p))); hostKahoot(); }
 function kTick() {
   const K = H.K, t = document.getElementById('ktime'), a = document.getElementById('kans'), b = document.getElementById('kbar');
@@ -589,14 +603,14 @@ function hostKahoot() {
     const r = kRanked(), cols = ['#b98900', '#868e96', '#a05a2c'], hts = [190, 140, 100], ord = [1, 0, 2];
     return show(topbar(toLobby, 'Spiel leiten'), bar, h('div', { class: 'huge center' }, '🏆 Siegerehrung'),
       h('div', { class: 'podium' }, ord.filter(i => r[i]).map(i => h('div', { class: 'pod' }, h('div', { class: 'who' }, r[i].name), h('div', { class: 'muted' }, r[i].kscore + ' P'),
-        h('div', { class: 'blk', style: 'height:' + hts[i] + 'px;background:' + cols[i] }, (i + 1) + '.')))),
-      h('div', { class: 'board' }, r.slice(3, 10).map((p, i) => h('div', { class: 'brow' }, h('span', null, (i + 4) + '. ' + p.name), h('span', null, p.kscore + ' P')))),
+        h('div', { class: 'blk', style: 'height:' + hts[kPlace(r[i]) - 1] + 'px;background:' + cols[kPlace(r[i]) - 1] }, kPlace(r[i]) + '.')))),
+      h('div', { class: 'board' }, r.slice(3, 10).map(p => h('div', { class: 'brow' }, h('span', null, kPlace(p) + '. ' + p.name), h('span', null, p.kscore + ' P')))),
       h('div', { class: 'row', style: 'justify-content:center;margin-top:16px' }, h('button', { class: 'btn', onclick: () => printReport(K) }, '📄 Auswertung als PDF'), h('button', { class: 'btn ghost', onclick: startGame }, 'Nochmals spielen'), h('button', { class: 'btn ghost', onclick: toLobby }, 'Zur Lobby')));
   }
   if (K.phase === 'board') {
     const r = kRanked();
     return show(topbar(toLobby, 'Spiel leiten'), bar, h('h2', { class: 'center', style: 'font-size:30px' }, 'Rangliste nach Frage ' + (K.i + 1)),
-      h('div', { class: 'board' }, r.slice(0, 5).map((p, i) => h('div', { class: 'brow' }, h('span', null, (i + 1) + '. ' + p.name), h('span', null, p.kscore + ' P')))),
+      h('div', { class: 'board' }, r.slice(0, 5).map(p => h('div', { class: 'brow' }, h('span', null, kPlace(p) + '. ' + p.name), h('span', null, p.kscore + ' P')))),
       h('div', { class: 'row', style: 'justify-content:center;margin-top:16px' }, h('button', { class: 'btn', style: 'font-size:20px', onclick: kNext }, K.i === K.qs.length - 1 ? 'Zur Siegerehrung' : 'Nächste Frage')));
   }
   const rev = K.phase === 'reveal';
@@ -643,7 +657,7 @@ function buildReport(K) {
   }).sort((x, y) => y.rate - x.rate || y.pts - x.pts || x.name.localeCompare(y.name, 'de'));
   const head = h('tr', null, h('th', null, 'Platz'), h('th', { class: 'nm' }, 'Name'), H2.map((q, i) => h('th', null, 'F' + (i + 1))), h('th', null, 'Richtig'), h('th', null, '%'), h('th', null, 'Punkte'));
   const rows = stats.map((st, i) => {
-    const prev = stats[i - 1], place = prev && prev.rate === st.rate && prev.pts === st.pts ? '' : (i + 1) + '.';
+    const place = 1 + stats.findIndex(x => x.rate === st.rate && x.pts === st.pts) + '.'; // gleicher Stand = gleicher Platz
     const cells = H2.map(q => { const a = q.ans.get(st.cid); if (!q.roster.some(r => r.cid === st.cid)) return h('td', { class: 'x' }, ''); if (!a) return h('td', { class: 'x' }, '–'); return a.ok ? h('td', { class: 'r' }, '✓') : h('td', { class: 'f' }, '✗'); });
     return h('tr', null, h('td', null, place), h('td', { class: 'nm' }, st.name), cells, h('td', null, st.ok + '/' + st.present), h('td', null, pct(st.ok, st.present)), h('td', null, st.pts));
   });
@@ -682,7 +696,7 @@ C.cid = store('ntquiz-cid') || ('c' + Math.random().toString(36).slice(2, 12)); 
 function joinScreen(errText) {
   const saved = store('ntquiz-join') || {};
   const q = new URLSearchParams(location.search);
-  const code = h('input', { class: 'inp', inputmode: 'numeric', maxlength: 5, placeholder: '12345', value: q.get('code') || saved.code || '' });
+  const code = h('input', { class: 'inp', inputmode: 'numeric', maxlength: 5, placeholder: '12345', value: C.code || q.get('code') || saved.code || '' });
   const name = h('input', { class: 'inp', maxlength: 16, placeholder: 'z. B. Lena', value: saved.name || '' });
   const err = h('div', { class: 'err' }, typeof errText === 'string' ? errText : '');
   const go = () => {
@@ -727,7 +741,7 @@ function clientConnect() {
     peer.on('error', e => {
       if (e.type === 'peer-unavailable') {
         if (C.joined) return retryLater();
-        try { peer.destroy(); } catch (x) { } C.peer = null; return joinScreen('Kein Spiel mit diesem Code gefunden. Prüfe den Code.');
+        try { peer.destroy(); } catch (x) { } C.peer = null; store('ntquiz-join', { code: C.code, name: C.name, dead: true }); return joinScreen('Kein Spiel mit diesem Code gefunden. Prüfe den Code.'); // dead: nur noch zum Ausfüllen, nicht mehr automatisch verbinden
       }
       retryLater();
     });
@@ -736,7 +750,7 @@ function clientConnect() {
 }
 function openConn() {
   const c = C.peer.connect(PREFIX + C.code, { reliable: true }); C.conn = c;
-  c.on('open', () => { C.tries = 0; c.send({ t: 'join', cid: C.cid, name: C.name }); });
+  c.on('open', () => { C.tries = 0; c.send({ t: 'join', cid: C.cid, pid: persId(), name: C.name }); });
   c.on('data', d => { if (c === C.conn) { cWatch().got(); clientData(d); } });
   c.on('close', () => { if (c === C.conn && !C.kicked) retryLater(); });
   c.on('error', () => { if (c === C.conn && !C.kicked) retryLater(); });
@@ -752,12 +766,14 @@ function retryLater() {
     clientConnect();
   }, 2500);
 }
-const cWatch = () => C.watch || (C.watch = replyWatch(() => { const c = C.conn; if (c && c.open) c.send({ t: 'join', cid: C.cid, name: C.name }); }));
+const cWatch = () => C.watch || (C.watch = replyWatch(() => { const c = C.conn; if (c && c.open) c.send({ t: 'join', cid: C.cid, pid: persId(), name: C.name }); }));
 function clientData(d) {
   if (!d || typeof d !== 'object') return;
   clearInterval(C.kTimer);
   switch (d.t) {
-    case 'hello': clearTimeout(C.wd); C.joined = true; C.name = d.name; store('ntquiz-join', { code: C.code, name: C.name }); break;
+    case 'hello': clearTimeout(C.wd); C.joined = true; C.name = d.name; store('ntquiz-join', { code: C.code, name: C.name });
+      try { const u = new URL(location.href); if (u.searchParams.has('code')) { u.searchParams.set('code', C.code); u.searchParams.set('name', C.name); history.replaceState(null, '', u); } } catch (e) { } // Neuladen führt wieder in dieses Spiel
+      break;
     case 'kicked': C.kicked = true; clientLeave(); return joinScreen(d.why === 'wait' ? `Bitte warte noch ${d.s || 1} Sekunde${d.s > 1 ? 'n' : ''} und versuche es dann nochmals – mit einem anderen Namen.` : d.why === 'name' ? 'Mit diesem Namen kannst du nicht beitreten. Wähle einen anderen Namen.' : 'Die Lehrperson hat dich aus dem Spiel genommen.\nWähle einen anderen Namen – nach 5 Sekunden kannst du wieder beitreten.');
     case 'go': // anderes Spiel mit diesem Code (z. B. Tauziehen): dorthin wechseln
       if (typeof d.url === 'string' && /^[a-z-]+\.html\?/.test(d.url)) { clientLeave(); location.href = d.url; } return;
@@ -779,10 +795,11 @@ function clientRace(d) {
       h('p', { style: 'font-size:20px' }, 'Setzt euch zusammen:'), h('div', { class: 'chips', style: 'justify-content:center' }, d.mates.map(n => h('span', { class: 'chip' }, n))),
       h('p', { class: 'muted' }, 'Gleich geht es los. Die Antworten sind auf eure Laptops verteilt – redet miteinander!')));
   if (d.over) {
-    const won = d.place === 1;
+    const won = d.won; // gewonnen hat nur, wer im Ziel ist – nicht, wenn die Lehrperson das Rennen vorher beendet
     return show(topbar(() => { clientLeave(); home(); }, C.name),
-      h('div', { class: 'splash' }, h('div', { class: 'emo' }, won ? '🏆' : d.emoji), h('div', { class: 'huge' }, won ? 'Gewonnen!' : 'Platz ' + d.place + ' von ' + d.n),
-        h('div', { class: 'board', style: 'margin-top:18px' }, d.results.map((r, i) => h('div', { class: 'brow' }, h('span', null, (i + 1) + '. ' + r.emoji + ' ' + r.name), h('span', null, r.pos + '/' + d.total)))),
+      h('div', { class: 'splash' }, h('div', { class: 'emo' }, won ? '🏆' : d.emoji), h('div', { class: 'huge' }, won ? 'Gewonnen!' : d.early ? 'Rennen beendet' : 'Platz ' + d.place + ' von ' + d.n),
+        d.early ? h('p', { style: 'font-size:20px' }, 'Niemand ist im Ziel. ' + (d.team ? 'Euer' : 'Dein') + ' Stand: ' + d.pos + ' von ' + d.total) : null,
+        h('div', { class: 'board', style: 'margin-top:18px' }, d.results.map((r, i) => h('div', { class: 'brow' }, h('span', null, r.place + '. ' + r.emoji + ' ' + r.name), h('span', null, r.pos + '/' + d.total)))),
         h('p', { class: 'muted' }, 'Warte auf die Lehrperson.')));
   }
   if (d.flash && d.flash.id !== C.lastFlash) { C.lastFlash = d.flash.id; flash(d.flash.ok, d.flash.text, d.flash.ok ? 900 : 2500); }
@@ -846,10 +863,10 @@ Promise.all([netCheck(), window.SETS_READY]).then(function init() {
   const q = new URLSearchParams(location.search), saved = store('ntquiz-join');
   useSet(q.get('set') || local('lernspiele-set'));
   if (TEACHER) { if (q.get('host') === '1') return hostSetup(); if (q.get('solo') === '1') return soloSetup(); return home(); }
-  if (saved && saved.code && saved.name) { C.code = saved.code; C.name = saved.name; return clientConnect(); }
+  if (q.get('solo') === '1') return soloSetup(); // vor dem gespeicherten Spiel: Wer alleine üben will, soll nicht in ein altes Spiel geraten
+  if (saved && saved.code && saved.name && !saved.dead && (!q.get('code') || q.get('code') === saved.code)) { C.code = saved.code; C.name = saved.name; return clientConnect(); }
   if (q.get('code') && q.get('name')) { C.code = q.get('code').replace(/\D/g, '').slice(0, 5); C.name = q.get('name').slice(0, 16); return clientConnect(); } // aus der Spielleitung weitergeleitet
   if (q.get('code') || q.get('join') === '1') return joinScreen();
-  if (q.get('solo') === '1') return soloSetup();
   home();
 });
 </script>

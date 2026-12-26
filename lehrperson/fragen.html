@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Fragen bearbeiten – Lernspiele</title>
+<title>Fragen bearbeiten – Lernarena</title>
 <style>:root{--bg:#fbf3ee;--card:#fff;--ink:#2a211d;--muted:#6e625c;--line:#e8dcd3;--acc:#c2410c;--acc2:#fdebdf;--ok:#2b8a3e;--bad:#c92a2a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
 main{max-width:1100px;margin:0 auto;padding:20px 16px 120px}
@@ -29,6 +29,9 @@ a{color:var(--acc)}h1{font-size:26px;margin:6px 0 4px}.sub{color:var(--muted);ma
 .pic{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:4px}.pic img{height:44px;border:1px solid var(--line);border-radius:4px;background:#fff}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
 .bar .in{max-width:1100px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* Editor im Rahmen der Spielleitung: links unten steht die Code-Leiste, Knöpfe daneben bzw. darüber */
+.embed .bar{padding-left:400px}.embed .bar .in{max-width:none;margin:0}
+@media (max-width:900px){.embed .bar{padding-left:16px;padding-bottom:78px}.embed main{padding-bottom:230px}.embed .toast{bottom:190px}}
 .st{margin-left:auto;font-size:14px;color:var(--muted)}.st.ok{color:var(--ok)}.st.err{color:var(--bad)}.st.dirty{color:#b35c00;font-weight:600}
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1d2b2a;color:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-size:15px;z-index:9}
 .toast button{background:none;border:0;color:#9ee0e6;font:inherit;font-weight:700;cursor:pointer}
@@ -38,9 +41,9 @@ a{color:var(--acc)}h1{font-size:26px;margin:6px 0 4px}.sub{color:var(--muted);ma
 .pick>h2,.side h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:5px;background:#eef2f1;border-radius:12px;margin-bottom:10px}
 .seg button{border:0;border-radius:9px;padding:8px 6px;background:transparent;font:700 15px "Segoe UI",system-ui,sans-serif;color:#343a40;cursor:pointer}.seg button.on{background:var(--acc);color:#fff}
-.fach{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.fach{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
 .fach button{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff;font:inherit;cursor:pointer}
-.fach button.on{border-color:var(--acc);background:var(--acc2)}.fach .ic{font-size:26px}.fach b{display:block}.fach small{color:var(--muted);font-size:13px}
+.fach button.on{border-color:var(--acc);background:var(--acc2)}.fach .ic{font-size:26px}.fach b{display:block}.fach small{color:var(--muted);font-size:13px}@media (max-width:480px){.fach{gap:6px}.fach button{gap:6px;padding:8px}.fach .ic{font-size:20px}.fach b{font-size:15px}.fach small{font-size:12px}}
 .kaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 .kap{text-align:left;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:74px}
 .kap:hover:not(:disabled){border-color:#9fb5b1}
@@ -59,12 +62,13 @@ a{color:var(--acc)}h1{font-size:26px;margin:6px 0 4px}.sub{color:var(--muted);ma
 .side button.zero{color:#9aa8a5}
 .kind{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-top:6px;background:#eef2f1;color:var(--muted)}
 .kind.auswahl{background:#e7f0ff;color:#1c4f9c}.kind.bild{background:#f3e8ff;color:#6b2fa0}
-@media (max-width:760px){.wrap{grid-template-columns:1fr}.side{position:static;max-height:none;flex-direction:row;flex-wrap:wrap;gap:5px}.side h3{width:100%}.side button{border:1px solid var(--line)}.kaps{grid-template-columns:1fr 1fr}.kap{min-height:0}}
+@media (max-width:760px){.wrap{grid-template-columns:1fr}.side{position:static;max-height:none;flex-direction:row;flex-wrap:wrap;gap:5px}.side h3{width:100%}.side button{border:1px solid var(--line)}.kaps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kap{overflow-wrap:anywhere;hyphens:auto}.kap{min-height:0}}
 @media (max-width:760px){.it{grid-template-columns:1fr 44px}.it>.c-q,.it>.c-a,.it>.c-t,.it>.c-w{grid-column:1}.it>.del{grid-column:2;grid-row:1}}
 </style><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body><main id="app">Lade …</main>
 <script src="/sets.js"></script>
+<script src="/net.js"></script><!-- nur für «← Lehrpersonen-Seite» bei offener Lobby (Editor im Rahmen der Spielleitung) -->
 <script>
 'use strict';
 function h(tag, props, ...kids) {
@@ -93,6 +97,8 @@ function load(id) {
 }
 function setStatus(t, cls) { E.status = t; E.stCls = cls; const s = document.querySelector('.st'); if (s) { s.textContent = t; s.className = 'st ' + cls; } }
 function markDirty() { if (!E.dirty) { E.dirty = true; } setStatus('Nicht gespeicherte Änderungen', 'dirty'); document.querySelectorAll('.need-dirty').forEach(b => b.disabled = false); }
+window.hasUnsaved = () => E.dirty; // fragt die Spielleitung (lehrperson/index.html), bevor sie den Editor schliesst
+if (EMBED) document.body.classList.add('embed'); // Platz für die Code-Leiste unten links
 window.addEventListener('beforeunload', e => { if (E.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
 // Fragetyp einer Karte: Auswahlfrage (eigene falsche Antworten), Bildfrage oder Begriff
@@ -138,19 +144,23 @@ function picker() {
     extra.length ? [h('h2', { style: 'margin-top:14px' }, 'Weitere Fragensätze'), h('div', { class: 'kaps' }, extra.map(s => tile(null, s)))] : null);
 }
 
+// Pflichtfeld: auch nur Leerzeichen gelten als leer (rot nach dem Speichern)
+function need(el, text) { const f = () => el.setCustomValidity(el.value.trim() ? '' : text); f(); el.addEventListener('input', f); return el; }
+const same = (x, y) => x.trim().toLowerCase() === y.trim().toLowerCase();
 function row(c) {
   const topicSel = h('select', { class: 'sel', 'aria-label': 'Thema' }, Object.entries(E.set.topics).map(([k, v]) => h('option', { value: k, selected: k === c.t }, v)));
   topicSel.addEventListener('change', () => { c.t = topicSel.value; markDirty(); updateChips(); });
   const q = h('textarea', { rows: 2, required: true, maxlength: 600, 'aria-label': 'Frage', value: c.q || '' });
-  q.addEventListener('input', () => { c.q = q.value; markDirty(); });
+  q.addEventListener('input', () => { c.q = q.value; markDirty(); }); need(q, 'Frage eingeben');
   const lockA = !!c.img; // bei Bildfragen gehört die Antwort zur Markierung im Bild
   const a = h('input', { required: true, maxlength: 200, 'aria-label': 'Antwort', value: c.a || '', readonly: lockA, title: lockA ? 'Bei Bildfragen ist die Antwort fest, weil sie zur Markierung im Bild gehört.' : null });
-  a.addEventListener('input', () => { c.a = a.value; markDirty(); });
+  a.addEventListener('input', () => { c.a = a.value; markDirty(); }); need(a, 'Antwort eingeben');
   const I = c.img && window.IMGS[c.img];
   let wBox = null; // Auswahlfrage aus dem NT-Trainer: eigene falsche Antworten und Erklärung
   if (Array.isArray(c.w)) {
-    const w = h('textarea', { rows: Math.min(9, c.w.length), 'aria-label': 'Falsche Antworten', value: c.w.join('\n') });
+    const w = h('textarea', { rows: Math.max(3, Math.min(9, c.w.length)), 'aria-label': 'Falsche Antworten', value: c.w.join('\n') });
     w.addEventListener('input', () => { c.w = w.value.split('\n').map(v => v.trim()).filter(Boolean); markDirty(); });
+    need(w, 'Mindestens eine falsche Antwort eingeben');
     const x = h('input', { maxlength: 600, 'aria-label': 'Erklärung', value: c.x || '', placeholder: 'optional' });
     x.addEventListener('input', () => { c.x = x.value; markDirty(); });
     wBox = h('div', { class: 'c-w' }, h('div', { class: 'lab' }, 'Falsche Antworten (eine pro Zeile, pro Frage höchstens 3 zufällig)'), w, h('div', { class: 'lab', style: 'margin-top:6px' }, 'Erklärung nach dem Auflösen'), x);
@@ -218,12 +228,14 @@ function renderList() {
 }
 
 async function save() {
-  const bad = E.work.filter(c => !c.q.trim() || !c.a.trim());
+  const empty = c => !c.q.trim() || !c.a.trim(), noW = c => Array.isArray(c.w) && !c.w.length, twice = c => [...(c.w || []), ...(c.d || [])].some(x => same(x, c.a));
+  const kind = [[empty, 'keine Frage oder keine Antwort (rot markiert).'], [noW, 'keine falschen Antworten (rot markiert).'], [twice, 'die richtige Antwort auch bei den falschen Antworten.']].find(([f]) => E.work.some(f));
+  const bad = kind ? E.work.filter(kind[0]) : [];
   if (bad.length) {
-    E.filter = 'all'; E.search = ''; updateChips(); renderList();
+    E.filter = E.kind = 'all'; E.search = ''; updateChips(); renderList();
     document.querySelectorAll('.it').forEach(el => el.classList.add('bad'));
     const first = document.querySelector('[data-k="' + bad[0]._k + '"]'); if (first) first.scrollIntoView({ block: 'center' });
-    return setStatus(bad.length + (bad.length === 1 ? ' Karte hat' : ' Karten haben') + ' keine Frage oder keine Antwort (rot markiert).', 'err');
+    return setStatus(bad.length + (bad.length === 1 ? ' Karte hat' : ' Karten haben') + ' ' + kind[1], 'err');
   }
   setStatus('Speichere …', '');
   const cards = E.work.map(({ _k, _new, ...c }) => c);
