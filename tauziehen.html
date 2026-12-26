@@ -637,7 +637,7 @@ function sData(d) {
     case 'kicked': S.gone = true; return sStatus('🚫', 'Du bist nicht mehr im Spiel.');
     case 'lobby': { sTeam(d); const t = 'Du bist dabei, ' + S.name + '!', s = 'Du ziehst für ' + d.team + '. ';
       return uebenZeigen(d.prac, [h('div', { class: 'shead ' + S.side }, figIcon(S.fig, S.side === 'R'), S.team), uebenInfo('✅', t, s + 'Du kannst üben, bis die Lehrperson startet.')],
-        el => show(h('div', { class: 'top' }, h('a', { class: 'back', href: '/' }, '← Lernspiele'), h('span', { class: 'ttl' }, S.name)), el))
+        el => show(h('div', { class: 'top' }, h('a', { class: 'back', href: '/' }, '← Lernarena'), h('span', { class: 'ttl' }, S.name)), el))
         || sStatus('✅', t, s + 'Warte, bis die Lehrperson startet.'); }
     case 'ready': sTeam(d); window.scrollTo(0, 0); return sStatus('💪', 'Gleich geht’s los!', 'Beantworte so schnell wie möglich – jede richtige Antwort zieht das Seil zu deinem Team.');
     case 'pos': { S.pos = d.pos; const m = document.getElementById('mk'); if (m) m.style.left = (50 + S.pos * 50) + '%'; return; }

@@ -175,7 +175,10 @@ function local(k, v) { try { if (v === undefined) return JSON.parse(localStorage
 function sess(k, v) { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 const fmt = s => Math.floor(s / 60) + ':' + String(Math.max(0, s) % 60).padStart(2, '0');
 const svgEl = str => { const t = document.createElement('template'); t.innerHTML = str.trim(); return t.content.firstChild; };
-const fmtKg = kg => kg <= 0 ? '0 kg' : kg < 0.1 ? Math.max(1, Math.round(kg * 1000)) + ' g' : kg < 100 ? kg.toFixed(2).replace('.', ',') + ' kg' : kg.toFixed(1).replace('.', ',') + ' kg';
+// Unter 1 kg in Gramm, sonst bis 3 Stellen nach dem Komma: So ergeben die angezeigten Fische zusammen genau das angezeigte Total,
+// und zwei gleiche Anzeigen bedeuten auch wirklich Gleichstand.
+const fmtKg = kg => { const g = Math.round(kg * 1000); if (g <= 0) return '0 kg'; if (g < 1000) return g + ' g';
+  return (g / 1000).toFixed(3).replace(g < 100000 ? /0$/ : /0{1,2}$/, '').replace('.', ',') + ' kg'; };
 
 /* ---------- Fische (Glück!) ----------
    Stufen F (häufig) bis S (sehr selten). p = Wahrscheinlichkeit in %, min/max = Gewicht in kg (leichte Fische häufiger) */
@@ -1178,7 +1181,7 @@ function sData(d) {
     case 'kicked': return sKicked(d.why);
     case 'lobby': clearInterval(S.tick); U.kg = 0; U.n = 0; sTeamOf(U, d); { const t = 'Du bist dabei, ' + S.name + '!', s = U.team ? 'Du fischst für ' + U.team.n + '. ' : '';
       return uebenZeigen(d.prac, [U.team ? h('div', { style: 'margin-bottom:8px' }, h('span', { class: 'tchip', style: 'background:' + U.team.c + ';margin-left:0' }, U.team.n)) : null, uebenInfo('🎣', t, s + 'Du kannst üben, bis die Lehrperson startet.')],
-        el => show(h('div', { class: 'top' }, h('a', { class: 'back', href: '/' }, '← Lernspiele'), h('span', { class: 'ttl' }, S.name)), el))
+        el => show(h('div', { class: 'top' }, h('a', { class: 'back', href: '/' }, '← Lernarena'), h('span', { class: 'ttl' }, S.name)), el))
         || sStatus('🎣', t, s + 'Warte, bis die Lehrperson startet. Dann: Auswerfen, Frage beantworten, Fisch fangen!'); }
     case 'go-fish': U.kg = d.kg; U.n = d.n; sTeamOf(U, d); sTime(d.left); window.scrollTo(0, 0); return scrFish(U, d.left);
     case 'time': sTime(d.left); sTeamOf(U, d); return;

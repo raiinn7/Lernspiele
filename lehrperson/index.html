@@ -173,6 +173,8 @@ async function openGame(href) {
   R.app = app; R.ready = false; R.askClose = false; R.beamer = /\/(memory|domino)\.html/.test(href) && !/solo=1/.test(href);
   const u = new URL(href, location.href); u.searchParams.set('embed', '1'); u.searchParams.set('code', R.code);
   R.frame = document.createElement('iframe'); R.frame.id = 'gameFrame'; R.frame.src = u.pathname + u.search; R.frame.allow = 'fullscreen';
+  // Platz für die Code-Leiste unten links, damit sie keine Knöpfe des Spiels verdeckt
+  R.frame.addEventListener('load', e => { try { const D = e.target.contentDocument, s = D.createElement('style'); s.textContent = 'body{padding-bottom:84px!important}.diarybtn{bottom:80px}'; D.head.append(s); } catch (x) { } });
   document.body.append(R.frame); document.getElementById('gamePill').style.display = 'flex'; drawBar();
   if (!app) goAll('lobby'); // Spiel ohne SuS-Geräte (Memory, Domino …): SuS warten im Warteraum
 }
