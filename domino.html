@@ -13,7 +13,7 @@ body{background:var(--bg);color:var(--ink);font:17px/1.45 "Segoe UI",system-ui,-
 button{font:inherit;cursor:pointer;color:inherit}
 .wrap{max-width:1200px;margin:0 auto;padding:18px 16px 40px}
 .top{display:flex;align-items:center;gap:12px;margin-bottom:14px;min-height:32px}
-.top .back{background:none;border:0;color:var(--acc);padding:4px 0;font-size:15px;text-decoration:none}
+.top .back{white-space:nowrap;background:none;border:0;color:var(--acc);padding:4px 0;font-size:15px;text-decoration:none}
 .top .ttl{font-weight:700;margin-left:auto;color:var(--muted);font-size:15px;text-align:right}
 h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .sub{color:var(--muted);margin:0 0 20px}
@@ -75,10 +75,11 @@ button.tile:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 0 #
 <body>
 <div class="wrap" id="app"></div>
 <script src="sets.js"></script>
+<script src="net.js"></script><!-- nur für «← Lernarena» bei offener Lobby (Spiel im Rahmen der Spielleitung) -->
 <script>
 'use strict';
 {
-const VERSION = 'V1';
+const VERSION = 'V3';
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname); // Klassenmodus nur auf der Lehrpersonen-Seite
 const app = document.getElementById('app');
 function h(tag, props, ...kids) {
@@ -103,12 +104,13 @@ const TEAMS = [['Fuchs', '🦊', '#d9661f'], ['Eule', '🦉', '#7048b8'], ['Fros
 /* ---------- Einstellungen ---------- */
 const O = { set: null, topics: new Set(), n: 12, mode: TEACHER && new URLSearchParams(location.search).get('solo') !== '1' ? 'class' : 'solo', teams: 2 };
 function useSet(id) { O.set = (window.SETS || []).find(x => x.id === id) || window.SETS[0]; O.topics = new Set(Object.keys(O.set.topics).filter(k => O.set.cards.some(c => c.t === k && !c.loc && !c.w))); local('lernspiele-set', O.set.id); }
-// jede Antwort nur einmal, sonst passen zwei Steine
-function ids() { const seen = new Set(); return O.set.cards.map((c, i) => i).filter(i => { const c = O.set.cards[i]; return O.topics.has(c.t) && !c.loc && !c.w && !seen.has(c.a) && seen.add(c.a); }); }
+// Begriffskarten der gewählten Themen; jede Antwort nur einmal, sonst passen zwei Steine (pickTerms in sets.js)
+function ids() { return O.set.cards.map((c, i) => i).filter(i => { const c = O.set.cards[i]; return O.topics.has(c.t) && !c.loc && !c.w; }); }
 const bestKey = () => 'domino-best-' + O.set.id + ':' + [...O.topics].sort().join(',') + ':' + O.n;
 
 function setup() {
-  const n = ids().length;
+  G = null; // laufendes Spiel verlassen
+  const n = window.maxTerms(O.set.cards, ids());
   const setSel = h('select', { class: 'sel' }, window.SETS.map(x => h('option', { value: x.id, selected: x === O.set }, x.title)));
   setSel.addEventListener('change', () => { useSet(setSel.value); setup(); });
   const tops = window.topicGrid({ topics: O.set.topics, selected: [...O.topics], count: k => O.set.cards.filter(c => c.t === k && !c.loc && !c.w).length, // nur Begriffskarten
@@ -120,7 +122,7 @@ function setup() {
   const teamSel = h('select', { class: 'sel' }, [2, 3, 4, 5, 6].map(v => h('option', { value: v, selected: v === O.teams }, v + ' Teams')));
   teamSel.addEventListener('change', () => { O.teams = +teamSel.value; });
   const best = local(bestKey());
-  show(h('div', { class: 'top' }, h('a', { class: 'back', href: TEACHER ? '/lehrperson/' : '/' }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, 'Domino')),
+  show(h('div', { class: 'top' }, h('a', { class: 'back', href: TEACHER ? '/lehrperson/' : '/' }, '← Lernarena'), h('span', { class: 'ttl' }, 'Domino')),
     h('h1', null, '🁫 Domino'),
     h('p', { class: 'sub' }, 'Baue die Domino-Schlange: Lies die offene Frage und lege den Stein an, der links die passende Antwort hat. Auf seiner rechten Seite steht dann die nächste Frage – bis zum Ziel.'),
     h('div', { class: 'card' },
@@ -139,8 +141,12 @@ function setup() {
 
 /* ---------- Spiel ---------- */
 let G = null;
+// Nach jedem Klick kurz gesperrt: Beim Doppelklick rutschen sonst andere Steine unter die Maus und werden ungewollt gelegt
+let lockT = 0;
+const locked = () => Date.now() < lockT, lock = ms => { lockT = Date.now() + ms; };
 function start() {
-  const pick = shuffle(ids()).slice(0, O.n), C = O.set.cards;
+  if (locked()) return; lock(600);
+  const pick = window.pickTerms(O.set.cards, ids(), O.n, shuffle), C = O.set.cards;
   // Stein i: links Antwort von Frage i-1, rechts Frage i  (Stein 0 = START, letzter = ZIEL)
   const tiles = pick.map((id, i) => ({ k: i, a: i ? C[pick[i - 1]] : null, q: C[id] }));
   tiles.push({ k: pick.length, a: C[pick[pick.length - 1]], q: null });
@@ -157,7 +163,7 @@ function zoom(card) {
 }
 function qView(card) {
   const I = card.img && window.IMGS && IMGS[card.img];
-  return [h('span', null, card.q), I ? h('span', { class: 'mpic', title: 'Antippen: Bild gross', onclick: e => { e.stopPropagation(); zoom(card); } }, h('img', { src: I.src, alt: '' }), card.m ? h('span', { class: 'mmark', style: `left:${100 * card.m[0] / I.w}%;top:${100 * card.m[1] / I.h}%` }) : null) : null];
+  return [h('span', null, card.q), I ? h('span', { class: 'mpic', title: 'Antippen: Bild gross', onclick: e => { e.stopPropagation(); if (!locked()) zoom(card); } }, h('img', { src: I.src, alt: '' }), card.m ? h('span', { class: 'mmark', style: `left:${100 * card.m[0] / I.w}%;top:${100 * card.m[1] / I.h}%` }) : null) : null];
 }
 function tileEl(t, onclick) {
   return h(onclick ? 'button' : 'div', { class: 'tile', onclick, 'data-k': t.k },
@@ -166,6 +172,8 @@ function tileEl(t, onclick) {
     h('div', { class: 'hq' }, t.q ? qView(t.q) : h('b', { class: 'goal' }, '🏁 ZIEL')));
 }
 function place(t, el) {
+  if (G.busy || locked()) return; // nach einem Fehler im Klassenmodus kurz warten, bis das nächste Team dran ist
+  lock(600);
   const need = G.chain.length; // Stein mit dieser Nummer passt als nächstes
   if (t.k === need) {
     G.chain.push(t); G.pool = G.pool.filter(x => x !== t);
@@ -176,7 +184,7 @@ function place(t, el) {
   G.err++; if (G.teams) G.turn = (G.turn + 1) % G.teams.length;
   el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
   flash(false, 'Passt nicht: «' + t.a.a + '» ist nicht die Antwort.', 1500);
-  if (G.teams) setTimeout(render, 900); else render(false, true);
+  if (G.teams) { const g = G; g.busy = true; setTimeout(() => { if (G !== g) return; g.busy = false; render(); }, 900); } else render(false, true);
 }
 function render(placed, keep) {
   const big = !!G.teams, open = G.chain[G.chain.length - 1].q;
@@ -196,12 +204,12 @@ function render(placed, keep) {
       h('div', { class: 'pool' }, G.pool.map(t => { const el = tileEl(t, () => place(t, el)); return el; }))));
 }
 function finish() {
-  const ms = Date.now() - G.t0, again = h('div', { class: 'row', style: 'justify-content:center;margin-top:18px' }, h('button', { class: 'btn', onclick: start }, 'Nochmals'), h('button', { class: 'btn ghost', onclick: setup }, 'Einstellungen'));
+  const ms = Date.now() - G.t0, again = h('div', { class: 'row', style: 'justify-content:center;margin-top:18px' }, h('button', { class: 'btn', onclick: start }, 'Nochmals'), h('button', { class: 'btn ghost', onclick: () => { if (!locked()) setup(); } }, 'Einstellungen'));
   if (G.teams) {
     const r = G.teams.slice().sort((a, b) => b.pts - a.pts), top = r[0].pts, winners = r.filter(t => t.pts === top);
     return show(h('div', { class: 'win' }, h('div', { style: 'font-size:64px' }, '🏆'),
       h('div', { class: 'huge' }, winners.length > 1 ? 'Unentschieden!' : winners[0].e + ' ' + winners[0].n + ' gewinnt!'),
-      h('div', { class: 'rank' }, r.map((t, i) => h('div', { class: 'rk', style: 'border-left:8px solid ' + t.c }, h('span', null, (i + 1) + '. ' + t.e + ' ' + t.n), h('span', null, t.pts + ' Punkte')))), again));
+      h('div', { class: 'rank' }, r.map((t, i) => h('div', { class: 'rk', style: 'border-left:8px solid ' + t.c }, h('span', null, (1 + r.filter(x => x.pts > t.pts).length) + '. ' + t.e + ' ' + t.n), h('span', null, t.pts + (t.pts === 1 ? ' Punkt' : ' Punkte'))))), again));
   }
   const best = local(bestKey()), rec = !best || G.err < best.err || (G.err === best.err && ms < best.ms);
   if (rec) local(bestKey(), { err: G.err, ms });

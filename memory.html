@@ -12,7 +12,7 @@ body{background:var(--bg);color:var(--ink);font:17px/1.45 "Segoe UI",system-ui,-
 button{font:inherit;cursor:pointer;color:inherit}
 .wrap{max-width:1200px;margin:0 auto;padding:18px 16px 40px}
 .top{display:flex;align-items:center;gap:12px;margin-bottom:14px;min-height:32px}
-.top .back{background:none;border:0;color:var(--acc);padding:4px 0;font-size:15px;text-decoration:none}
+.top .back{white-space:nowrap;background:none;border:0;color:var(--acc);padding:4px 0;font-size:15px;text-decoration:none}
 .top .ttl{font-weight:700;margin-left:auto;color:var(--muted);font-size:15px;text-align:right}
 h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .sub{color:var(--muted);margin:0 0 20px}
@@ -67,10 +67,11 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 <body>
 <div class="wrap" id="app"></div>
 <script src="sets.js"></script>
+<script src="net.js"></script><!-- nur für «← Lernarena» bei offener Lobby (Spiel im Rahmen der Spielleitung) -->
 <script>
 'use strict';
 {
-const VERSION = 'V8';
+const VERSION = 'V10';
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname); // Klassenmodus nur auf der Lehrpersonen-Seite
 const TEAMS = [['Fuchs', '🦊', '#d9661f'], ['Eule', '🦉', '#7048b8'], ['Frosch', '🐸', '#2b8a3e'], ['Delfin', '🐬', '#1c6fc4'], ['Biene', '🐝', '#a37900'], ['Igel', '🦔', '#8d5e43']];
 const app = document.getElementById('app');
@@ -100,7 +101,7 @@ function ids() { return O.set.cards.map((c, i) => i).filter(i => O.topics.has(O.
 function bestKey() { return 'memory-best-' + O.set.id + ':' + [...O.topics].sort().join(',') + ':' + O.pairs; }
 
 function setup() {
-  const n = ids().length;
+  const n = window.maxTerms(O.set.cards, ids());
   const go = h('button', { class: 'btn', style: 'font-size:20px;padding:14px 30px', disabled: n < 3, onclick: start }, 'Spiel starten');
   const setSel = h('select', { class: 'sel' }, window.SETS.map(x => h('option', { value: x.id, selected: x === O.set }, x.title)));
   setSel.addEventListener('change', () => { useSet(setSel.value); setup(); });
@@ -116,7 +117,7 @@ function setup() {
   const teamSel = h('select', { class: 'sel' }, [2, 3, 4, 5, 6].map(v => h('option', { value: v, selected: v === O.teams }, v + ' Teams')));
   teamSel.addEventListener('change', () => { O.teams = +teamSel.value; });
   const best = local(bestKey());
-  show(h('div', { class: 'top' }, h('a', { class: 'back', href: TEACHER ? '/lehrperson/' : '/' }, '← Alle Lernspiele'), h('span', { class: 'ttl' }, 'Memory')),
+  show(h('div', { class: 'top' }, h('a', { class: 'back', href: TEACHER ? '/lehrperson/' : '/' }, '← Lernarena'), h('span', { class: 'ttl' }, 'Memory')),
     h('h1', null, 'Memory'),
     h('p', { class: 'sub' }, 'Finde die Paare: Zu jedem Begriff gehört die passende Erklärung.'),
     h('div', { class: 'card' },
@@ -150,7 +151,7 @@ function zoom(card) {
 }
 let G = null;
 function start() {
-  const seenA = new Set(); const pick = shuffle(ids()).filter(i => !seenA.has(O.set.cards[i].a) && seenA.add(O.set.cards[i].a)).slice(0, O.pairs);
+  const pick = window.pickTerms(O.set.cards, ids(), O.pairs, shuffle);
   const deck = shuffle(pick.flatMap(id => [{ id, k: 'a' }, { id, k: 'q' }])).map((c, i) => ({ ...c, i, up: false, done: false, by: null }));
   G = { deck, open: [], busy: false, moves: 0, found: 0, total: pick.length, start: Date.now(), timer: null,
     teams: O.mode === 'class' ? TEAMS.slice(0, O.teams).map(t => ({ name: 'Team ' + t[0], emoji: t[1], color: t[2], pts: 0 })) : null, turn: 0 };
@@ -169,7 +170,7 @@ function flip(c) {
       a.done = b.done = true; G.found++;
       if (G.teams) { const t = G.teams[G.turn]; t.pts++; a.by = b.by = t.color; } else a.by = b.by = 'var(--ok)';
       G.open = [];
-      if (G.found === G.total) { render(); return setTimeout(finish, 900); }
+      if (G.found === G.total) { render(); const g = G; return setTimeout(() => { if (G === g) finish(); }, 900); }
     } else {
       G.wrong = [a, b]; if (G.teams) G.turn = (G.turn + 1) % G.teams.length;
     }
@@ -190,7 +191,7 @@ function render() {
     if (c.up) return h('div', { class: 'mc up ' + c.k + (pic ? ' zoomable' : ''), ...zo }, h('span', { class: 'tag' }, c.k === 'a' ? 'Begriff' : pic ? 'Bild · 🔍 antippen' : 'Erklärung'), face(card, c.k));
     return h('button', { class: 'mc down', 'aria-label': 'Karte aufdecken', onclick: () => flip(c) }, '?');
   }));
-  show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { clearInterval(G.timer); setup(); } }, '← Einstellungen'), h('span', { class: 'ttl' }, S.title)),
+  show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: () => { clearInterval(G.timer); G = null; setup(); } }, '← Einstellungen'), h('span', { class: 'ttl' }, S.title)),
     h('div', { class: 'bar' }, info, turnTxt), board,
     G.wrong ? h('p', { style: 'text-align:center;color:var(--muted);margin:12px 0 0' }, 'Kein Paar. Die Karten werden zugedeckt, sobald ' + (G.teams ? 'das nächste Team' : 'du') + ' eine neue Karte ' + (G.teams ? 'aufdeckt.' : 'aufdeckst.')) : null);
 }
@@ -202,7 +203,7 @@ function finish() {
     return show(h('div', { class: 'top' }, h('button', { class: 'back', onclick: setup }, '← Einstellungen'), h('span', { class: 'ttl' }, 'Memory')),
       h('div', { class: 'win' }, h('div', { style: 'font-size:64px' }, top.length > 1 ? '🤝' : top[0].emoji),
         h('div', { class: 'huge' }, top.length > 1 ? 'Unentschieden!' : top[0].name + ' gewinnt!'),
-        h('div', { class: 'rank' }, r.map((t, i) => h('div', { class: 'rk', style: 'border-left:8px solid ' + t.color }, h('span', null, (i + 1) + '. ' + t.emoji + ' ' + t.name), h('span', null, t.pts + (t.pts === 1 ? ' Paar' : ' Paare'))))), again));
+        h('div', { class: 'rank' }, r.map((t, i) => h('div', { class: 'rk', style: 'border-left:8px solid ' + t.color }, h('span', null, (1 + r.filter(x => x.pts > t.pts).length) + '. ' + t.emoji + ' ' + t.name), h('span', null, t.pts + (t.pts === 1 ? ' Paar' : ' Paare'))))), again));
   }
   const ms = Date.now() - G.start, k = bestKey(), best = local(k);
   const rec = !best || G.moves < best.moves || (G.moves === best.moves && ms < best.ms);
