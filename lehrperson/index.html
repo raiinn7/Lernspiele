@@ -86,7 +86,7 @@ if (window.parent !== window) try { parent.postMessage({ ls: 'exit' }, location.
    Beim Spielwechsel schickt die Spielleitung alle SuS automatisch auf das neue Spiel (oder in den Warteraum). */
 const PREFIX = 'lernspiele-quiz-';
 const R = { peer: null, code: '', n: 0, conns: new Map(), people: new Map(), game: null, app: null, ready: false, frame: null, kicked: new Map(), opening: null, sure: false, sig: '', prac: null, beamer: false }; // prac: zuletzt gewählte Fragen (die SuS üben damit im Warteraum, ueben.js)
-// people und kicked: Kennung des Geräts (cid) → { base: gewünschter Name, name: eindeutiger Name, z. B. «Lena 2» }
+// people: Kennung des Geräts (cid) → { base: gewünschter Name, name: eindeutiger Name, z. B. «Lena 2» }; kicked: cid → Liste aller entfernten Namen
 const PAGE = { quiz: 'quiz-live.html', tz: 'tauziehen.html', fish: 'angeln.html', lobby: 'lobby.html' };
 const cleanName = n => String(n || '').replace(/\s+/g, ' ').trim().slice(0, 16) || 'Gast';
 const appOf = href => { const u = new URL(href, location.href), p = u.pathname; if (u.searchParams.get('solo') === '1') return null; if (/quiz-live\.html$/.test(p) && u.searchParams.get('host') === '1') return 'quiz'; if (/tauziehen\.html$/.test(p)) return 'tz'; if (/angeln\.html$/.test(p)) return 'fish'; return null; };
@@ -162,9 +162,9 @@ function freeName(first, base, cid) { // zweimal «Lena» → «Lena» und «Len
 function onData(rec, d) {
   if (!d || typeof d !== 'object' || R.conns.get(rec.id) !== rec) return;
   if (d.t === 'join') {
-    const want = cleanName(d.name), lw = want.toLowerCase(), cid = String(d.cid || 'x' + rec.id).slice(0, 40), k = R.kicked.get(cid);
+    const want = cleanName(d.name), lw = want.toLowerCase(), cid = String(d.cid || 'x' + rec.id).slice(0, 40), k = (R.kicked.get(cid) || []).find(x => sameName(want, x.base) || lw === x.name.toLowerCase());
     rec.cid = cid; rec.app = d.app === 'tz' || d.app === 'fish' || d.app === 'lobby' ? d.app : 'quiz';
-    if (k && (sameName(want, k.base) || lw === k.name.toLowerCase())) { // entfernter Name: im Warteraum neuen Namen eingeben lassen
+    if (k) { // entfernter Name: im Warteraum neuen Namen eingeben lassen
       rec.name = '';
       try { rec.conn.send(rec.app === 'lobby' ? { t: 'kicked', why: 'name', base: k.base } : { t: 'go', url: urlFor('lobby', want) }); } catch (e) { }
       return;
@@ -226,7 +226,7 @@ function closeRoom() {
 // SuS entfernen (falscher Name): Sie landen im Warteraum und können sofort mit einem anderen Namen wieder beitreten
 function kick(cid) {
   const p = R.people.get(cid); if (!p) return;
-  R.kicked.set(cid, { base: p.base, name: p.name }); R.people.delete(cid);
+  R.kicked.set(cid, [...(R.kicked.get(cid) || []), { base: p.base, name: p.name }]); R.people.delete(cid);
   R.conns.forEach(r => {
     if (r.cid !== cid || !r.name) return;
     if (r.inGame) { r.inGame = false; toFrame({ ls: 'close', id: r.id }); }

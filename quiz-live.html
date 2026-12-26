@@ -370,8 +370,7 @@ function hostData(conn, d) {
     const cid = String(d.cid || '').slice(0, 40); if (!cid) return;
     const kk = H.kicked.get(cid); // Entfernte SuS dürfen sofort mit einem anderen Namen wieder beitreten
     if (kk) {
-      if (sameName(cleanName(d.name), kk.name)) { try { conn.send({ t: 'kicked', why: 'name' }); } catch (e) { } return; }
-      H.kicked.delete(cid); }
+      if (kk.some(b => sameName(cleanName(d.name), b))) { try { conn.send({ t: 'kicked', why: 'name' }); } catch (e) { } return; } }
     let p = H.players.get(cid);
     if (!p) { p = { cid, name: uniqueName(cleanName(d.name), cid), conn, online: true, inGame: false, unit: null, kscore: 0, kres: null }; H.players.set(cid, p); }
     else { if (p.conn && p.conn !== conn) { try { p.conn.close(); } catch (e) { } } p.conn = conn; p.online = true; }
@@ -440,7 +439,7 @@ function hostLobby() {
         h('p', { class: 'muted', style: 'overflow-wrap:anywhere' }, 'Seite öffnen: ', h('b', null, joinUrl()), h('br'), '→ «Spiel beitreten» → Code und Vorname eingeben'),
         h('h2', { style: 'margin-top:18px' }, 'Dabei: ' + list.length),
         list.length ? h('div', { class: 'chips' }, list.map(p => h('span', { class: 'chip' }, p.name,
-          h('button', { title: 'Entfernen', onclick: () => { H.players.delete(p.cid); if (EMBED) askKick(p.cid); else { H.kicked.set(p.cid, { name: p.base || p.name }); send(p, { t: 'kicked' }); try { p.conn.close(); } catch (e) { } } hostLobby(); } }, '×'))))
+          h('button', { title: 'Entfernen', onclick: () => { H.players.delete(p.cid); if (EMBED) askKick(p.cid); else { H.kicked.set(p.cid, [...(H.kicked.get(p.cid) || []), p.base || p.name]); send(p, { t: 'kicked' }); try { p.conn.close(); } catch (e) { } } hostLobby(); } }, '×'))))
           : h('p', { class: 'muted' }, 'Noch niemand. Die Namen erscheinen hier, sobald jemand beitritt.'),
         h('p', { class: 'muted', style: 'font-size:14px;margin:12px 0 0' }, '✏️ Bis du startest, können die SuS die gewählten Fragen schon üben.')),
       h('div', { class: 'card' },
