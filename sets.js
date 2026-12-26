@@ -1656,7 +1656,7 @@ window.clash = function (x, y) {
 };
 // Diese Paare passen je auf dieselbe Frage. In Memory, Domino und Team-Rennen kommen sie darum nie in der gleichen Runde vor.
 const APART = [['Venen', 'Hohlvenen'], ['Stoffumwandlung', 'Stoffwechsel'], ['Lichtsinneszellen', 'Stäbchen'], ['Lichtsinneszellen', 'Zapfen'], ['Filter', 'Filterpapier'], ['Trägermaterial', 'Filterpapier'],
-  ['Extrakt', 'Stoffgemisch'], ['Extrakt', 'Filtrat']];
+  ['Extrakt', 'Stoffgemisch'], ['Extrakt', 'Filtrat'], ['Mittelwert', 'arithmetisches Mittel'], ['Spross', 'Stängel']];
 const apart = (x, y) => window.clash(x, y) || APART.some(p => p.includes(x) && p.includes(y) && x !== y);
 window.noClash = function (list, text) { const out = []; list.forEach(i => { if (!out.some(j => apart(text(i), text(j)))) out.push(i); }); return out; };
 // Memory und Domino: Begriffe für eine Runde (jede Antwort einmal, keine Konflikte nach clash).
