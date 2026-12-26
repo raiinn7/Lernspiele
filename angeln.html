@@ -178,7 +178,7 @@ const svgEl = str => { const t = document.createElement('template'); t.innerHTML
 // Unter 1 kg in Gramm, sonst bis 3 Stellen nach dem Komma: So ergeben die angezeigten Fische zusammen genau das angezeigte Total,
 // und zwei gleiche Anzeigen bedeuten auch wirklich Gleichstand.
 const fmtKg = kg => { const g = Math.round(kg * 1000); if (g <= 0) return '0 kg'; if (g < 1000) return g + ' g';
-  return (g / 1000).toFixed(3).replace(g < 100000 ? /0$/ : /0{1,2}$/, '').replace('.', ',') + ' kg'; };
+  return (g / 1000).toFixed(3).replace(/0$/, '').replace('.', ',') + ' kg'; };
 
 /* ---------- Fische (Glück!) ----------
    Stufen F (häufig) bis S (sehr selten). p = Wahrscheinlichkeit in %, min/max = Gewicht in kg (leichte Fische häufiger) */
