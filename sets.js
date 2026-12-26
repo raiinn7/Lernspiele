@@ -1646,7 +1646,7 @@ const ALSO = { 'Venen': ['Hohlvenen'], 'Lichtsinneszellen': ['Stäbchen', 'Zapfe
 window.alsoRight = (a, x) => (ALSO[a] || []).includes(x);
 // Nur für die Auswahlfragen (bei «Wo ist …?» sind die Punkte eindeutig); wichtig für ältere Speicherstände ohne eigene falsche Antworten (d).
 const ALSO_TERM = { 'Stäbchen': ['Lichtsinneszellen'], 'Zapfen': ['Lichtsinneszellen'], 'Gehirn': ['zentrales Nervensystem'], 'Ringmuskel': ['Augenmuskel'],
-  'Rückenmark': ['zentrales Nervensystem', 'somatisches Nervensystem', 'vegetatives Nervensystem'], 'Nervenfasern': ['Nervenzellen'], 'Sehnerv': ['Nervenfasern'], 'Extrakt': ['Filtrat', 'Stoffgemisch'], 'Stoffgemisch|k6-extr': ['Rückstand'], 'Abtrennung mit Filter': ['Filterpapier', 'Rückstand', 'Stoffgemisch', 'Trichter'],
+  'Rückenmark': ['zentrales Nervensystem', 'somatisches Nervensystem', 'vegetatives Nervensystem'], 'Nervenfasern': ['Nervenzellen'], 'Sehnerv': ['Nervenfasern'], 'Extrakt': ['Filtrat', 'Stoffgemisch'], 'Stoffgemisch|k6-extr': ['Rückstand', 'Filter', 'Filterpapier', 'Trichter', 'Abtrennung mit Filter'], 'peripheres Nervensystem|k3-nerven': ['Bewegungsnerven', 'Empfindungsnerven'], 'Abtrennung mit Filter': ['Filterpapier', 'Rückstand', 'Stoffgemisch', 'Trichter'],
   'somatisches Nervensystem': ['Gehirn', 'Rückenmark'], 'Stoffumwandlung': ['Stoffwechsel'] };
 window.clash = function (x, y) {
   if (/\d/.test(x + y)) return false; // Zahlen und Einheiten: «m/s²» ist keine Kurzform von «0.5 m/s²»
