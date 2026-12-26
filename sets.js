@@ -676,7 +676,7 @@ window.SETS = [
     { t: 'nerv', q: 'Das Gehirn und das Rückenmark zusammen.', a: 'zentrales Nervensystem', ga: 'das', g: 'ns' },
     { t: 'nerv', q: 'Alle Bewegungsnerven und Empfindungsnerven zusammen.', a: 'peripheres Nervensystem', ga: 'das', g: 'ns' },
     { t: 'nerv', q: 'Es steuert die Reflexe und die bewussten und unbewussten Reaktionen.', a: 'somatisches Nervensystem', ga: 'das', g: 'ns' },
-    { t: 'nerv', q: 'Es steuert vor allem die Organe und Drüsen, zum Beispiel die Verdauung, die Tränendrüsen, das Atmen und das Blinzeln.', a: 'vegetatives Nervensystem', ga: 'das', g: 'ns' },
+    { t: 'nerv', q: 'Es steuert vor allem die Organe und Drüsen, zum Beispiel den Darm bei der Verdauung oder die Tränendrüsen. Es kann aber auch Muskeln steuern, zum Beispiel die Muskeln für das Atmen.', a: 'vegetatives Nervensystem', ga: 'das', g: 'ns' },
     { t: 'nerv', q: 'Reiz: ein leichter Schlag mit der Handkante unterhalb der Kniescheibe. Reaktion: Der Unterschenkel geht nach oben, das Bein streckt sich.', a: 'Kniesehnenreflex', ga: 'der', frei: 1, g: 'reflex' },
     { t: 'nerv', q: 'Reiz: helles Licht im Auge. Reaktion: Die Pupille wird kleiner.', a: 'Pupillenreflex', ga: 'der', frei: 1, g: 'reflex' },
     { t: 'nerv', q: 'Reiz: eine Berührung der Wimpern oder ein Windstoss ins Auge. Reaktion: Man schliesst den Augendeckel.', a: 'Lidschlussreflex', ga: 'der', frei: 1, g: 'reflex' },
