@@ -95,7 +95,7 @@ function load(id) {
   const u = new URL(location.href); u.searchParams.set('set', E.set.id); history.replaceState(null, '', u);
   render();
 }
-function setStatus(t, cls) { E.status = t; E.stCls = cls; const s = document.querySelector('.st'); if (s) { s.textContent = t; s.className = 'st ' + cls; } }
+function setStatus(t, cls) { E.leaveOk = null; E.status = t; E.stCls = cls; const s = document.querySelector('.st'); if (s) { s.textContent = t; s.className = 'st ' + cls; } }
 function markDirty() { if (!E.dirty) { E.dirty = true; } setStatus('Nicht gespeicherte Änderungen', 'dirty'); document.querySelectorAll('.need-dirty').forEach(b => b.disabled = false); }
 window.hasUnsaved = () => E.dirty; // fragt die Spielleitung (lehrperson/index.html), bevor sie den Editor schliesst
 if (EMBED) document.body.classList.add('embed'); // Platz für die Code-Leiste unten links
@@ -119,7 +119,8 @@ function whereIs(id) {
 const FACH = { nt: ['🔬', 'Natur und Technik'], mathe: ['📐', 'Mathematik'] };
 function tryLoad(id) {
   if (id === E.set.id) return;
-  if (E.dirty && E.leaveOk !== id) { E.leaveOk = id; return setStatus('Nicht gespeichert! Speichere zuerst – oder klicke nochmals, um die Änderungen zu verwerfen.', 'err'); }
+  // Erst ein zweiter, bewusster Klick verwirft (Doppelklick zählt nicht). Jede neue Meldung (weiterbearbeitet, Speichern misslungen …) hebt die Bestätigung auf, siehe setStatus
+  if (E.dirty && (E.leaveOk !== id || Date.now() - E.leaveT < 800)) { setStatus('Nicht gespeichert! Speichere zuerst – oder klicke nochmals, um die Änderungen zu verwerfen.', 'err'); E.leaveOk = id; E.leaveT = Date.now(); return; }
   E.leaveOk = null; load(id); window.scrollTo({ top: 0 });
 }
 function picker() {
