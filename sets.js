@@ -226,7 +226,7 @@ window.SETS = [
     { t: 'erf', q: 'Wie wurde das Penicillin entdeckt?', a: 'Durch Zufall: Fleming liess Schälchen mit Bakterien über die Ferien stehen.', w: ['Mit einem genau geplanten Experiment nach dem Experimentierprozess.', 'Fleming hat es in einem alten Buch gelesen.', 'Fleming suchte gezielt nach einem Schimmelpilz im Wald.'] },
     { t: 'erf', q: 'Was hat der Schimmelpilz mit den Bakterien gemacht?', a: 'Er hat die Bakterien in seiner Umgebung abgetötet.', w: ['Er hat die Bakterien vermehrt.', 'Er hat die Bakterien grün gefärbt.', 'Er hat nichts mit den Bakterien gemacht.'] },
     { t: 'erf', q: 'Wofür braucht man Penicillin?', a: 'Als Medikament gegen Krankheiten, die Bakterien auslösen.', w: ['Als Kleber für Zettel.', 'Als Dünger für Pflanzen.', 'Als Putzmittel für das Labor.'] },
-    { t: 'erf', q: 'Was zeigt die Geschichte vom Post-it?', a: 'Auch ein «Fehler» kann zu einer nützlichen Erfindung führen.', w: ['Ein Kleber muss immer stark sein.', 'Erfindungen funktionieren nur beim ersten Versuch.', 'Post-its wurden im Mittelalter erfunden.'] },
+    { t: 'erf', q: 'Was zeigt die Geschichte vom Post-it?', a: 'Auch ein «Fehler» kann zu einer nützlichen Erfindung führen.', w: ['Ein Kleber muss immer stark sein.', 'Erfindungen gelingen immer gleich beim ersten Versuch.', 'Nur was man genau plant, wird zu einer nützlichen Erfindung.'] },
     { t: 'erf', q: 'Welche Erfindung hat das verändert? Früher: Viele Menschen starben an Krankheiten wie einer Lungenentzündung. Heute: Diese Krankheiten kann man mit einem Antibiotikum behandeln.', a: 'Penicillin', w: ['Mikroskop', 'Fieberthermometer', 'Pflaster'] },
     { t: 'erf', q: 'Welche Erfindung hat das verändert? Früher: Man erhitzte das Wasser in einem Kessel über dem Feuer. Heute: Aus dem Wasserhahn kommt jederzeit warmes Wasser.', a: 'Boiler', w: ['Wasserleitung', 'Elektrische Herdplatte', 'Waschmaschine'] },
     { t: 'erf', q: 'Welche Erfindung hat das verändert? Früher: Nachrichten schickte man per Brief. Das dauerte oft Tage oder Wochen. Heute: Man kann sofort mit Menschen auf der ganzen Welt sprechen.', a: 'Telefon', w: ['Radio', 'Buchdruck', 'Eisenbahn'] },
@@ -240,7 +240,7 @@ window.SETS = [
     { t: 'erf', q: 'Warum ist der Schimmelpilz auf Flemings Schälchen gewachsen?', a: 'Fleming liess die Schälchen mit Bakterien stehen und ging in die Ferien.', w: ['Fleming hat den Schimmelpilz absichtlich gesät.', 'Ein Kollege hat den Schimmelpilz gebracht.', 'Der Schimmelpilz kam aus dem Kühlschrank.'] },
     { t: 'erf', q: 'Was hat Fleming entdeckt?', a: 'Der Schimmelpilz bildet einen Stoff, der Bakterien tötet.', w: ['Der Schimmelpilz macht Bakterien grösser.', 'Bakterien fressen Schimmelpilze.', 'Der Schimmelpilz ist giftig für Menschen.'] },
     { t: 'erf', q: 'Laufen alle Entdeckungen genau nach dem Experimentierprozess ab?', a: 'Nein, manche Entdeckungen passieren durch Zufall.', w: ['Ja, immer.', 'Ja, sonst gilt es nicht als Entdeckung.', 'Nein, nur Erfindungen aus der Technik passieren durch Zufall.'] },
-    { t: 'erf', q: 'Wie entstand das Post-it?', a: 'Ein Forscher suchte einen starken Kleber, aber sein Kleber war zu schwach.', w: ['Ein Forscher wollte von Anfang an einen schwachen Kleber erfinden.', 'Man brauchte Zettel für die Schule und plante deshalb das Post-it.', 'Ein Forscher hat es Schritt für Schritt mit dem Experimentierprozess geplant.'] },
+    { t: 'erf', q: 'Wie entstand das Post-it?', a: 'Ein Forscher wollte einen starken Kleber herstellen, aber der Kleber wurde zu schwach.', w: ['Ein Forscher wollte von Anfang an einen schwachen Kleber erfinden.', 'Man brauchte Zettel für die Schule und plante deshalb das Post-it.', 'Ein Forscher hat es Schritt für Schritt mit dem Experimentierprozess geplant.'], x: 'Genau dieser schwache Kleber war später praktisch: Die Zettel kleben und lassen sich wieder ablösen.' },
     { t: 'erf', q: 'Was hat die Wasserleitung verändert?', a: 'Früher holte man das Wasser beim Brunnen, heute fliesst es direkt ins Haus.', w: ['Früher gab es gar kein Trinkwasser, heute schon.', 'Das Wasser kommt dadurch warm aus dem Hahn.', 'Man braucht heute weniger Wasser zum Kochen.'] },
     { t: 'erf', q: 'Welche Erfindung hat das verändert? Früher: Man kochte über einem offenen Feuer. Heute: Man kocht mit Strom und stellt die Hitze mit einem Knopf ein.', a: 'Elektrische Herdplatte', w: ['Boiler', 'Kühlschrank', 'Toaster'] },
     { t: 'erf', q: 'Welche Erfindung hat das verändert? Früher: Man holte das Wasser zu Fuss beim Brunnen oder am Bach. Heute: Das Wasser fliesst durch Rohre direkt ins Haus.', a: 'Wasserleitung', w: ['Boiler', 'Waschmaschine', 'Kühlschrank'] },
@@ -681,7 +681,7 @@ window.SETS = [
     { t: 'nerv', q: 'Reiz: helles Licht im Auge. Reaktion: Die schwarze Öffnung im Auge wird kleiner.', a: 'Pupillenreflex', ga: 'der', frei: 1, g: 'reflex' },
     { t: 'nerv', q: 'Reiz: eine Berührung der Wimpern oder ein Windstoss ins Auge. Reaktion: Man schliesst sofort die Augen.', a: 'Lidschlussreflex', ga: 'der', frei: 1, g: 'reflex' },
     { t: 'nerv', q: 'Reiz: Beim Verschlucken gelangt Essen oder Trinken in die Luftröhre. Reaktion: Die Luft wird kräftig aus der Lunge gestossen.', a: 'Hustenreflex', ga: 'der', frei: 1, g: 'reflex' },
-    { t: 'nerv', q: 'Reiz: Man fällt hin. Reaktion: Man fängt sich mit den Händen auf.', a: 'Stützreflex', ga: 'der', frei: 1, g: 'reflex' },
+    { t: 'nerv', q: 'Reiz: Man fällt hin. Reaktion: Die Hände fangen den Sturz auf.', a: 'Stützreflex', ga: 'der', frei: 1, g: 'reflex' },
     { t: 'auge', q: 'Sie bricht die Lichtstrahlen zum ersten Mal.', a: 'Hornhaut', ga: 'die' },
     { t: 'auge', q: 'Sie lässt je nach Grösse mehr oder weniger Licht ins Auge.', a: 'Pupille', ga: 'die' },
     { t: 'auge', q: 'Sie bricht die Lichtstrahlen ein zweites Mal und kann ihre Form verändern, damit nahe oder entfernte Gegenstände scharf gesehen werden.', a: 'Linse', ga: 'die', d: ['Hornhaut', 'Pupille', 'Netzhaut'] },
@@ -1695,10 +1695,11 @@ window.SETS_ORIG = JSON.parse(JSON.stringify(window.SETS)); // Originalfassung (
 window.SETS_EDITED = {};
 // Korrigierte Fragen: gelten auch dort, wo im Editor noch die alte Fassung gespeichert ist (Satz, Antwort, alt → neu)
 const FIXED_Q = [
+  ['natech7-k3', 'Stützreflex', 'Reiz: Man fällt hin. Reaktion: Man fängt sich mit den Händen auf.', 'Reiz: Man fällt hin. Reaktion: Die Hände fangen den Sturz auf.'],
   ['natech7-k3', 'Pupillenreflex', 'Reiz: helles Licht im Auge. Reaktion: Die Pupille wird kleiner.', 'Reiz: helles Licht im Auge. Reaktion: Die schwarze Öffnung im Auge wird kleiner.'],
   ['natech7-k3', 'Pupillenreflex', 'Reiz: helles Licht im Auge Reaktion: Die Pupille wird kleiner.', 'Reiz: helles Licht im Auge. Reaktion: Die schwarze Öffnung im Auge wird kleiner.'],
   ['natech7-k3', 'Hustenreflex', 'Reiz: Beim Verschlucken gelangt Essen oder Trinken in die Luftröhre. Reaktion: Man muss husten.', 'Reiz: Beim Verschlucken gelangt Essen oder Trinken in die Luftröhre. Reaktion: Die Luft wird kräftig aus der Lunge gestossen.'],
-  ['natech7-k3', 'Stützreflex', 'Reiz: Man fällt hin. Reaktion: Man stützt sich mit den Händen ab.', 'Reiz: Man fällt hin. Reaktion: Man fängt sich mit den Händen auf.'],
+  ['natech7-k3', 'Stützreflex', 'Reiz: Man fällt hin. Reaktion: Man stützt sich mit den Händen ab.', 'Reiz: Man fällt hin. Reaktion: Die Hände fangen den Sturz auf.'],
   ['nt-k1', 'Falsch', 'Stimmt das? «Alle Entdeckungen laufen genau nach dem Experimentierkreislauf ab.»', 'Stimmt das? «Alle Entdeckungen laufen genau nach dem Experimentierprozess ab.»'],
   ['nt-k1', 'Nein, manche Entdeckungen passieren durch Zufall.', 'Laufen alle Entdeckungen genau nach dem Experimentierkreislauf ab?', 'Laufen alle Entdeckungen genau nach dem Experimentierprozess ab?'],
   ['natech7-k3', 'Sehnerv', 'Er leitet die Nervenimpulse zum Gehirn.', 'Er leitet die Nervenimpulse vom Auge zum Gehirn.'],
@@ -1721,14 +1722,17 @@ const FIXED_Q = [
 ];
 // Korrigierte falsche Antworten (Satz, Frage, alt → neu); alles andere an der Karte bleibt
 const FIXED_W = [
+  ['nt-k1', 'Was zeigt die Geschichte vom Post-it?', 'Erfindungen funktionieren nur beim ersten Versuch.', 'Erfindungen gelingen immer gleich beim ersten Versuch.'],
+  ['nt-k1', 'Was zeigt die Geschichte vom Post-it?', 'Post-its wurden im Mittelalter erfunden.', 'Nur was man genau plant, wird zu einer nützlichen Erfindung.'],
   ['nt-k1', 'Wie wurde das Penicillin entdeckt?', 'Mit einem genau geplanten Experiment nach dem Experimentierkreislauf.', 'Mit einem genau geplanten Experiment nach dem Experimentierprozess.'],
   ['nt-k1', 'War die Entdeckung des Penicillins geplant?', 'Ja, Fleming hat genau nach dem Experimentierkreislauf geplant.', 'Ja, Fleming hat sie Schritt für Schritt mit dem Experimentierprozess geplant.'],
   ['nt-k1', 'War die Entdeckung des Penicillins geplant?', 'Ja, Fleming hat genau nach dem Experimentierprozess geplant.', 'Ja, Fleming hat sie Schritt für Schritt mit dem Experimentierprozess geplant.'],
   ['nt-k1', 'Wie entstand der Post-it?', 'Ein Forscher hat ihn genau nach dem Experimentierkreislauf geplant.', 'Ein Forscher hat ihn genau nach dem Experimentierprozess geplant.'], // danach ganze Karte, siehe FIXED_CARD
 ];
 // Karten, bei denen auch die Antworten neu sind: ganze Karte ersetzen, aber nur, wenn im Editor nichts daran geändert wurde
-// (Satz, alte Frage, alte Antwort, neue Frage)
+// (Satz, alte Frage, alte Antwort, neue Frage, alte falsche Antworten; ohne diese gilt FIXED_CARD_W)
 const FIXED_CARD = [
+  ['nt-k1', 'Wie entstand das Post-it?', 'Ein Forscher suchte einen starken Kleber, aber sein Kleber war zu schwach.', 'Wie entstand das Post-it?', ['Ein Forscher wollte von Anfang an einen schwachen Kleber erfinden.', 'Man brauchte Zettel für die Schule und plante deshalb das Post-it.', 'Ein Forscher hat es Schritt für Schritt mit dem Experimentierprozess geplant.']],
   ['nt-k1', 'Wie entstand der Post-it?', 'Ein Forscher wollte einen starken Kleber herstellen, aber sein Kleber war zu schwach. Genau das war später praktisch.', 'Wie entstand das Post-it?'],
   ['natech7-k2', 'Was ist die Aufgabe von Darm?', 'Verdauung und Aufnahme: Er zerlegt die Nahrung in Nährstoffe und gibt sie ins Blut ab.', 'Welche Aufgabe hat der Darm?'],
   ['natech7-k2', 'Was ist die Aufgabe von Magen?', 'Verdauung: Er zerkleinert und mischt die Nahrung und tötet gefährliche Bakterien.', 'Welche Aufgabe hat der Magen?'],
@@ -1745,11 +1749,11 @@ const FIXED_CARD_W = { // die alten falschen Antworten
   'natech7-k3': ['Weil das Gehirn besonders schnell denkt.', 'Weil die Muskeln selbst entscheiden.', 'Weil die Nervenimpulse durch das Blut fliessen.'],
 };
 function fixCards(id, cards) {
-  FIXED_CARD.forEach(([s, q, a, neu]) => {
+  FIXED_CARD.forEach(([s, q, a, neu, alt]) => {
     if (s !== id) return;
     const i = cards.findIndex(c => c && c.q === q && c.a === a), o = window.SETS_ORIG.find(x => x.id === s).cards.find(x => x.q === neu);
     if (i < 0 || !o) return;
-    const c = cards[i], w = FIXED_CARD_W[s].filter(x => x !== a);
+    const c = cards[i], w = alt || FIXED_CARD_W[s].filter(x => x !== a);
     if (c.x || !Array.isArray(c.w) || c.w.length !== w.length || !w.every(x => c.w.includes(x))) return;
     cards[i] = { ...JSON.parse(JSON.stringify(o)), t: c.t };
   });
