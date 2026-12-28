@@ -223,24 +223,24 @@ window.SETS = [
     { t: 'erf', q: 'Was macht man in der Technik?', a: 'Man nutzt das Wissen der Naturwissenschaften, um Geräte und Maschinen zu entwickeln.', w: ['Man untersucht nur Pflanzen und Tiere.', 'Man misst nur Temperaturen.', 'Man mischt nur Stoffe.'] },
     { t: 'erf', q: 'Zu welchem Fachbereich gehört die Frage «Was passiert mit einem Lichtstrahl, wenn er auf Wasser trifft?»', a: 'Physik', w: ['Biologie', 'Chemie', 'Technik'] },
     { t: 'erf', q: 'Wer hat das Penicillin entdeckt?', a: 'Alexander Fleming', w: ['Albert Einstein', 'Marie Curie', 'Isaac Newton'] },
-    { t: 'erf', q: 'Wie wurde das Penicillin entdeckt?', a: 'Durch Zufall: Fleming liess Schälchen mit Bakterien über die Ferien stehen.', w: ['Mit einem genau geplanten Experiment nach dem Experimentierkreislauf.', 'Fleming hat es in einem alten Buch gelesen.', 'Fleming suchte gezielt nach einem Schimmelpilz im Wald.'] },
+    { t: 'erf', q: 'Wie wurde das Penicillin entdeckt?', a: 'Durch Zufall: Fleming liess Schälchen mit Bakterien über die Ferien stehen.', w: ['Mit einem genau geplanten Experiment nach dem Experimentierprozess.', 'Fleming hat es in einem alten Buch gelesen.', 'Fleming suchte gezielt nach einem Schimmelpilz im Wald.'] },
     { t: 'erf', q: 'Was hat der Schimmelpilz mit den Bakterien gemacht?', a: 'Er hat die Bakterien in seiner Umgebung abgetötet.', w: ['Er hat die Bakterien vermehrt.', 'Er hat die Bakterien grün gefärbt.', 'Er hat nichts mit den Bakterien gemacht.'] },
     { t: 'erf', q: 'Wofür braucht man Penicillin?', a: 'Als Medikament gegen Krankheiten, die Bakterien auslösen.', w: ['Als Kleber für Zettel.', 'Als Dünger für Pflanzen.', 'Als Putzmittel für das Labor.'] },
     { t: 'erf', q: 'Was zeigt die Geschichte vom Post-it?', a: 'Auch ein «Fehler» kann zu einer nützlichen Erfindung führen.', w: ['Ein Kleber muss immer stark sein.', 'Erfindungen funktionieren nur beim ersten Versuch.', 'Post-its wurden im Mittelalter erfunden.'] },
     { t: 'erf', q: 'Welche Erfindung hat das verändert? Früher: Viele Menschen starben an Krankheiten wie einer Lungenentzündung. Heute: Diese Krankheiten kann man mit einem Antibiotikum behandeln.', a: 'Penicillin', w: ['Mikroskop', 'Fieberthermometer', 'Pflaster'] },
     { t: 'erf', q: 'Welche Erfindung hat das verändert? Früher: Man erhitzte das Wasser in einem Kessel über dem Feuer. Heute: Aus dem Wasserhahn kommt jederzeit warmes Wasser.', a: 'Boiler', w: ['Wasserleitung', 'Elektrische Herdplatte', 'Waschmaschine'] },
     { t: 'erf', q: 'Welche Erfindung hat das verändert? Früher: Nachrichten schickte man per Brief. Das dauerte oft Tage oder Wochen. Heute: Man kann sofort mit Menschen auf der ganzen Welt sprechen.', a: 'Telefon', w: ['Radio', 'Buchdruck', 'Eisenbahn'] },
-    { t: 'erf', q: 'Stimmt das? «Alle Entdeckungen laufen genau nach dem Experimentierkreislauf ab.»', a: 'Falsch', w: ['Richtig'], x: 'Manche Entdeckungen passieren durch Zufall, zum Beispiel das Penicillin.' },
+    { t: 'erf', q: 'Stimmt das? «Alle Entdeckungen laufen genau nach dem Experimentierprozess ab.»', a: 'Falsch', w: ['Richtig'], x: 'Manche Entdeckungen passieren durch Zufall, zum Beispiel das Penicillin.' },
     { t: 'erf', q: 'Stimmt das? «Erfindungen und Entdeckungen verändern das Leben der Menschen.»', a: 'Richtig', w: ['Falsch'], x: 'Zum Beispiel kommt das Wasser dank der Wasserleitung direkt ins Haus.' },
     { t: 'erf', q: 'Stimmt das? «Fleming hatte geplant, ein Medikament aus einem Schimmelpilz herzustellen.»', a: 'Falsch', w: ['Richtig'], x: 'Er liess die Schälchen nur zufällig über die Ferien stehen.' },
     { t: 'erf', q: '❄️ Kühlschrank – früher: Man musste Lebensmittel salzen, räuchern oder im kühlen Keller lagern. Was hat sich bis heute verändert?', a: 'Lebensmittel bleiben im Kalten lange frisch.', w: ['Man muss jeden Tag frisch einkaufen, weil nichts lange hält.', 'Man lagert alle Lebensmittel im Keller.', 'Man salzt alle Lebensmittel noch stärker.'] },
     { t: 'erf', q: '📱 Telefon – früher: Nachrichten schickte man per Brief. Das dauerte oft Tage oder Wochen. Was hat sich bis heute verändert?', a: 'Man kann sofort mit Menschen auf der ganzen Welt sprechen.', w: ['Briefe kommen heute schon am gleichen Tag an.', 'Man schickt Nachrichten mit Brieftauben.', 'Man muss für jedes Gespräch zur Post gehen.'] },
     { t: 'erf', q: '💊 Penicillin – früher: Viele Menschen starben an Krankheiten wie einer Lungenentzündung. Was hat sich bis heute verändert?', a: 'Diese Krankheiten kann man mit einem Antibiotikum behandeln.', w: ['Gegen diese Krankheiten hilft nur Bettruhe.', 'Diese Krankheiten gibt es heute gar nicht mehr.', 'Man kann sich gegen alle Krankheiten impfen.'] },
-    { t: 'erf', q: 'War die Entdeckung des Penicillins geplant?', a: 'Nein, sie passierte durch Zufall.', w: ['Ja, Fleming hat genau nach dem Experimentierkreislauf geplant.', 'Ja, Fleming wollte einen Schimmelpilz züchten.', 'Das weiss man nicht.'] },
+    { t: 'erf', q: 'War die Entdeckung des Penicillins geplant?', a: 'Nein, sie passierte durch Zufall.', w: ['Ja, Fleming hat genau nach dem Experimentierprozess geplant.', 'Ja, Fleming wollte einen Schimmelpilz züchten.', 'Das weiss man nicht.'] },
     { t: 'erf', q: 'Warum ist der Schimmelpilz auf Flemings Schälchen gewachsen?', a: 'Fleming liess die Schälchen mit Bakterien stehen und ging in die Ferien.', w: ['Fleming hat den Schimmelpilz absichtlich gesät.', 'Ein Kollege hat den Schimmelpilz gebracht.', 'Der Schimmelpilz kam aus dem Kühlschrank.'] },
     { t: 'erf', q: 'Was hat Fleming entdeckt?', a: 'Der Schimmelpilz bildet einen Stoff, der Bakterien tötet.', w: ['Der Schimmelpilz macht Bakterien grösser.', 'Bakterien fressen Schimmelpilze.', 'Der Schimmelpilz ist giftig für Menschen.'] },
-    { t: 'erf', q: 'Laufen alle Entdeckungen genau nach dem Experimentierkreislauf ab?', a: 'Nein, manche Entdeckungen passieren durch Zufall.', w: ['Ja, immer.', 'Ja, sonst gilt es nicht als Entdeckung.', 'Nein, nur Erfindungen aus der Technik passieren durch Zufall.'] },
-    { t: 'erf', q: 'Wie entstand der Post-it?', a: 'Ein Forscher wollte einen starken Kleber herstellen, aber sein Kleber war zu schwach. Genau das war später praktisch.', w: ['Ein Forscher wollte von Anfang an einen schwachen Kleber erfinden.', 'Man brauchte Zettel für die Schule und plante deshalb den Post-it.', 'Ein Forscher hat ihn genau nach dem Experimentierkreislauf geplant.'] },
+    { t: 'erf', q: 'Laufen alle Entdeckungen genau nach dem Experimentierprozess ab?', a: 'Nein, manche Entdeckungen passieren durch Zufall.', w: ['Ja, immer.', 'Ja, sonst gilt es nicht als Entdeckung.', 'Nein, nur Erfindungen aus der Technik passieren durch Zufall.'] },
+    { t: 'erf', q: 'Wie entstand der Post-it?', a: 'Ein Forscher wollte einen starken Kleber herstellen, aber sein Kleber war zu schwach. Genau das war später praktisch.', w: ['Ein Forscher wollte von Anfang an einen schwachen Kleber erfinden.', 'Man brauchte Zettel für die Schule und plante deshalb den Post-it.', 'Ein Forscher hat ihn genau nach dem Experimentierprozess geplant.'] },
     { t: 'erf', q: 'Was hat die Wasserleitung verändert?', a: 'Früher holte man das Wasser beim Brunnen, heute fliesst es direkt ins Haus.', w: ['Früher gab es gar kein Trinkwasser, heute schon.', 'Das Wasser kommt dadurch warm aus dem Hahn.', 'Man braucht heute weniger Wasser zum Kochen.'] },
     { t: 'erf', q: 'Welche Erfindung hat das verändert? Früher: Man kochte über einem offenen Feuer. Heute: Man kocht mit Strom und stellt die Hitze mit einem Knopf ein.', a: 'Elektrische Herdplatte', w: ['Boiler', 'Kühlschrank', 'Toaster'] },
     { t: 'erf', q: 'Welche Erfindung hat das verändert? Früher: Man holte das Wasser zu Fuss beim Brunnen oder am Bach. Heute: Das Wasser fliesst durch Rohre direkt ins Haus.', a: 'Wasserleitung', w: ['Boiler', 'Waschmaschine', 'Kühlschrank'] },
@@ -1695,6 +1695,8 @@ window.SETS_ORIG = JSON.parse(JSON.stringify(window.SETS)); // Originalfassung (
 window.SETS_EDITED = {};
 // Korrigierte Fragen: gelten auch dort, wo im Editor noch die alte Fassung gespeichert ist (Satz, Antwort, alt → neu)
 const FIXED_Q = [
+  ['nt-k1', 'Falsch', 'Stimmt das? «Alle Entdeckungen laufen genau nach dem Experimentierkreislauf ab.»', 'Stimmt das? «Alle Entdeckungen laufen genau nach dem Experimentierprozess ab.»'],
+  ['nt-k1', 'Nein, manche Entdeckungen passieren durch Zufall.', 'Laufen alle Entdeckungen genau nach dem Experimentierkreislauf ab?', 'Laufen alle Entdeckungen genau nach dem Experimentierprozess ab?'],
   ['natech7-k3', 'Sehnerv', 'Er leitet die Nervenimpulse zum Gehirn.', 'Er leitet die Nervenimpulse vom Auge zum Gehirn.'],
   ['natech7-k3', 'Hörnerv', 'Er leitet die Nervenimpulse ins Gehirn.', 'Er leitet die Nervenimpulse vom Ohr zum Gehirn.'],
   ['natech7-k3', 'somatisches Nervensystem', 'Es steuert die Reflexe und die bewussten und unbewussten Reaktionen.', 'Das zentrale und das periphere Nervensystem kann man in zwei Teile unterteilen. Der eine Teil steuert die Reflexe und die bewussten und unbewussten Reaktionen.'],
@@ -1711,6 +1713,12 @@ const FIXED_Q = [
   ['natech7-k2', 'Stoffumwandlung', 'Welcher Vorgang des Stoffwechsels passt zur Frage? «Was macht der Körper in den Zellen damit?»', 'Welcher Vorgang des Stoffwechsels passt zur Frage? «Was macht der Körper in den Zellen mit den aufgenommenen Stoffen?»'],
   ['natech7-k6', 'Adsorbieren', 'Welches Trennverfahren ist gemeint? Es Stoffe lagern sich an einem Haftstoff wie Aktivkohle an.', 'Welches Trennverfahren ist gemeint? Stoffe lagern sich an einem Haftstoff wie Aktivkohle an.'],
   ['natech7-k6', 'Chromatografieren', 'Welches Trennverfahren ist gemeint? Es Stoffe wandern verschieden gut auf einem Trägermaterial und bleiben an verschiedenen Stellen hängen.', 'Welches Trennverfahren ist gemeint? Stoffe wandern verschieden gut auf einem Trägermaterial und bleiben an verschiedenen Stellen hängen.'],
+];
+// Korrigierte falsche Antworten (Satz, Frage, alt → neu); alles andere an der Karte bleibt
+const FIXED_W = [
+  ['nt-k1', 'Wie wurde das Penicillin entdeckt?', 'Mit einem genau geplanten Experiment nach dem Experimentierkreislauf.', 'Mit einem genau geplanten Experiment nach dem Experimentierprozess.'],
+  ['nt-k1', 'War die Entdeckung des Penicillins geplant?', 'Ja, Fleming hat genau nach dem Experimentierkreislauf geplant.', 'Ja, Fleming hat genau nach dem Experimentierprozess geplant.'],
+  ['nt-k1', 'Wie entstand der Post-it?', 'Ein Forscher hat ihn genau nach dem Experimentierkreislauf geplant.', 'Ein Forscher hat ihn genau nach dem Experimentierprozess geplant.'],
 ];
 // Karten, bei denen auch die Antworten neu sind: ganze Karte ersetzen, aber nur, wenn im Editor nichts daran geändert wurde
 // (Satz, alte Frage, alte Antwort, neue Frage)
@@ -1743,6 +1751,7 @@ window.applySetEdits = function (sets) {
     const S = window.SETS.find(x => x.id === id);
     if (!S || !e || !Array.isArray(e.cards)) return;
     FIXED_Q.forEach(([s, a, alt, neu]) => { if (s === id) e.cards.forEach(c => { if (c && c.a === a && c.q === alt) { c.q = neu; const o = window.SETS_ORIG.find(x => x.id === s).cards.find(x => x.q === neu && x.a === a); if (o && o.x && !c.x) c.x = o.x; } }); });
+    FIXED_W.forEach(([s, q, alt, neu]) => { if (s === id) e.cards.forEach(c => { if (c && c.q === q && Array.isArray(c.w)) c.w = c.w.map(x => x === alt ? neu : x); }); });
     fixCards(id, e.cards);
     S.cards = e.cards; window.SETS_EDITED[id] = e.savedAt || true;
   });
