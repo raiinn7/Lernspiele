@@ -3,8 +3,8 @@
 <meta name="robots" content="noindex">
 <title>Fragen bearbeiten – Lernarena</title>
 <style>:root{--bg:#fbf3ee;--card:#fff;--ink:#2a211d;--muted:#6e625c;--line:#e8dcd3;--acc:#c2410c;--acc2:#fdebdf;--ok:#2b8a3e;--bad:#c92a2a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
-main{max-width:1100px;margin:0 auto;padding:20px 16px 120px}
+*{box-sizing:border-box}html{scroll-padding-bottom:calc(var(--barh,86px) + 12px)}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px calc(var(--barh,86px) + 34px)}
 a{color:var(--acc)}h1{font-size:26px;margin:6px 0 4px}.sub{color:var(--muted);margin:0 0 16px}
 .sel,.inp{font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:#fff}
 .sel:focus,.inp:focus,textarea:focus{outline:none;border-color:var(--acc)}
@@ -29,10 +29,9 @@ a{color:var(--acc)}h1{font-size:26px;margin:6px 0 4px}.sub{color:var(--muted);ma
 .pic{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:4px}.pic img{height:44px;border:1px solid var(--line);border-radius:4px;background:#fff}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
 .bar .in{max-width:1100px;margin:0 auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-/* Editor im Rahmen der Spielleitung: links unten steht die Code-Leiste, Knöpfe daneben bzw. darüber */
 .st{margin-left:auto;font-size:14px;color:var(--muted)}.st.ok{color:var(--ok)}.st.err{color:var(--bad)}.st.dirty{color:#b35c00;font-weight:600}
-.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1d2b2a;color:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-size:15px;z-index:9}
-.toast button{background:none;border:0;color:#9ee0e6;font:inherit;font-weight:700;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(var(--barh,74px) + 12px);transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:#1d2b2a;color:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-size:15px;z-index:9}
+.toast{overflow-wrap:anywhere}.toast button{flex:none;background:none;border:0;color:#9ee0e6;font:inherit;font-weight:700;cursor:pointer}
 .lnk{border:0;background:none;color:var(--acc);font:600 13px "Segoe UI",system-ui,sans-serif;padding:6px 0 0;cursor:pointer}.lnk:hover{text-decoration:underline}
 .it>.c-w{grid-column:2 / 4}.c-w textarea{min-height:60px}
 .pick{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0 18px}
@@ -82,19 +81,25 @@ function h(tag, props, ...kids) {
   return e;
 }
 const app = document.getElementById('app');
-const E = { set: null, work: [], filter: 'all', kind: 'all', P: null, search: '', dirty: false, status: '', stCls: '', server: null, confirmReset: false, uid: 0 };
+const E = { set: null, work: [], filter: 'all', kind: 'all', P: null, search: '', dirty: false, rev: 0, saving: false, status: '', stCls: '', server: null, confirmReset: false, uid: 0, tags: new Set(), lost: new Set(), other: null };
 const copy = x => JSON.parse(JSON.stringify(x));
 const fmtTime = iso => { try { return new Date(iso).toLocaleString('de-CH', { dateStyle: 'short', timeStyle: 'short' }); } catch (e) { return ''; } };
 
 function load(id) {
+  noToast();
   E.set = window.SETS.find(s => s.id === id) || window.SETS[0];
   E.work = copy(E.set.cards).map(c => ({ ...c, _k: ++E.uid }));
-  E.dirty = false; E.filter = 'all'; E.kind = 'all'; E.search = ''; E.P = whereIs(E.set.id) || E.P; E.confirmReset = false; setStatus('', '');
+  E.other = null; E.dirty = false; E.filter = 'all'; E.kind = 'all'; E.search = ''; E.P = whereIs(E.set.id) || E.P; E.confirmReset = false; setStatus('', '');
   const u = new URL(location.href); u.searchParams.set('set', E.set.id); history.replaceState(null, '', u);
   render();
 }
-function setStatus(t, cls) { E.status = t; E.stCls = cls; const s = document.querySelector('.st'); if (s) { s.textContent = t; s.className = 'st ' + cls; } }
-function markDirty() { if (!E.dirty) { E.dirty = true; } setStatus('Nicht gespeicherte Änderungen', 'dirty'); document.querySelectorAll('.need-dirty').forEach(b => b.disabled = false); }
+function setStatus(t, cls) { E.leaveOk = null; E.status = t; E.stCls = cls; const s = document.querySelector('.st'); if (s) { s.textContent = t; s.className = 'st ' + cls; } fitBar(); }
+// Höhe der Leiste unten (ein- oder mehrzeilig): Die Meldung «Rückgängig» und das Listenende richten sich danach
+function fitBar() { const b = document.querySelector('.bar'); if (b) document.documentElement.style.setProperty('--barh', b.offsetHeight + 'px'); }
+window.addEventListener('resize', fitBar);
+function markDirty() { E.dirty = true; E.rev++; if (E.other) { /* Meldung stehen lassen, bis entschieden ist */ } else if (canSave()) setStatus('Nicht gespeicherte Änderungen', 'dirty'); else setStatus('Speichern ist gesperrt – siehe Hinweis ganz oben.', 'err'); lockBar(); }
+const canSave = () => !!(E.server && E.server.redis); // nur wenn die gespeicherten Fragen geladen sind, sonst würden sie überschrieben
+function lockBar() { document.querySelectorAll('.bar button').forEach(b => b.disabled = E.saving || (b.classList.contains('need-dirty') ? !E.dirty : !canSave())); }
 window.LS_DIRTY = () => E.dirty; // die Spielleitung fragt nach, bevor sie den Editor schliesst
 window.addEventListener('beforeunload', e => { if (E.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -115,8 +120,9 @@ function whereIs(id) {
 }
 const FACH = { nt: ['🔬', 'Natur und Technik'], mathe: ['📐', 'Mathematik'] };
 function tryLoad(id) {
-  if (id === E.set.id) return;
-  if (E.dirty && E.leaveOk !== id) { E.leaveOk = id; return setStatus('Nicht gespeichert! Speichere zuerst – oder klicke nochmals, um die Änderungen zu verwerfen.', 'err'); }
+  if (id === E.set.id || E.saving) return;
+  // Erst ein zweiter, bewusster Klick verwirft (Doppelklick zählt nicht). Jede neue Meldung (weiterbearbeitet, Speichern misslungen …) hebt die Bestätigung auf, siehe setStatus
+  if (E.dirty && (E.leaveOk !== id || Date.now() - E.leaveT < 800)) { setStatus((canSave() ? 'Nicht gespeichert! Speichere zuerst – oder klicke' : 'Speichern ist gesperrt. Klicke') + ' nochmals, um die Änderungen zu verwerfen.', 'err'); E.leaveOk = id; E.leaveT = Date.now(); return; }
   E.leaveOk = null; load(id); window.scrollTo({ top: 0 });
 }
 function picker() {
@@ -186,8 +192,9 @@ function row(c) {
     wBox || dBox);
 }
 let toastT = null;
+function noToast() { document.querySelectorAll('.toast').forEach(t => t.remove()); clearTimeout(toastT); }
 function toast(text, undo) {
-  document.querySelectorAll('.toast').forEach(t => t.remove()); clearTimeout(toastT);
+  noToast();
   const t = h('div', { class: 'toast' }, text, undo ? h('button', { onclick: () => { t.remove(); undo(); } }, 'Rückgängig') : null);
   document.body.append(t); toastT = setTimeout(() => t.remove(), 6000);
 }
@@ -226,35 +233,84 @@ function renderList() {
   list.replaceChildren(...(v.length ? v.map(row) : [h('p', { class: 'sub' }, 'Keine Karten gefunden.')]));
 }
 
-async function save() {
+// Stand auf dem Server, von dem diese Seite ausgeht ('' = Original). Der Server speichert nur, wenn er noch gleich ist.
+const baseOf = id => { const v = window.SETS_EDITED[id]; return typeof v === 'string' ? v : v ? '?' : ''; };
+// Jemand hat inzwischen gespeichert (anderer Tab oder anderes Gerät): nichts überschreiben, sondern fragen
+function conflict(savedAt, what) {
+  E.other = { savedAt }; E.confirmReset = false; document.querySelector('.bar').replaceWith(bottomBar(window.SETS_EDITED[E.set.id]));
+  setStatus(savedAt ? (what || 'Nicht gespeichert') + ': In einem anderen Tab oder Gerät wurde inzwischen gespeichert' + (fmtTime(savedAt) ? ' (' + fmtTime(savedAt) + ')' : '') + '.' : 'Nicht gespeichert: In einem anderen Tab oder Gerät wurde inzwischen das Original wiederhergestellt.', 'err');
+}
+async function loadOther() {
+  if (E.saving) return;
+  setSaving(true); setStatus('Lade die andere Fassung …', '');
+  const wrap = document.querySelector('.wrap'); wrap.inert = true;
+  const j = await fetch('/api/sets', { cache: 'no-store', signal: AbortSignal.timeout(15000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+  wrap.inert = false; E.saving = false;
+  if (!j || !j.sets || !j.redis) { lockBar(); return setStatus('Keine Antwort vom Server. Versuche es nochmals.', 'err'); }
+  E.lost.clear(); window.syncSetEdits(j.sets); load(E.set.id); setStatus('Die andere Fassung ist geladen.', 'ok');
+}
+// Beide Wege verwerfen eine Fassung: erst ein zweiter, bewusster Klick gilt (Doppelklick zählt nicht)
+function choose(what) {
+  const o = E.other; if (E.saving || !o) return;
+  if (o.sure !== what) { o.sure = what; o.t = Date.now(); const s = E.status, c = E.stCls; document.querySelector('.bar').replaceWith(bottomBar()); return setStatus(s, c); }
+  if (Date.now() - o.t < 800) return;
+  if (what === 'load') loadOther(); else save(o.savedAt);
+}
+
+// Solange gespeichert wird, sind Speichern, Verwerfen, Wiederherstellen und Kapitelwechsel gesperrt; weiterschreiben geht.
+function setSaving(on) { E.saving = on; lockBar(); }
+async function save(over) { // over: savedAt der fremden Fassung, die bewusst überschrieben wird
+  if (E.saving || !canSave()) return;
+  const wrong = c => [c.w || [], c.d || []]; // Grenzen wie in api/sets.js, sonst kürzt der Server still
   const empty = c => !c.q.trim() || !c.a.trim(), noW = c => Array.isArray(c.w) && !c.w.length, twice = c => [...(c.w || []), ...(c.d || [])].some(x => same(x, c.a));
-  const kind = [[empty, 'keine Frage oder keine Antwort (rot markiert).'], [noW, 'keine falschen Antworten (rot markiert).'], [twice, 'die richtige Antwort auch bei den falschen Antworten.']].find(([f]) => E.work.some(f));
+  const kind = [[empty, 'keine Frage oder keine Antwort (rot markiert).'], [noW, 'keine falschen Antworten (rot markiert).'], [twice, 'die richtige Antwort auch bei den falschen Antworten.'],
+    [c => wrong(c).some(l => l.length > 9), 'mehr als 9 falsche Antworten.'], [c => wrong(c).flat().some(x => x.length > 200), 'eine falsche Antwort mit mehr als 200 Zeichen.']].find(([f]) => E.work.some(f));
   const bad = kind ? E.work.filter(kind[0]) : [];
   if (bad.length) {
-    E.filter = E.kind = 'all'; E.search = ''; updateChips(); renderList();
+    E.filter = E.kind = 'all'; E.search = document.getElementById('search').value = ''; updateChips(); renderList();
     document.querySelectorAll('.it').forEach(el => el.classList.add('bad'));
     const first = document.querySelector('[data-k="' + bad[0]._k + '"]'); if (first) first.scrollIntoView({ block: 'center' });
     return setStatus(bad.length + (bad.length === 1 ? ' Karte hat' : ' Karten haben') + ' ' + kind[1], 'err');
   }
-  setStatus('Speichere …', '');
-  const cards = E.work.map(({ _k, _new, ...c }) => c);
+  const base = typeof over === 'string' ? over : baseOf(E.set.id), tag = Math.random().toString(36).slice(2) + Date.now().toString(36); E.tags.add(tag);
+  setStatus('Speichere …', ''); setSaving(true);
+  const rev = E.rev, sent = E.work.slice(), cards = copy(sent.map(({ _k, _new, ...c }) => c));
   try {
-    const r = await fetch('/api/sets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: E.set.id, cards }) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) return setStatus(r.status === 401 ? 'Nicht angemeldet. Lade die Seite neu und melde dich an.' : j.error === 'no-redis' ? 'Speichern geht erst, wenn die Redis-Datenbank in Vercel eingerichtet ist.' : 'Fehler beim Speichern (' + (j.error || r.status) + ').', 'err');
-    E.set.cards = copy(cards); window.SETS_EDITED[E.set.id] = j.savedAt; window.normalizeSets();
-    E.work.forEach(c => delete c._new); E.dirty = false; E.confirmReset = false;
-    render(); setStatus('Gespeichert ✓ ' + fmtTime(j.savedAt) + ' – gilt ab sofort für alle neu gestarteten Spiele.', 'ok');
-  } catch (e) { setStatus('Keine Verbindung zum Server. Ist die Seite auf Vercel?', 'err'); }
+    const post = base => fetch('/api/sets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: E.set.id, cards, base, tag }), signal: AbortSignal.timeout(20000) });
+    let r = await post(base), j = await r.json().catch(() => ({}));
+    if (r.status === 409 && j.error === 'conflict' && (E.tags.has(j.tag) || (!j.savedAt && E.lost.has(E.set.id)))) { r = await post(j.savedAt); j = await r.json().catch(() => ({})); } // eigenes Speichern oder Wiederherstellen, dessen Antwort verloren ging
+    if (r.status === 409 && j.error === 'conflict') return conflict(j.savedAt);
+    if (!r.ok) return setStatus(r.status === 401 ? 'Nicht angemeldet. Melde dich in einem neuen Tab an und speichere hier nochmals.' : j.error === 'no-redis' ? 'Speichern geht erst, wenn die Redis-Datenbank in Vercel eingerichtet ist.' : 'Fehler beim Speichern (' + (j.error || r.status) + ').', 'err');
+    if (!j.savedAt) return setStatus('Nicht gespeichert: Der Server hat falsch geantwortet. Versuche es nochmals.', 'err'); // z. B. Anmeldeseite im WLAN
+    E.other = null; E.lost.delete(E.set.id); E.set.cards = copy(cards); window.SETS_EDITED[E.set.id] = j.savedAt; window.normalizeSets();
+    sent.forEach(c => delete c._new); E.dirty = E.rev !== rev; E.confirmReset = false; // seit dem Klick weitergeschrieben: bleibt ungespeichert
+    refresh();
+    if (E.dirty) setStatus('Gespeichert ✓ – deine neusten Änderungen noch nicht. Speichere nochmals.', 'dirty');
+    else setStatus('Gespeichert ✓ ' + fmtTime(j.savedAt) + ' – gilt ab sofort für alle neu gestarteten Spiele.', 'ok');
+  } catch (e) { setStatus('Keine Antwort vom Server. Speichere nochmals.', 'err'); } finally { setSaving(false); }
 }
 async function resetOrig() {
-  if (!E.confirmReset) { E.confirmReset = true; return render(); }
+  if (E.saving) return;
+  if (!E.confirmReset) { E.confirmReset = true; E.resetT = Date.now(); return render(); }
+  if (Date.now() - E.resetT < 800) return; // Doppelklick ist keine Bestätigung
+  const wrap = document.querySelector('.wrap'); wrap.inert = true; noToast(); // nichts mehr schreiben, es würde verworfen
+  setSaving(true); setStatus('Original wird wiederhergestellt …', '');
   try {
-    const r = await fetch('/api/sets?id=' + encodeURIComponent(E.set.id), { method: 'DELETE' });
-    if (!r.ok) { const j = await r.json().catch(() => ({})); E.confirmReset = false; render(); return setStatus(r.status === 401 ? 'Nicht angemeldet.' : j.error === 'no-redis' ? 'Redis-Datenbank fehlt.' : 'Fehler (' + r.status + ').', 'err'); }
+    const del = base => fetch('/api/sets?id=' + encodeURIComponent(E.set.id) + '&base=' + encodeURIComponent(base), { method: 'DELETE', signal: AbortSignal.timeout(20000) });
+    let r = await del(baseOf(E.set.id)), done = false;
+    for (let k = 0; k < 2 && r.status === 409; k++) {
+      const j = await r.json().catch(() => ({})); E.lost.delete(E.set.id); if (j.error !== 'conflict') { E.confirmReset = false; render(); return setStatus('Fehler (' + (j.error || r.status) + ').', 'err'); }
+      if (!j.savedAt) { done = true; break; } // auf dem Server gilt schon das Original
+      if (k || !E.tags.has(j.tag)) return conflict(j.savedAt, 'Nicht wiederhergestellt');
+      r = await del(j.savedAt); // eigene Speicherung, deren Antwort verloren ging
+    }
+    if (!done && !r.ok) { const j = await r.json().catch(() => ({})); E.confirmReset = false; render(); return setStatus(r.status === 401 ? 'Nicht angemeldet.' : j.error === 'no-redis' ? 'Redis-Datenbank fehlt.' : 'Fehler (' + r.status + ').', 'err'); }
+    if (!done && !(await r.json().catch(() => ({}))).ok) throw 0;
+    E.lost.delete(E.set.id);
     const o = window.SETS_ORIG.find(s => s.id === E.set.id); E.set.cards = copy(o.cards); delete window.SETS_EDITED[E.set.id];
     load(E.set.id); setStatus('Original wiederhergestellt ✓', 'ok');
-  } catch (e) { setStatus('Keine Verbindung zum Server.', 'err'); }
+  } catch (e) { E.lost.add(E.set.id); // vielleicht hat der Server trotzdem gelöscht
+    setStatus('Keine Antwort vom Server. Versuche es nochmals.', 'err'); } finally { wrap.inert = false; setSaving(false); }
 }
 
 function curHead(orig, edited) {
@@ -263,6 +319,23 @@ function curHead(orig, edited) {
     h('div', { class: 'crumb' }, w ? (+w.kl - 6) + '. Oberstufe › ' + FACH[w.f][1] + ' › ' + w.it.k : E.set.fach),
     h('h2', null, w ? w.it.n : E.set.title),
     h('div', { class: 'meta' }, edited ? '✏️ Bearbeitet' + (typeof edited === 'string' ? ' (gespeichert ' + fmtTime(edited) + ')' : '') + ' · jetzt ' + E.set.cards.length + ' Karten, im Original ' + orig.cards.length + '.' : 'Original · ' + orig.cards.length + ' Karten.'));
+}
+function bottomBar(edited) {
+  if (E.other) return h('div', { class: 'bar' }, h('div', { class: 'in' },
+    h('button', { class: 'btn', disabled: E.saving, onclick: () => E.dirty ? choose('load') : loadOther() }, E.other.sure === 'load' ? 'Wirklich? Deine Änderungen gehen verloren' : 'Andere Fassung laden'),
+    h('button', { class: 'btn warn', disabled: E.saving, onclick: () => choose('mine') }, E.other.sure === 'mine' ? 'Wirklich? Die andere Fassung geht verloren' : 'Meine Fassung speichern'),
+    h('span', { class: 'st ' + E.stCls }, E.status)));
+  return h('div', { class: 'bar' }, h('div', { class: 'in' },
+    h('button', { class: 'btn', disabled: E.saving || !canSave(), onclick: () => save() }, '💾 Speichern'),
+    h('button', { class: 'btn ghost need-dirty', disabled: E.saving || !E.dirty, onclick: () => load(E.set.id) }, '↩︎ Änderungen verwerfen'),
+    edited ? h('button', { class: 'btn warn', disabled: E.saving || !canSave(), onclick: resetOrig }, E.confirmReset ? 'Wirklich? Alle Änderungen an diesem Fragensatz löschen' : 'Original wiederherstellen') : null,
+    h('span', { class: 'st ' + E.stCls }, E.status)));
+}
+// Nach dem Speichern alles ausser der Kartenliste neu zeichnen: So bleibt die Schreibmarke im Feld
+function refresh() {
+  const edited = window.SETS_EDITED[E.set.id], put = (q, el) => document.querySelector(q).replaceWith(el);
+  put('.pick', picker()); put('.cur', curHead(window.SETS_ORIG.find(s => s.id === E.set.id), edited)); put('.bar', bottomBar(edited));
+  document.querySelectorAll('.it').forEach(el => el.classList.remove('bad', 'new')); updateChips();
 }
 function render() {
   const search = h('input', { id: 'search', class: 'inp', type: 'search', placeholder: '🔍 Suchen …', value: E.search, style: 'min-width:220px' });
@@ -273,7 +346,7 @@ function render() {
     h('a', { href: '/lehrperson/' }, '← Lehrpersonen-Seite'),
     h('h1', null, '✏️ Fragen bearbeiten'),
     srv && !srv.redis ? h('div', { class: 'info err' }, 'Speichern ist noch nicht möglich: Die Redis-Datenbank ist in Vercel nicht eingerichtet.') : null,
-    srv === false ? h('div', { class: 'info warn' }, 'Der Server ist nicht erreichbar (Seite läuft nicht auf Vercel?). Du kannst schauen, aber nicht speichern.') : null,
+    srv === false ? h('div', { class: 'info warn' }, 'Deine gespeicherten Fragen konnten nicht geladen werden. Speichern ist gesperrt, damit nichts überschrieben wird. ', h('button', { class: 'lnk', onclick: () => location.reload() }, 'Nochmals laden')) : null,
     picker(),
     curHead(orig, edited),
     h('div', { class: 'wrap' },
@@ -282,16 +355,13 @@ function render() {
         h('div', { class: 'info warn', id: 'few', style: 'display:none;margin-top:0' }),
         h('div', { class: 'row', style: 'margin-bottom:12px' }, h('button', { class: 'btn', onclick: addCard }, '+ Neue Karte'), search),
         h('div', { class: 'list', id: 'list' }))),
-    h('div', { class: 'bar' }, h('div', { class: 'in' },
-      h('button', { class: 'btn', onclick: save }, '💾 Speichern'),
-      h('button', { class: 'btn ghost need-dirty', disabled: !E.dirty, onclick: () => load(E.set.id) }, '↩︎ Änderungen verwerfen'),
-      edited ? h('button', { class: 'btn warn', onclick: resetOrig }, E.confirmReset ? 'Wirklich? Alle Änderungen an diesem Fragensatz löschen' : 'Original wiederherstellen') : null,
-      h('span', { class: 'st ' + E.stCls }, E.status)))].filter(Boolean));
-  updateChips(); renderList();
+    bottomBar(edited)].filter(Boolean));
+  updateChips(); renderList(); fitBar();
 }
 
-Promise.all([window.SETS_READY, fetch('/api/sets', { cache: 'no-store' }).then(r => r.ok ? r.json() : false).catch(() => false)]).then(([, j]) => {
-  E.server = j ? { redis: !!j.redis, teacher: !!j.teacher } : false;
+Promise.all([window.SETS_READY, fetch('/api/sets', { cache: 'no-store', signal: AbortSignal.timeout(15000) }).then(r => r.ok ? r.json() : false).catch(() => false)]).then(([, j]) => {
+  if (j && j.sets) window.syncSetEdits(j.sets); // der Editor holt den gespeicherten Stand selbst
+  E.server = j && typeof j.redis === 'boolean' ? { redis: j.redis, teacher: !!j.teacher } : false;
   load(new URLSearchParams(location.search).get('set') || window.SETS[0].id);
 });
 </script>

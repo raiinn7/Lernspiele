@@ -48,6 +48,23 @@ function clean(cards) {
   return out;
 }
 
+// Speichern und Löschen nur, wenn seit dem Laden im Editor niemand anderes gespeichert hat (zweiter Tab, zweites Gerät).
+// base = savedAt der Fassung, von der der Editor ausgeht ('' = Original). Prüfen und Schreiben geschehen in einem Schritt.
+const SWAP = `local cur = redis.call('HGET', KEYS[1], ARGV[1])
+local at = ''
+if cur then local ok, e = pcall(cjson.decode, cur); if ok and type(e) == 'table' and type(e.savedAt) == 'string' then at = e.savedAt else at = '?' end end
+if at ~= ARGV[2] then return cur or '' end
+if ARGV[3] == '' then redis.call('HDEL', KEYS[1], ARGV[1]) else redis.call('HSET', KEYS[1], ARGV[1], ARGV[3]) end
+return false`;
+// → null = erledigt, sonst die Antwort für den Editor
+async function swap(r, id, base, value) {
+  const cur = await r.eval(SWAP, 1, KEY, id, typeof base === 'string' ? base : '-', value);
+  if (cur === null) return null;
+  if (typeof base !== 'string') return { error: 'Lade den Editor neu, er ist veraltet' }; // Editor von vor dieser Änderung
+  let e = {}; try { e = JSON.parse(cur); } catch (x) { }
+  return { error: 'conflict', savedAt: e.savedAt || (cur ? '?' : ''), tag: e.tag || '' };
+}
+
 export default async function handler(req, res) {
   const r = db();
   try {
@@ -64,12 +81,14 @@ export default async function handler(req, res) {
       if (!/^[\w-]{1,40}$/.test(b.id || '')) return send(res, 400, { error: 'id' });
       const cards = clean(b.cards); if (!cards) return send(res, 400, { error: 'cards' });
       const savedAt = new Date().toISOString();
-      await r.hset(KEY, b.id, JSON.stringify({ cards, savedAt }));
+      const tag = str(b.tag, 40) ? b.tag : undefined; // erkennt nach einer verlorenen Antwort die eigene Speicherung wieder
+      const no = await swap(r, b.id, b.base, JSON.stringify({ cards, savedAt, tag })); if (no) return send(res, 409, no);
       return send(res, 200, { ok: true, savedAt, n: cards.length });
     }
     if (req.method === 'DELETE') {
-      const id = new URL(req.url, 'http://x').searchParams.get('id') || '';
-      await r.hdel(KEY, id); return send(res, 200, { ok: true });
+      const q = new URL(req.url, 'http://x').searchParams, no = await swap(r, q.get('id') || '', q.get('base'), '');
+      if (no) return send(res, 409, no);
+      return send(res, 200, { ok: true });
     }
     return send(res, 405, { error: 'method' });
   } catch (e) { return send(res, 500, { error: String(e.message || e) }); }

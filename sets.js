@@ -223,24 +223,24 @@ window.SETS = [
     { t: 'erf', q: 'Was macht man in der Technik?', a: 'Man nutzt das Wissen der Naturwissenschaften, um Geräte und Maschinen zu entwickeln.', w: ['Man untersucht nur Pflanzen und Tiere.', 'Man misst nur Temperaturen.', 'Man mischt nur Stoffe.'] },
     { t: 'erf', q: 'Zu welchem Fachbereich gehört die Frage «Was passiert mit einem Lichtstrahl, wenn er auf Wasser trifft?»', a: 'Physik', w: ['Biologie', 'Chemie', 'Technik'] },
     { t: 'erf', q: 'Wer hat das Penicillin entdeckt?', a: 'Alexander Fleming', w: ['Albert Einstein', 'Marie Curie', 'Isaac Newton'] },
-    { t: 'erf', q: 'Wie wurde das Penicillin entdeckt?', a: 'Durch Zufall: Fleming liess Schälchen mit Bakterien über die Ferien stehen.', w: ['Mit einem genau geplanten Experiment nach dem Experimentierkreislauf.', 'Fleming hat es in einem alten Buch gelesen.', 'Fleming suchte gezielt nach einem Schimmelpilz im Wald.'] },
+    { t: 'erf', q: 'Wie wurde das Penicillin entdeckt?', a: 'Durch Zufall: Fleming liess Schälchen mit Bakterien über die Ferien stehen.', w: ['Mit einem genau geplanten Experiment nach dem Experimentierprozess.', 'Fleming hat es in einem alten Buch gelesen.', 'Fleming suchte gezielt nach einem Schimmelpilz im Wald.'] },
     { t: 'erf', q: 'Was hat der Schimmelpilz mit den Bakterien gemacht?', a: 'Er hat die Bakterien in seiner Umgebung abgetötet.', w: ['Er hat die Bakterien vermehrt.', 'Er hat die Bakterien grün gefärbt.', 'Er hat nichts mit den Bakterien gemacht.'] },
     { t: 'erf', q: 'Wofür braucht man Penicillin?', a: 'Als Medikament gegen Krankheiten, die Bakterien auslösen.', w: ['Als Kleber für Zettel.', 'Als Dünger für Pflanzen.', 'Als Putzmittel für das Labor.'] },
     { t: 'erf', q: 'Was zeigt die Geschichte vom Post-it?', a: 'Auch ein «Fehler» kann zu einer nützlichen Erfindung führen.', w: ['Ein Kleber muss immer stark sein.', 'Erfindungen funktionieren nur beim ersten Versuch.', 'Post-its wurden im Mittelalter erfunden.'] },
     { t: 'erf', q: 'Welche Erfindung hat das verändert? Früher: Viele Menschen starben an Krankheiten wie einer Lungenentzündung. Heute: Diese Krankheiten kann man mit einem Antibiotikum behandeln.', a: 'Penicillin', w: ['Mikroskop', 'Fieberthermometer', 'Pflaster'] },
     { t: 'erf', q: 'Welche Erfindung hat das verändert? Früher: Man erhitzte das Wasser in einem Kessel über dem Feuer. Heute: Aus dem Wasserhahn kommt jederzeit warmes Wasser.', a: 'Boiler', w: ['Wasserleitung', 'Elektrische Herdplatte', 'Waschmaschine'] },
     { t: 'erf', q: 'Welche Erfindung hat das verändert? Früher: Nachrichten schickte man per Brief. Das dauerte oft Tage oder Wochen. Heute: Man kann sofort mit Menschen auf der ganzen Welt sprechen.', a: 'Telefon', w: ['Radio', 'Buchdruck', 'Eisenbahn'] },
-    { t: 'erf', q: 'Stimmt das? «Alle Entdeckungen laufen genau nach dem Experimentierkreislauf ab.»', a: 'Falsch', w: ['Richtig'], x: 'Manche Entdeckungen passieren durch Zufall, zum Beispiel das Penicillin.' },
+    { t: 'erf', q: 'Stimmt das? «Alle Entdeckungen laufen genau nach dem Experimentierprozess ab.»', a: 'Falsch', w: ['Richtig'], x: 'Manche Entdeckungen passieren durch Zufall, zum Beispiel das Penicillin.' },
     { t: 'erf', q: 'Stimmt das? «Erfindungen und Entdeckungen verändern das Leben der Menschen.»', a: 'Richtig', w: ['Falsch'], x: 'Zum Beispiel kommt das Wasser dank der Wasserleitung direkt ins Haus.' },
     { t: 'erf', q: 'Stimmt das? «Fleming hatte geplant, ein Medikament aus einem Schimmelpilz herzustellen.»', a: 'Falsch', w: ['Richtig'], x: 'Er liess die Schälchen nur zufällig über die Ferien stehen.' },
     { t: 'erf', q: '❄️ Kühlschrank – früher: Man musste Lebensmittel salzen, räuchern oder im kühlen Keller lagern. Was hat sich bis heute verändert?', a: 'Lebensmittel bleiben im Kalten lange frisch.', w: ['Man muss jeden Tag frisch einkaufen, weil nichts lange hält.', 'Man lagert alle Lebensmittel im Keller.', 'Man salzt alle Lebensmittel noch stärker.'] },
     { t: 'erf', q: '📱 Telefon – früher: Nachrichten schickte man per Brief. Das dauerte oft Tage oder Wochen. Was hat sich bis heute verändert?', a: 'Man kann sofort mit Menschen auf der ganzen Welt sprechen.', w: ['Briefe kommen heute schon am gleichen Tag an.', 'Man schickt Nachrichten mit Brieftauben.', 'Man muss für jedes Gespräch zur Post gehen.'] },
     { t: 'erf', q: '💊 Penicillin – früher: Viele Menschen starben an Krankheiten wie einer Lungenentzündung. Was hat sich bis heute verändert?', a: 'Diese Krankheiten kann man mit einem Antibiotikum behandeln.', w: ['Gegen diese Krankheiten hilft nur Bettruhe.', 'Diese Krankheiten gibt es heute gar nicht mehr.', 'Man kann sich gegen alle Krankheiten impfen.'] },
-    { t: 'erf', q: 'War die Entdeckung des Penicillins geplant?', a: 'Nein, sie passierte durch Zufall.', w: ['Ja, Fleming hat genau nach dem Experimentierkreislauf geplant.', 'Ja, Fleming wollte einen Schimmelpilz züchten.', 'Das weiss man nicht.'] },
+    { t: 'erf', q: 'War die Entdeckung des Penicillins geplant?', a: 'Nein, sie passierte durch Zufall.', w: ['Ja, Fleming hat genau nach dem Experimentierprozess geplant.', 'Ja, Fleming wollte einen Schimmelpilz züchten.', 'Das weiss man nicht.'] },
     { t: 'erf', q: 'Warum ist der Schimmelpilz auf Flemings Schälchen gewachsen?', a: 'Fleming liess die Schälchen mit Bakterien stehen und ging in die Ferien.', w: ['Fleming hat den Schimmelpilz absichtlich gesät.', 'Ein Kollege hat den Schimmelpilz gebracht.', 'Der Schimmelpilz kam aus dem Kühlschrank.'] },
     { t: 'erf', q: 'Was hat Fleming entdeckt?', a: 'Der Schimmelpilz bildet einen Stoff, der Bakterien tötet.', w: ['Der Schimmelpilz macht Bakterien grösser.', 'Bakterien fressen Schimmelpilze.', 'Der Schimmelpilz ist giftig für Menschen.'] },
-    { t: 'erf', q: 'Laufen alle Entdeckungen genau nach dem Experimentierkreislauf ab?', a: 'Nein, manche Entdeckungen passieren durch Zufall.', w: ['Ja, immer.', 'Ja, sonst gilt es nicht als Entdeckung.', 'Nein, nur Erfindungen aus der Technik passieren durch Zufall.'] },
-    { t: 'erf', q: 'Wie entstand der Post-it?', a: 'Ein Forscher wollte einen starken Kleber herstellen, aber sein Kleber war zu schwach. Genau das war später praktisch.', w: ['Ein Forscher wollte von Anfang an einen schwachen Kleber erfinden.', 'Man brauchte Zettel für die Schule und plante deshalb den Post-it.', 'Ein Forscher hat ihn genau nach dem Experimentierkreislauf geplant.'] },
+    { t: 'erf', q: 'Laufen alle Entdeckungen genau nach dem Experimentierprozess ab?', a: 'Nein, manche Entdeckungen passieren durch Zufall.', w: ['Ja, immer.', 'Ja, sonst gilt es nicht als Entdeckung.', 'Nein, nur Erfindungen aus der Technik passieren durch Zufall.'] },
+    { t: 'erf', q: 'Wie entstand der Post-it?', a: 'Ein Forscher wollte einen starken Kleber herstellen, aber sein Kleber war zu schwach. Genau das war später praktisch.', w: ['Ein Forscher wollte von Anfang an einen schwachen Kleber erfinden.', 'Man brauchte Zettel für die Schule und plante deshalb den Post-it.', 'Ein Forscher hat ihn genau nach dem Experimentierprozess geplant.'] },
     { t: 'erf', q: 'Was hat die Wasserleitung verändert?', a: 'Früher holte man das Wasser beim Brunnen, heute fliesst es direkt ins Haus.', w: ['Früher gab es gar kein Trinkwasser, heute schon.', 'Das Wasser kommt dadurch warm aus dem Hahn.', 'Man braucht heute weniger Wasser zum Kochen.'] },
     { t: 'erf', q: 'Welche Erfindung hat das verändert? Früher: Man kochte über einem offenen Feuer. Heute: Man kocht mit Strom und stellt die Hitze mit einem Knopf ein.', a: 'Elektrische Herdplatte', w: ['Boiler', 'Kühlschrank', 'Toaster'] },
     { t: 'erf', q: 'Welche Erfindung hat das verändert? Früher: Man holte das Wasser zu Fuss beim Brunnen oder am Bach. Heute: Das Wasser fliesst durch Rohre direkt ins Haus.', a: 'Wasserleitung', w: ['Boiler', 'Waschmaschine', 'Kühlschrank'] },
@@ -679,7 +679,7 @@ window.SETS = [
     { t: 'nerv', q: 'Es steuert vor allem die Organe und Drüsen, zum Beispiel den Darm bei der Verdauung oder die Tränendrüsen. Es kann aber auch Muskeln steuern, zum Beispiel die Muskeln für das Atmen.', a: 'vegetatives Nervensystem', ga: 'das', g: 'ns' },
     { t: 'nerv', q: 'Reiz: ein leichter Schlag mit der Handkante unterhalb der Kniescheibe. Reaktion: Der Unterschenkel geht nach oben, das Bein streckt sich.', a: 'Kniesehnenreflex', ga: 'der', frei: 1, g: 'reflex' },
     { t: 'nerv', q: 'Reiz: helles Licht im Auge. Reaktion: Die Pupille wird kleiner.', a: 'Pupillenreflex', ga: 'der', frei: 1, g: 'reflex' },
-    { t: 'nerv', q: 'Reiz: eine Berührung der Wimpern oder ein Windstoss ins Auge. Reaktion: Man schliesst den Augendeckel.', a: 'Lidschlussreflex', ga: 'der', frei: 1, g: 'reflex' },
+    { t: 'nerv', q: 'Reiz: eine Berührung der Wimpern oder ein Windstoss ins Auge. Reaktion: Man schliesst sofort die Augen.', a: 'Lidschlussreflex', ga: 'der', frei: 1, g: 'reflex' },
     { t: 'nerv', q: 'Reiz: Beim Verschlucken gelangt Essen oder Trinken in die Luftröhre. Reaktion: Man muss husten.', a: 'Hustenreflex', ga: 'der', frei: 1, g: 'reflex' },
     { t: 'nerv', q: 'Reiz: Man fällt hin. Reaktion: Man stützt sich mit den Händen ab.', a: 'Stützreflex', ga: 'der', frei: 1, g: 'reflex' },
     { t: 'auge', q: 'Sie bricht die Lichtstrahlen zum ersten Mal.', a: 'Hornhaut', ga: 'die' },
@@ -1656,7 +1656,7 @@ window.clash = function (x, y) {
 };
 // Diese Paare passen je auf dieselbe Frage. In Memory, Domino und Team-Rennen kommen sie darum nie in der gleichen Runde vor.
 const APART = [['Venen', 'Hohlvenen'], ['Stoffumwandlung', 'Stoffwechsel'], ['Lichtsinneszellen', 'Stäbchen'], ['Lichtsinneszellen', 'Zapfen'], ['Filter', 'Filterpapier'], ['Trägermaterial', 'Filterpapier'],
-  ['Extrakt', 'Stoffgemisch'], ['Extrakt', 'Filtrat']];
+  ['Extrakt', 'Stoffgemisch'], ['Extrakt', 'Filtrat'], ['Mittelwert', 'arithmetisches Mittel'], ['Spross', 'Stängel']];
 const apart = (x, y) => window.clash(x, y) || APART.some(p => p.includes(x) && p.includes(y) && x !== y);
 window.noClash = function (list, text) { const out = []; list.forEach(i => { if (!out.some(j => apart(text(i), text(j)))) out.push(i); }); return out; };
 // Memory und Domino: Begriffe für eine Runde (jede Antwort einmal, keine Konflikte nach clash).
@@ -1691,10 +1691,12 @@ window.wrongIds = function (CARDS, id, n = 3) {
 window.SETS_ORIG = JSON.parse(JSON.stringify(window.SETS)); // Originalfassung (für den Editor)
 
 // Änderungen aus dem Fragen-Editor der Lehrperson: liegen auf dem Server (api/sets) und ersetzen die Karten hier.
-// Die Spiele warten mit «SETS_READY» darauf (höchstens 2.5 Sekunden, sonst gelten die Karten aus dieser Datei).
+// Die Spiele warten mit «SETS_READY» darauf, ausser auf Geräten, die einer Live-Runde beitreten.
 window.SETS_EDITED = {};
 // Korrigierte Fragen: gelten auch dort, wo im Editor noch die alte Fassung gespeichert ist (Satz, Antwort, alt → neu)
 const FIXED_Q = [
+  ['nt-k1', 'Falsch', 'Stimmt das? «Alle Entdeckungen laufen genau nach dem Experimentierkreislauf ab.»', 'Stimmt das? «Alle Entdeckungen laufen genau nach dem Experimentierprozess ab.»'],
+  ['nt-k1', 'Nein, manche Entdeckungen passieren durch Zufall.', 'Laufen alle Entdeckungen genau nach dem Experimentierkreislauf ab?', 'Laufen alle Entdeckungen genau nach dem Experimentierprozess ab?'],
   ['natech7-k3', 'Sehnerv', 'Er leitet die Nervenimpulse zum Gehirn.', 'Er leitet die Nervenimpulse vom Auge zum Gehirn.'],
   ['natech7-k3', 'Hörnerv', 'Er leitet die Nervenimpulse ins Gehirn.', 'Er leitet die Nervenimpulse vom Ohr zum Gehirn.'],
   ['natech7-k3', 'somatisches Nervensystem', 'Es steuert die Reflexe und die bewussten und unbewussten Reaktionen.', 'Das zentrale und das periphere Nervensystem kann man in zwei Teile unterteilen. Der eine Teil steuert die Reflexe und die bewussten und unbewussten Reaktionen.'],
@@ -1703,12 +1705,21 @@ const FIXED_Q = [
   ['natech7-k3', 'Falsch', 'Stimmt das? «Die Bewegungsnerven leiten Nervenimpulse von den Sinnesorganen ins Rückenmark.»', 'Stimmt das? «Die Bewegungsnerven leiten Nervenimpulse von Sinnesorganen wie der Haut ins Rückenmark.»'],
   ['natech7-k3', 'Richtig', 'Stimmt das? «Bei einem Reflex ist das Gehirn nicht beteiligt.»', 'Stimmt das? «Der Kniesehnenreflex wird vom Rückenmark gesteuert, nicht vom Gehirn.»'],
   ['natech7-k3', 'die Empfindungsnerven', 'Welche Nerven leiten die Nervenimpulse von den Sinnesorganen zum Rückenmark?', 'Welche Nerven leiten die Nervenimpulse von Sinnesorganen wie der Haut zum Rückenmark?'],
+  ['natech7-k3', 'Lidschlussreflex', 'Reiz: eine Berührung der Wimpern oder ein Windstoss ins Auge. Reaktion: Man schliesst das Augenlid.', 'Reiz: eine Berührung der Wimpern oder ein Windstoss ins Auge. Reaktion: Man schliesst sofort die Augen.'],
+  ['natech7-k3', 'Lidschlussreflex', 'Reiz: eine Berührung der Wimpern oder ein Windstoss ins Auge. Reaktion: Man schliesst den Augendeckel.', 'Reiz: eine Berührung der Wimpern oder ein Windstoss ins Auge. Reaktion: Man schliesst sofort die Augen.'],
+  ['natech7-k3', 'Lidschlussreflex', 'Reiz: eine Berührung der Wimpern oder ein Windstoss ins Auge Reaktion: Man schliesst den Augendeckel.', 'Reiz: eine Berührung der Wimpern oder ein Windstoss ins Auge. Reaktion: Man schliesst sofort die Augen.'],
   ['natech7-k2', 'Gehirn', 'Diese Steuerzentrale lenkt auch alle Bewegungen deines Körpers.', 'Diese Steuerzentrale lenkt auch alle bewussten Bewegungen deines Körpers.'],
   ['natech7-k2', 'das Gehirn', 'Was steuert alle Bewegungen deines Körpers?', 'Was steuert alle bewussten Bewegungen deines Körpers?'],
   ['natech7-k2', 'Stoffumwandlung', 'Was macht der Körper in den Zellen damit?', 'Was macht der Körper in den Zellen mit den aufgenommenen Stoffen?'],
   ['natech7-k2', 'Stoffumwandlung', 'Welcher Vorgang des Stoffwechsels passt zur Frage? «Was macht der Körper in den Zellen damit?»', 'Welcher Vorgang des Stoffwechsels passt zur Frage? «Was macht der Körper in den Zellen mit den aufgenommenen Stoffen?»'],
   ['natech7-k6', 'Adsorbieren', 'Welches Trennverfahren ist gemeint? Es Stoffe lagern sich an einem Haftstoff wie Aktivkohle an.', 'Welches Trennverfahren ist gemeint? Stoffe lagern sich an einem Haftstoff wie Aktivkohle an.'],
   ['natech7-k6', 'Chromatografieren', 'Welches Trennverfahren ist gemeint? Es Stoffe wandern verschieden gut auf einem Trägermaterial und bleiben an verschiedenen Stellen hängen.', 'Welches Trennverfahren ist gemeint? Stoffe wandern verschieden gut auf einem Trägermaterial und bleiben an verschiedenen Stellen hängen.'],
+];
+// Korrigierte falsche Antworten (Satz, Frage, alt → neu); alles andere an der Karte bleibt
+const FIXED_W = [
+  ['nt-k1', 'Wie wurde das Penicillin entdeckt?', 'Mit einem genau geplanten Experiment nach dem Experimentierkreislauf.', 'Mit einem genau geplanten Experiment nach dem Experimentierprozess.'],
+  ['nt-k1', 'War die Entdeckung des Penicillins geplant?', 'Ja, Fleming hat genau nach dem Experimentierkreislauf geplant.', 'Ja, Fleming hat genau nach dem Experimentierprozess geplant.'],
+  ['nt-k1', 'Wie entstand der Post-it?', 'Ein Forscher hat ihn genau nach dem Experimentierkreislauf geplant.', 'Ein Forscher hat ihn genau nach dem Experimentierprozess geplant.'],
 ];
 // Karten, bei denen auch die Antworten neu sind: ganze Karte ersetzen, aber nur, wenn im Editor nichts daran geändert wurde
 // (Satz, alte Frage, alte Antwort, neue Frage)
@@ -1741,28 +1752,65 @@ window.applySetEdits = function (sets) {
     const S = window.SETS.find(x => x.id === id);
     if (!S || !e || !Array.isArray(e.cards)) return;
     FIXED_Q.forEach(([s, a, alt, neu]) => { if (s === id) e.cards.forEach(c => { if (c && c.a === a && c.q === alt) { c.q = neu; const o = window.SETS_ORIG.find(x => x.id === s).cards.find(x => x.q === neu && x.a === a); if (o && o.x && !c.x) c.x = o.x; } }); });
+    FIXED_W.forEach(([s, q, alt, neu]) => { if (s === id) e.cards.forEach(c => { if (c && c.q === q && Array.isArray(c.w)) c.w = c.w.map(x => x === alt ? neu : x); }); });
     fixCards(id, e.cards);
     S.cards = e.cards; window.SETS_EDITED[id] = e.savedAt || true;
   });
   window.normalizeSets();
 };
-window.SETS_READY = (/^https?:$/.test(location.protocol)
-  ? Promise.race([
-    fetch('/api/sets', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null),
-    new Promise(r => setTimeout(() => r(null), 2500)),
-  ]) : Promise.resolve(null)).then(j => { if (j && j.sets) window.applySetEdits(j.sets); });
-
-// Änderungen nochmals holen, ohne die Grenze von 2.5 Sekunden (für das Üben im Warteraum, ueben.js).
-window.reloadSetEdits = function () {
-  const ab = new AbortController(), t = setTimeout(() => ab.abort(), 15000);
-  return fetch('/api/sets', { cache: 'no-store', signal: ab.signal }).then(r => r.ok ? r.json() : null).catch(() => null).then(j => {
-    clearTimeout(t); if (!j || !j.sets) return;
-    Object.keys(window.SETS_EDITED).filter(id => !j.sets[id]).forEach(id => { // inzwischen «Original wiederherstellen»
-      window.SETS.find(x => x.id === id).cards = JSON.parse(JSON.stringify(window.SETS_ORIG.find(x => x.id === id).cards)); delete window.SETS_EDITED[id];
-    });
-    window.applySetEdits(j.sets);
-  });
+// Stand vom Server übernehmen; was dort nicht (mehr) bearbeitet ist, gilt wieder im Original
+window.useOriginal = function (id) {
+  window.SETS.find(x => x.id === id).cards = JSON.parse(JSON.stringify(window.SETS_ORIG.find(x => x.id === id).cards)); delete window.SETS_EDITED[id]; window.normalizeSets();
 };
+window.syncSetEdits = function (sets) {
+  Object.keys(window.SETS_EDITED).filter(id => !sets[id]).forEach(window.useOriginal); // inzwischen «Original wiederherstellen»
+  window.applySetEdits(sets);
+};
+// → { sets } = Antwort, null = keine Antwort oder Fehler, false = Seite läuft ohne Server (nichts zu holen)
+function fetchSets(ms) {
+  const ab = new AbortController(), t = setTimeout(() => ab.abort(), ms);
+  return fetch('/api/sets', { cache: 'no-store', signal: ab.signal }).then(r => r.status === 404 ? false : r.ok ? r.json() : null)
+    .then(j => j === false ? false : j && j.sets ? j : null).catch(() => null).finally(() => clearTimeout(t));
+}
+// Änderungen nochmals holen (für das Üben im Warteraum, ueben.js).
+window.reloadSetEdits = () => fetchSets(15000).then(j => { if (j) window.syncSetEdits(j.sets); });
+
+window.SETS_READY = (function () {
+  if (!/^https?:$/.test(location.protocol)) return Promise.resolve();
+  const q = new URLSearchParams(location.search), file = location.pathname.split('/').pop();
+  if (/^fragen(\.html)?$/.test(file)) return Promise.resolve(); // der Editor holt den Stand selbst; eine zweite, spätere Antwort würde ihn verfälschen
+  // Dieses Gerät stellt die Fragen selbst (Lehrperson leitet oder jemand spielt alleine): Es wartet auf die bearbeiteten Fragen
+  // und fragt nach, wenn sie nicht kommen. Nie still mit den Originalfragen spielen.
+  const own = /^(quiz-live|tauziehen|angeln|memory|domino)(\.html)?$/.test(file)
+    && (/^\/lehrperson\//.test(location.pathname) || q.get('solo') === '1' || (/^(angeln|memory|domino)/.test(file) && !q.get('code')));
+  // Alle anderen (SuS im Live-Spiel) bekommen die Fragen von der Lehrperson; fürs Üben im Warteraum holt ueben.js sie bei Bedarf nach
+  if (!own) { fetchSets(15000).then(j => { if (j) window.applySetEdits(j.sets); }); return Promise.resolve(); }
+  let box = null;
+  const view = (title, text, buttons) => {
+    if (box) box.remove();
+    box = document.createElement('div'); box.id = 'setsWait'; box.setAttribute('role', 'status');
+    box.style.cssText = 'position:fixed;inset:0;z-index:60;background:var(--bg,#fbf3ee);display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;font:18px/1.4 "Segoe UI",system-ui,sans-serif;color:#2a211d';
+    const add = (tag, css, txt) => { const e = document.createElement(tag); e.style.cssText = css; e.textContent = txt; box.append(e); return e; };
+    add('b', 'font-size:24px', title); if (text) add('div', 'max-width:460px', text);
+    (buttons || []).forEach(([txt, main, go]) => { const b = add('button', 'font:700 18px "Segoe UI",system-ui,sans-serif;padding:12px 22px;border-radius:12px;cursor:pointer;border:2px solid var(--acc,#c2410c);' + (main ? 'background:var(--acc,#c2410c);color:#fff' : 'background:#fff;color:var(--acc,#c2410c)'), txt); b.type = 'button'; b.onclick = go; });
+    document.body.append(box);
+  };
+  const dom = document.body ? Promise.resolve() : new Promise(r => document.addEventListener('DOMContentLoaded', r));
+  return new Promise(done => {
+    const end = j => { if (box) box.remove(); box = null; if (j) window.applySetEdits(j.sets); done(); };
+    const run = async () => {
+      const t = setTimeout(() => dom.then(() => { if (!over) view('⏳ Fragen werden geladen …'); }), 1200); let over = false;
+      const t0 = Date.now(); let j = await fetchSets(12000);
+      if (j === null && Date.now() - t0 < 6000) { await new Promise(r => setTimeout(r, 700)); j = await fetchSets(8000); } // kurzer Aussetzer: ein zweiter Versuch
+      over = true; clearTimeout(t);
+      if (j !== null) return end(j);
+      await dom;
+      view('Bearbeitete Fragen nicht geladen', /^\/lehrperson\//.test(location.pathname) ? 'Falls du Fragen geändert hast, fehlen diese Änderungen. Ist das Internet langsam?' : 'Falls deine Lehrperson Fragen geändert hat, fehlen diese Änderungen. Ist das Internet langsam?',
+        [['Nochmals versuchen', true, () => { view('⏳ Fragen werden geladen …'); run(); }], ['Mit Originalfragen spielen', false, () => end(null)]]);
+    };
+    run();
+  });
+})();
 
 /* ---------- Auswahl der Fragensätze: Klasse → Fach (NT / Mathe) → Kapitel bzw. Lernumgebung ----------
    Neuen Fragensatz verknüpfen: beim passenden Eintrag  set: '<id aus SETS>'  ergänzen.
@@ -1819,7 +1867,14 @@ window.fragenPicker = function (opts) {
   if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
   const SEL = '.opts button,.term,.ktile', st = document.createElement('style');
   st.textContent = '.opts button.long,.term.long{font-size:16px!important;line-height:1.3}.ktile.long{font-size:18px!important;line-height:1.3}';
-  const mark = el => { if (el && el.querySelectorAll) el.querySelectorAll(SEL).forEach(b => b.classList.toggle('long', b.textContent.trim().length > 55)); };
+  // Ist eine Antwort lang, werden alle Antworten der Frage gleich klein – sonst verrät die Schriftgrösse die richtige
+  const mark = el => {
+    if (!el || !el.querySelectorAll) return;
+    new Set([...el.querySelectorAll(SEL)].map(b => b.parentNode)).forEach(box => {
+      const all = [...box.children].filter(b => b.matches(SEL)), long = all.some(b => b.textContent.trim().length > 55);
+      all.forEach(b => b.classList.toggle('long', long));
+    });
+  };
   const start = () => {
     document.head.append(st); mark(document.body);
     new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) mark(n.matches(SEL) ? n.parentNode : n); }))).observe(document.body, { childList: true, subtree: true });

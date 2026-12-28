@@ -91,7 +91,7 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 .wrap.slim{padding-top:8px;padding-bottom:12px}.slim .top{margin-bottom:2px}.slim .hud{margin-bottom:6px}.slim .hud .tn{font-size:20px;line-height:1.2}.slim .hud .tn small{font-size:14px}.slim .clock{font-size:28px;padding:0 14px}
 .slim .arena.solo{max-width:min(100%,calc(27vh * 1300 / 430))}.slim .feed{margin-top:2px}
 .slim .prompt{min-height:64px;padding:10px 16px;margin:6px 0 8px;font-size:21px}.slim .prompt.math{font-size:36px}.slim .opts button{min-height:56px;padding:9px 12px;font-size:19px}.slim #fb{margin:8px 0 0}
-.slim .qimg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:center}.slim .qimg .opts{grid-template-columns:minmax(0,1fr)}.slim .qimg .pimg img{max-height:max(150px,calc(73vh - 250px))}.slim .soloq{max-width:1050px}.slim .tight .opts{gap:6px}.slim .tight .opts button{min-height:0;padding:4px 12px;font-size:17px;line-height:1.25}.slim .tight #fb{font-size:17px!important;margin-top:4px}
+.slim .qimg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:center}.slim .qimg .opts{grid-template-columns:minmax(0,1fr)}.slim .qimg .pimg img{max-height:max(150px,calc(73vh - 250px))}.slim .soloq{max-width:1050px}.slim.sus .qimg .pimg img{max-height:max(150px,calc(100vh - 310px))}.slim .tight .opts{gap:6px}.slim .tight .opts button{min-height:0;padding:4px 12px;font-size:17px;line-height:1.25}.slim .tight #fb{font-size:17px!important;margin-top:4px}
 .slim .cool{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;text-align:left;padding:6px 14px 9px;margin-top:8px}.slim .cool .cnum{font-size:24px}.slim .cool .cbar{grid-column:1/-1;margin-top:4px;height:8px}}
 .feed{display:flex;justify-content:space-between;margin-top:8px;font-size:15px;color:var(--muted);min-height:22px}
 /* SuS */
@@ -653,6 +653,7 @@ function sTeam(d) { if (d.side) { S.side = d.side; S.fig = d.fig; S.team = d.tea
 function mini() { return h('div', { class: 'mini', title: 'Gelb = Unentschieden-Zone bei Zeitende' }, h('div', { class: 'half L' }), h('div', { class: 'half R' }), h('div', { class: 'zone', style: 'left:' + (50 - DRAW * 50) + '%;width:' + (DRAW * 100) + '%' }), h('div', { class: 'mk', id: 'mk', style: 'left:' + (50 + S.pos * 50) + '%' })); }
 function sData(d) {
   if (!d || typeof d !== 'object') return;
+  if (['lobby', 'ready', 'end', 'kicked'].includes(d.t)) app.className = 'wrap';
   switch (d.t) {
     case 'go': if (typeof d.url === 'string' && /^[a-z-]+\.html\?/.test(d.url)) { S.gone = true; try { S.peer && S.peer.destroy(); } catch (e) { } location.href = d.url; } return; // Spielwechsel der Lehrperson
     case 'hello': S.joined = true; S.name = d.name; break;
@@ -670,10 +671,11 @@ function sData(d) {
       const fb = document.getElementById('fb'); if (fb) { fb.textContent = d.ok ? '✅ Richtig – ihr zieht!' + (d.mult > 1 ? ' 🔥 ' + d.streak + 'er-Serie: ' + String(d.mult.toFixed(1)).replace('.', ',') + '× Kraft!' : d.streak === 2 ? ' Noch 1 richtige für die 🔥 Serie!' : '') : '❌ Falsch – richtig war «' + d.right + '»'; fb.style.color = d.ok ? 'var(--ok)' : 'var(--bad)'; }
       if (!d.ok && d.cool) { // Wartezeit sichtbar herunterzählen
         const box = h('div', { class: 'cool' }, h('div', { class: 'cnum' }), h('div', null, 'Kurz warten … dann geht’s weiter'), h('div', { class: 'cbar' }, h('i', { style: 'animation-duration:' + d.cool + 's' })));
-        app.append(box); const end = Date.now() + d.cool * 1000, num = box.querySelector('.cnum');
+        // am Laptop bei Bildfragen unter die Antworten, damit man nicht scrollen muss
+        ((innerWidth > 860 && document.querySelector('#sq .qimg .opts')?.parentNode) || app).append(box); const end = Date.now() + d.cool * 1000, num = box.querySelector('.cnum');
         const tick = () => { const l = Math.ceil((end - Date.now()) / 1000); if (!box.isConnected || l <= 0) return; num.textContent = '⏳ ' + l; setTimeout(tick, 200); }; tick();
       }
-      return;
+      fitImg(); return;
     }
     case 'end': {
       sTeam(d); const won = d.win === d.mine;
@@ -689,11 +691,14 @@ function sQuestion(d) {
     onclick: e => { e.currentTarget.dataset.picked = '1'; document.querySelectorAll('.opts button').forEach(b => b.disabled = true); S.conn && S.conn.open && S.conn.send({ t: 'ans', i, seq: d.seq }); sWatch().arm(); }
   }, o)));
   setTimeout(() => readLock(opts.querySelectorAll('button'), 'tz' + d.seq + d.q, opts), 0);
+  app.className = 'wrap slim sus'; // am Laptop gleich angeordnet wie gegen den Computer: Bild neben den Antworten
   show(h('div', { class: 'shead ' + S.side }, figIcon(S.fig, S.side === 'R'), S.team, h('span', { style: 'margin-left:auto;font-size:15px;font-weight:600' }, S.name)),
     mini(), h('div', { style: 'display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px' }, h('span', null, '◀ Team links'), h('span', null, 'Team rechts ▶')),
-    h('div', { class: 'prompt' + (d.math ? ' math' : '') }, h('span', null, d.q + (d.math ? ' = ?' : '')),
+    h('div', { id: 'sq', class: 'soloq' }, h('div', { class: I ? 'qimg' : '' },
+      h('div', { class: 'prompt' + (d.math ? ' math' : '') }, h('span', null, d.q + (d.math ? ' = ?' : '')),
       I ? h('div', { class: 'pimg' }, h('img', { src: I.src, alt: '' }), d.m ? h('span', { class: 'pmark', style: `left:${100 * d.m[0] / I.w}%;top:${100 * d.m[1] / I.h}%` }) : null) : null),
-    opts, h('p', { id: 'fb', style: 'text-align:center;font-weight:700;font-size:20px;min-height:30px' }));
+      h('div', null, opts)), h('p', { id: 'fb', style: 'text-align:center;font-weight:700;font-size:20px;min-height:30px' })));
+  const im = app.querySelector('#sq .pimg img'); if (im) { if (im.complete) fitImg(); else im.onload = fitImg; }
 }
 
 /* ---------- Start ---------- */

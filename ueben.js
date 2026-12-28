@@ -102,7 +102,9 @@
   function reload(p) {
     const v = p.v || 0, k = p.set + '|' + v;
     if (U.loading) { if (U.loading === k) return true; }
-    else if (v === ((window.SETS_EDITED || {})[p.set] || 0) || U.tried.has(k)) return false;
+    else if (v === ((window.SETS_EDITED || {})[p.set] || 0)) return false;
+    else if (!v) { window.useOriginal(p.set); return false; } // die Lehrperson spielt mit den Originalfragen
+    else if (U.tried.has(k)) return false;
     if (!U.loading) {
       U.tried.add(k); U.loading = k; U.key = null; U.cur = null; clearTimeout(U.timer);
       U.area.replaceChildren(mk('div', 'ueb-q', 'Fragen werden geladen …'));
@@ -144,7 +146,7 @@
       q.append(box);
     }
     const body = mk('div', I && !Q.loc ? 'ueb-split' : ''), as = mk('div', 'ueb-as'), right = mk('div'); body.append(q);
-    if (Q.opts) { Q.opts.forEach(o => { const b = mk('button', 'ueb-a' + (o.length > 55 ? ' long' : ''), o); b.type = 'button'; b._v = o; els.push(b); as.append(b); }); right.append(as); body.append(right); }
+    if (Q.opts) { const long = Q.opts.some(o => o.length > 55); Q.opts.forEach(o => { const b = mk('button', 'ueb-a' + (long ? ' long' : ''), o); b.type = 'button'; b._v = o; els.push(b); as.append(b); }); right.append(as); body.append(right); }
     els.forEach(b => { b.onclick = () => answer(Q, b, els); });
     U.area.replaceChildren(body); stat();
     readLock(els, 'ueben' + U.n, Q.opts ? as : q); // wie im Spiel: zuerst lesen, dann antworten
