@@ -73,7 +73,8 @@ h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}
 {
 const VERSION = 'V11';
 const TEACHER = /^\/lehrperson(\/|$)/.test(location.pathname); // Klassenmodus nur auf der Lehrpersonen-Seite
-const TEAMS = [['Fuchs', '🦊', '#d9661f'], ['Eule', '🦉', '#7048b8'], ['Frosch', '🐸', '#2b8a3e'], ['Delfin', '🐬', '#1c6fc4'], ['Biene', '🐝', '#a37900'], ['Igel', '🦔', '#8d5e43']];
+// Kein Orange oder Rot (Seitenfarbe, wirkt wie «falsch»); alle Farben auch am Beamer gut unterscheidbar
+const TEAMS = [['Pinguin', '🐧', '#2f3b49'], ['Eule', '🦉', '#7048b8'], ['Frosch', '🐸', '#2b8a3e'], ['Delfin', '🐬', '#1c6fc4'], ['Biene', '🐝', '#8a7000'], ['Pfau', '🦚', '#00808a']];
 const app = document.getElementById('app');
 function h(tag, props, ...kids) {
   const e = document.createElement(tag);
