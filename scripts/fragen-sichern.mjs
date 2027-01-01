@@ -1,10 +1,11 @@
 // Sichert die Fragen, die die Lehrperson im Fragen-Editor geändert hat (sie liegen nur in der Datenbank, nicht in sets.js).
 // Aufgerufen von der wöchentlichen Backup-Aufgabe. Einspielen: siehe FRAGEN-EINSPIELEN.md.
 //
-//   node scripts/fragen-sichern.mjs --url https://<seite>/api/sets --ziel <Ordner> [--vorher "<Dateiname der letzten Sicherung>"]
+//   node scripts/fragen-sichern.mjs --url https://<seite>/api/sets --ziel <Ordner> --vorher "<Dateiname der letzten Sicherung>"
+//   (gibt es noch keine Sicherung: --vorher keine)
 //
 // Der Zielordner muss ausserhalb des Repos liegen: Das Repo ist öffentlich, die Sicherung gehört nur nach Google Drive.
-// Schreibt Lernarena-Fragen_JJJJ-MM-TT_<n>-Kapitel_<m>-Karten[_PRUEFEN].json (zum Einspielen) und Lernarena-Fragen_Gesamt.txt
+// Schreibt Lernarena-Fragen_JJJJ-MM-TT_<n>-Kapitel_<m>-Karten_(<Kapitel>=<Karten>,…)[_PRUEFEN].json (zum Einspielen) und Lernarena-Fragen_Gesamt.txt
 // (alle Fragen zum Nachlesen). Letzte Ausgabezeile: JSON mit ergebnis OK, PRUEFEN (gesichert, aber auffällig) oder FEHLER (nichts gesichert).
 // Ausgegeben werden nur Kapitelnamen und Zahlen, nie Fragentexte.
 import { execFileSync } from 'node:child_process';
@@ -23,13 +24,14 @@ function ende(ergebnis, mehr = {}) {
 }
 function fehler(grund, ...tipps) { gruende.push(grund); loesungen.push(...tipps); ende('FEHLER'); }
 
+process.on('uncaughtException', e => { gruende.push('Beim Sichern ist ein technischer Fehler aufgetreten (' + (e.code || e.name) + ').'); loesungen.push(NOCHMALS, 'Claude in einer neuen Sitzung nach der Ursache suchen lassen.'); ende('FEHLER'); });
+const NOCHMALS = 'Das Backup von Hand nochmals starten (empfohlen bei einer kurzen Störung).';
 const url = arg('url'), ziel = arg('ziel') && path.resolve(arg('ziel')), vorher = arg('vorher');
 if (!url || !ziel) fehler('Aufruf unvollständig: --url und --ziel sind nötig.', 'Den Auftragstext der Backup-Aufgabe korrigieren.');
 if (ziel === REPO || ziel.startsWith(REPO + path.sep)) fehler('Der Zielordner liegt im öffentlichen Repo.', 'Einen Ordner ausserhalb des Repos angeben.');
 fs.mkdirSync(ziel, { recursive: true });
 
 // 1. Holen (mit curl, weil es den Proxy der Cloud-Umgebung von selbst benutzt). Weiterleitungen gelten als Fehler.
-const NOCHMALS = 'Das Backup von Hand nochmals starten (empfohlen bei einer kurzen Störung).';
 const roh = path.join(ziel, '.antwort.tmp');
 let code = '000', text = '';
 try {
@@ -44,7 +46,7 @@ if (j.redis !== true) fehler('Die Lernarena ist nicht mit ihrer Datenbank verbun
 
 // 2. Prüfen. Auffälliges wird trotzdem gesichert.
 const ids = Object.keys(j.sets), karten = id => (j.sets[id] && Array.isArray(j.sets[id].cards) ? j.sets[id].cards : []);
-const ganz = c => c && ['q', 'a', 't'].every(k => typeof c[k] === 'string' && c[k].trim());
+const ganz = c => c && ['q', 'a', 't'].every(k => typeof c[k] === 'string' && c[k].trim()) && !(Array.isArray(c.w) && !c.w.length);
 const NACHSEHEN = 'Im Fragen-Editor nachschauen, ob die Fragen stimmen (empfohlen).', ALT = 'Falls etwas fehlt: Claude eine ältere Sicherung einspielen lassen.';
 const auffaellig = (g, ...t) => { gruende.push(g); loesungen.push(...t); };
 if (Array.isArray(j.kaputt) && j.kaputt.length) auffaellig('In der Datenbank nicht lesbar und darum nicht gesichert: ' + j.kaputt.map(name).join(', ') + '.', NACHSEHEN, ALT);
@@ -54,10 +56,14 @@ ids.forEach(id => {
   else if (schlecht) auffaellig('Kapitel ' + name(id) + ': ' + schlecht + ' von ' + n + ' Karten sind unvollständig.', NACHSEHEN, ALT);
 });
 const nK = ids.length, nC = ids.reduce((s, id) => s + karten(id).length, 0);
-if (vorher) {
+if (!vorher || vorher.startsWith('--')) auffaellig('Der Vergleich mit der letzten Sicherung fehlt (kein Dateiname angegeben).', NACHSEHEN, 'Den Auftragstext der Backup-Aufgabe korrigieren.');
+else if (vorher !== 'keine') {
   const m = vorher.match(/_(\d+)-Kapitel_(\d+)-Karten/);
   if (!m) auffaellig('Der Vergleich mit der letzten Sicherung war nicht möglich (Dateiname unbekannt).', NACHSEHEN);
-  else if (nK < +m[1] || nC < +m[2]) auffaellig('Weniger geänderte Fragen als in der letzten Sicherung: jetzt ' + nK + ' Kapitel mit ' + nC + ' Karten, vorher ' + m[1] + ' Kapitel mit ' + m[2] + ' Karten.', 'Nichts tun, falls du selbst Karten gelöscht oder das Original wiederhergestellt hast.', NACHSEHEN, ALT);
+  const alt = m && vorher.match(/_\(([^)]*)\)/), weniger = [];
+  if (alt) alt[1].split(',').filter(Boolean).forEach(x => { const [id, n] = x.split('='), jetzt = karten(id).length; if (jetzt < +n) weniger.push(name(id) + ' (jetzt ' + jetzt + ' Karten, vorher ' + +n + ')'); });
+  if (weniger.length) auffaellig('Weniger geänderte Fragen als in der letzten Sicherung: ' + weniger.join(', ') + '.', 'Nichts tun, falls du selbst Karten gelöscht oder das Original wiederhergestellt hast.', NACHSEHEN, ALT);
+  else if (m && (nK < +m[1] || nC < +m[2])) auffaellig('Weniger geänderte Fragen als in der letzten Sicherung: jetzt ' + nK + ' Kapitel mit ' + nC + ' Karten, vorher ' + m[1] + ' Kapitel mit ' + m[2] + ' Karten.', 'Nichts tun, falls du selbst Karten gelöscht oder das Original wiederhergestellt hast.', NACHSEHEN, ALT);
 } else if (!nK) auffaellig('In der Datenbank liegen keine geänderten Fragen.', 'Nichts tun, falls du im Fragen-Editor noch nie etwas gespeichert hast.', NACHSEHEN);
 
 // 3. Schreiben: zuerst die Sicherung, danach die Gesamtfassung (ein Fehler dort ändert nichts an der Sicherung)
@@ -75,9 +81,15 @@ try {
     out.push('', '==== ' + s.title + ' (' + s.id + ')' + (lesbar[s.id] ? ' – im Editor bearbeitet' : '') + ' ====');
     s.cards.forEach(k => { out.push('', '[' + (s.topics[k.t] || k.t) + '] ' + k.q + (k.img ? ' (Bild: ' + k.img + ')' : ''), '  Richtig: ' + k.a); if (k.w) out.push('  Falsch: ' + k.w.join(' | ')); if (k.d) out.push('  Eigene falsche Antworten: ' + k.d.join(' | ')); if (k.x) out.push('  Erklärung: ' + k.x); });
   });
+  ids.filter(id => karten(id).length && !c.SETS.some(s => s.id === id)).forEach(id => { // in sets.js unbekannt: trotzdem aufführen
+    out.push('', '==== Kapitel ' + id + ' – in der Lernarena nicht (mehr) verwendet ====');
+    karten(id).forEach(k => out.push('', String(k && k.q), '  Richtig: ' + (k && k.a)));
+  });
   fs.writeFileSync(gesamt, out.join('\n') + '\n'); gesamtOk = true;
 } catch (e) { auffaellig('Die Gesamtfassung zum Nachlesen konnte nicht erstellt werden. Die Sicherung zum Einspielen ist vollständig.', 'Claude in einer neuen Sitzung nach der Ursache suchen lassen.'); }
-const datei = path.join(ziel, `Lernarena-Fragen_${tag}_${nK}-Kapitel_${nC}-Karten${gruende.length ? '_PRUEFEN' : ''}.json`);
-fs.writeFileSync(datei, inhalt);
+// Kartenzahl pro Kapitel im Namen: Damit vergleicht die nächste Sicherung, ohne diese Datei zu öffnen
+let je = '_(' + ids.filter(id => name(id) === id).map(id => id + '=' + karten(id).length).join(',') + ')'; if (je.length > 170) je = ''; // Dateinamen dürfen nicht beliebig lang sein
+const datei = path.join(ziel, `Lernarena-Fragen_${tag}_${nK}-Kapitel_${nC}-Karten${je}${gruende.length ? '_PRUEFEN' : ''}.json`), halb = path.join(ziel, '.sicherung.tmp');
+try { fs.writeFileSync(halb, inhalt); fs.renameSync(halb, datei); } catch (e) { fs.rmSync(halb, { force: true }); throw e; }
 if (JSON.stringify(JSON.parse(fs.readFileSync(datei, 'utf8')).sets) !== JSON.stringify(j.sets)) fehler('Die Sicherung liess sich nicht richtig schreiben.', NOCHMALS);
 ende(gruende.length ? 'PRUEFEN' : 'OK', { datei, gesamt: gesamtOk ? gesamt : null, kapitel: nK, karten: nC });
