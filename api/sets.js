@@ -70,9 +70,9 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       if (!r) return send(res, 200, { sets: {}, redis: false });
-      const all = await r.hgetall(KEY), sets = {};
-      for (const [id, v] of Object.entries(all || {})) { try { sets[id] = JSON.parse(v); } catch (e) { } }
-      return send(res, 200, { sets, redis: true, teacher: isTeacher(req) });
+      const all = await r.hgetall(KEY), sets = {}, kaputt = []; // kaputt: nicht lesbare Einträge, für die Sicherung (scripts/fragen-sichern.mjs)
+      for (const [id, v] of Object.entries(all || {})) { try { sets[id] = JSON.parse(v); } catch (e) { kaputt.push(id); } }
+      return send(res, 200, { sets, redis: true, teacher: isTeacher(req), ...(kaputt.length && { kaputt }) });
     }
     if (!isTeacher(req)) return send(res, 401, { error: 'login' });
     if (!r) return send(res, 503, { error: 'no-redis' });
