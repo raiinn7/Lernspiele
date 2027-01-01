@@ -1,6 +1,6 @@
 # Fragen aus dem Backup einspielen (Notfall, macht Claude)
 
-Jede Woche legt die Backup-Aufgabe die im Fragen-Editor geänderten Fragen in Google Drive ab: `Lernarena-Fragen_<Datum>_<n>-Kapitel_<m>-Karten_(<Kapitel>=<Karten>,…).json`.
+Jede Woche legt die Backup-Aufgabe die im Fragen-Editor geänderten Fragen in Google Drive ab: `Lernarena-Fragen_<Datum>_<n>-Kapitel_<m>-Karten_(…).json`.
 Mit `PRUEFEN` im Namen war beim Sichern etwas auffällig, dann eher eine ältere Datei nehmen.
 
 1. Mit der Lehrperson klären: welche Sicherung, welche Kapitel. **Wichtig:** `sets.js` ist öffentlich auf GitHub, die geänderten Fragen mit Lösungen sind danach dort sichtbar (wie die Originalfragen schon heute). Zuerst ihr Ja holen.

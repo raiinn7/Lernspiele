@@ -5,7 +5,7 @@
 //   (gibt es noch keine Sicherung: --vorher keine)
 //
 // Der Zielordner muss ausserhalb des Repos liegen: Das Repo ist öffentlich, die Sicherung gehört nur nach Google Drive.
-// Schreibt Lernarena-Fragen_JJJJ-MM-TT_<n>-Kapitel_<m>-Karten_(<Kapitel>=<Karten>,…)[_PRUEFEN].json (zum Einspielen) und Lernarena-Fragen_Gesamt.txt
+// Schreibt Lernarena-Fragen_JJJJ-MM-TT_<n>-Kapitel_<m>-Karten_(<Reihe>~<Kapitel>=<Karten>,…)[_PRUEFEN].json (zum Einspielen) und Lernarena-Fragen_Gesamt.txt
 // (alle Fragen zum Nachlesen). Letzte Ausgabezeile: JSON mit ergebnis OK, PRUEFEN (gesichert, aber auffällig) oder FEHLER (nichts gesichert).
 // Ausgegeben werden nur Kapitelnamen und Zahlen, nie Fragentexte.
 import { execFileSync } from 'node:child_process';
@@ -61,14 +61,22 @@ else if (vorher !== 'keine') {
   const m = vorher.match(/_(\d+)-Kapitel_(\d+)-Karten/);
   if (!m) auffaellig('Der Vergleich mit der letzten Sicherung war nicht möglich (Dateiname unbekannt).', NACHSEHEN);
   const alt = m && vorher.match(/_\(([^)]*)\)/), weniger = [];
-  if (alt) alt[1].split(',').filter(Boolean).forEach(x => { const [id, n] = x.split('='), jetzt = karten(id).length; if (jetzt < +n) weniger.push(name(id) + ' (jetzt ' + jetzt + ' Karten, vorher ' + +n + ')'); });
+  if (alt) alt[1].split('+').filter(Boolean).flatMap(g => { const [v, k] = g.split('~'); return k.split(',').map(x => v + x); }).forEach(x => { const [id, n] = x.split('='), jetzt = karten(id).length; if (jetzt < +n) weniger.push(name(id) + ' (jetzt ' + jetzt + ' Karten, vorher ' + +n + ')'); });
   if (weniger.length) auffaellig('Weniger geänderte Fragen als in der letzten Sicherung: ' + weniger.join(', ') + '.', 'Nichts tun, falls du selbst Karten gelöscht oder das Original wiederhergestellt hast.', NACHSEHEN, ALT);
   else if (m && (nK < +m[1] || nC < +m[2])) auffaellig('Weniger geänderte Fragen als in der letzten Sicherung: jetzt ' + nK + ' Kapitel mit ' + nC + ' Karten, vorher ' + m[1] + ' Kapitel mit ' + m[2] + ' Karten.', 'Nichts tun, falls du selbst Karten gelöscht oder das Original wiederhergestellt hast.', NACHSEHEN, ALT);
 } else if (!nK) auffaellig('In der Datenbank liegen keine geänderten Fragen.', 'Nichts tun, falls du im Fragen-Editor noch nie etwas gespeichert hast.', NACHSEHEN);
 
+// Kartenzahl pro Kapitel für den Dateinamen: Damit vergleicht die nächste Sicherung, ohne diese Datei zu öffnen.
+// Kapitel der gleichen Reihe stehen zusammen: natech7-~k2=389,k3=297+nt-~k1=196
+const reihen = {}; ids.filter(id => name(id) === id).forEach(id => { const p = id.lastIndexOf('-') + 1, v = id.slice(0, p); (reihen[v] = reihen[v] || []).push(id.slice(p) + '=' + karten(id).length); });
+let je = '_(' + Object.entries(reihen).map(([v, l]) => v + '~' + l.join(',')).join('+') + ')';
+if (je.length > 180) { je = ''; auffaellig('Zu viele Kapitel für den genauen Vergleich: Nächstes Mal werden nur noch die Gesamtzahlen verglichen.', 'Claude das Sicherungsskript anpassen lassen (empfohlen).'); }
+
 // 3. Schreiben: zuerst die Sicherung, danach die Gesamtfassung (ein Fehler dort ändert nichts an der Sicherung)
 const tag = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' });
 const inhalt = JSON.stringify({ art: 'Lernarena-Fragen aus dem Editor', gesichert: new Date().toISOString(), sets: j.sets }, null, 1);
+const halb = path.join(ziel, '.sicherung.tmp');
+try { fs.writeFileSync(halb, inhalt); } catch (e) { fs.rmSync(halb, { force: true }); throw e; }
 const gesamt = path.join(ziel, 'Lernarena-Fragen_Gesamt.txt'); fs.rmSync(gesamt, { force: true });
 let gesamtOk = false;
 try {
@@ -86,10 +94,8 @@ try {
     karten(id).forEach(k => out.push('', String(k && k.q), '  Richtig: ' + (k && k.a)));
   });
   fs.writeFileSync(gesamt, out.join('\n') + '\n'); gesamtOk = true;
-} catch (e) { auffaellig('Die Gesamtfassung zum Nachlesen konnte nicht erstellt werden. Die Sicherung zum Einspielen ist vollständig.', 'Claude in einer neuen Sitzung nach der Ursache suchen lassen.'); }
-// Kartenzahl pro Kapitel im Namen: Damit vergleicht die nächste Sicherung, ohne diese Datei zu öffnen
-let je = '_(' + ids.filter(id => name(id) === id).map(id => id + '=' + karten(id).length).join(',') + ')'; if (je.length > 170) je = ''; // Dateinamen dürfen nicht beliebig lang sein
-const datei = path.join(ziel, `Lernarena-Fragen_${tag}_${nK}-Kapitel_${nC}-Karten${je}${gruende.length ? '_PRUEFEN' : ''}.json`), halb = path.join(ziel, '.sicherung.tmp');
-try { fs.writeFileSync(halb, inhalt); fs.renameSync(halb, datei); } catch (e) { fs.rmSync(halb, { force: true }); throw e; }
+} catch (e) { fs.rmSync(gesamt, { force: true }); auffaellig('Die Gesamtfassung zum Nachlesen konnte nicht erstellt werden. Die Sicherung zum Einspielen ist vollständig.', 'Claude in einer neuen Sitzung nach der Ursache suchen lassen.'); }
+const datei = path.join(ziel, `Lernarena-Fragen_${tag}_${nK}-Kapitel_${nC}-Karten${je}${gruende.length ? '_PRUEFEN' : ''}.json`);
+fs.renameSync(halb, datei);
 if (JSON.stringify(JSON.parse(fs.readFileSync(datei, 'utf8')).sets) !== JSON.stringify(j.sets)) fehler('Die Sicherung liess sich nicht richtig schreiben.', NOCHMALS);
 ende(gruende.length ? 'PRUEFEN' : 'OK', { datei, gesamt: gesamtOk ? gesamt : null, kapitel: nK, karten: nC });
